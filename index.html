@@ -1,0 +1,3637 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#03060f" />
+  <meta property="og:title" content="Yeni Yıl Sürprizi" />
+  <meta property="og:description" content="Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum" />
+  <meta property="og:type" content="website" />
+  <title>Yeni Yıl Sürprizi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050814'/%3E%3Cpath d='M32 52C32 52 10 38.4 10 22.8C10 15.2 15.8 10 22.4 10C26.7 10 30.2 12.4 32 15.6C33.8 12.4 37.3 10 41.6 10C48.2 10 54 15.2 54 22.8C54 38.4 32 52 32 52Z' fill='%23e11d48'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #03060f;
+      color: #f6efe9;
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    #stage.dragging {
+      cursor: grabbing;
+    }
+
+    #stage.interactive {
+      cursor: pointer;
+    }
+
+    #ascii-canvas,
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #ascii-canvas {
+      z-index: 1;
+    }
+
+    #gl-canvas {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Poetic New Year dedication hovering cleanly above the Act IV bouquet */
+    #dedication {
+      position: fixed;
+      top: max(22px, min(5.4vh, 52px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 900px);
+      z-index: 6;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    #dedication.active {
+      opacity: 1;
+    }
+
+    #dedication-text {
+      font-family: 'Cormorant Garamond', Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.38rem, 3.3vw, 2.55rem);
+      line-height: 1.24;
+      letter-spacing: 0.015em;
+      color: rgba(255, 246, 238, 0.96);
+      text-shadow:
+        0 0 18px rgba(255, 118, 158, 0.42),
+        0 0 42px rgba(154, 96, 255, 0.24),
+        0 2px 10px rgba(0, 0, 0, 0.85);
+      text-wrap: balance;
+    }
+
+    #dedication-text .w {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    #dedication-text .w.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #dedication-rule {
+      width: min(210px, 42vw);
+      height: 1px;
+      margin: 10px auto 0;
+      background: linear-gradient(90deg, rgba(248, 214, 154, 0), rgba(248, 214, 154, 0.62), rgba(248, 214, 154, 0));
+      opacity: 0;
+      transform: scaleX(0.35);
+      transition: opacity 1.3s ease 1.1s, transform 1.3s cubic-bezier(0.22, 1, 0.36, 1) 1.1s;
+    }
+
+    #dedication.active #dedication-rule {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    /* Whisper-subtle bare caption cue (no box, no pill) */
+    #cue {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom, 18px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      pointer-events: none;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.95rem, 1.55vw, 1.15rem);
+      letter-spacing: 0.08em;
+      color: rgba(244, 238, 234, 0.68);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    #cue.show {
+      opacity: 1;
+      animation: cuePulse 3.4s ease-in-out infinite;
+    }
+
+    @keyframes cuePulse {
+      0%, 100% { opacity: 0.44; }
+      50% { opacity: 0.86; }
+    }
+
+    /* Bare top-right utility strokes */
+    .controls {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top, 14px));
+      right: max(16px, env(safe-area-inset-right, 16px));
+      z-index: 8;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: rgba(246, 240, 235, 0.38);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.25s ease, opacity 0.35s ease, transform 0.25s ease;
+      padding: 6px;
+    }
+
+    .icon-btn:hover,
+    .icon-btn:focus-visible {
+      color: rgba(255, 246, 238, 0.92);
+      outline: none;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @media (max-width: 640px) {
+      #dedication {
+        top: max(36px, env(safe-area-inset-top, 26px) + 18px);
+        width: 90vw;
+      }
+
+      #dedication-text {
+        font-size: clamp(1.32rem, 6.2vw, 1.78rem);
+        line-height: 1.28;
+      }
+
+      #dedication-rule {
+        margin-top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="ascii-canvas"></canvas>
+    <canvas id="gl-canvas"></canvas>
+  </div>
+
+  <div id="dedication" aria-live="polite">
+    <div id="dedication-text">Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum</div>
+    <div id="dedication-rule"></div>
+  </div>
+
+  <div id="cue"></div>
+
+  <div class="controls">
+    <button id="replay-btn" class="icon-btn hidden" type="button" aria-label="Baştan başlat" title="Baştan başlat">
+      <svg viewBox="0 0 24 24">
+        <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5" />
+        <path d="M3.5 3.8v4.7h4.7" />
+      </svg>
+    </button>
+    <button id="audio-btn" class="icon-btn" type="button" aria-label="Sesi aç veya kapat" title="Ses">
+      <svg id="audio-icon-off" viewBox="0 0 24 24">
+        <path d="M11 5 6.5 9H3.5v6h3L11 19V5Z" />
+        <path d="m16.5 9.5 5 5" />
+        <path d="m21.5 9.5-5 5" />
+      </svg>
+      <svg id="audio-icon-on" viewBox="0 0 24 24" style="display:none">
+        <path d="M11 5 6.5 9H3.5v6h3L11 19V5Z" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+        <path d="M18.6 5.8a8.8 8.8 0 0 1 0 12.4" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================================
+      // 1. Math, easing & seeded RNG
+      // =====================================================================
+      const PI = Math.PI;
+      const TAU = PI * 2;
+      const DEG = PI / 180;
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const posMod = (x, m) => ((x % m) + m) % m;
+
+      function smoothstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function easeOutCubic(t) {
+        const c = clamp(t, 0, 1);
+        const inv = 1 - c;
+        return 1 - inv * inv * inv;
+      }
+
+      function easeInOutCubic(t) {
+        const c = clamp(t, 0, 1);
+        return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+      }
+
+      function easeInCubic(t) {
+        const c = clamp(t, 0, 1);
+        return c * c * c;
+      }
+
+      function normalize3(x, y, z) {
+        const l = Math.hypot(x, y, z) || 1;
+        return [x / l, y / l, z / l];
+      }
+
+      function cross3(ax, ay, az, bx, by, bz) {
+        return [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
+      }
+
+      function dot3(ax, ay, az, bx, by, bz) {
+        return ax * bx + ay * by + az * bz;
+      }
+
+      function mixColor(c0, c1, t) {
+        const u = clamp(t, 0, 1);
+        return [
+          c0[0] + (c1[0] - c0[0]) * u,
+          c0[1] + (c1[1] - c0[1]) * u,
+          c0[2] + (c1[2] - c0[2]) * u
+        ];
+      }
+
+      function sampleGrad4(c0, c1, c2, c3, t) {
+        const u = clamp(t, 0, 1) * 3;
+        if (u <= 1) return mixColor(c0, c1, u);
+        if (u <= 2) return mixColor(c1, c2, u - 1);
+        return mixColor(c2, c3, u - 2);
+      }
+
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function smin(a, b, k) {
+        const h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+        return lerp(b, a, h) - k * h * (1.0 - h);
+      }
+
+      function smax(a, b, k) {
+        return -smin(-a, -b, k);
+      }
+
+      function makeBasisFromUp(ux, uy, uz, spin) {
+        const up = normalize3(ux, uy, uz);
+        const ref = Math.abs(up[1]) < 0.92 ? [0, 1, 0] : [0, 0, 1];
+        let right = cross3(up[0], up[1], up[2], ref[0], ref[1], ref[2]);
+        right = normalize3(right[0], right[1], right[2]);
+        const fwd = normalize3(...cross3(right[0], right[1], right[2], up[0], up[1], up[2]));
+        const cs = Math.cos(spin), sn = Math.sin(spin);
+        return [
+          right[0] * cs + fwd[0] * sn,
+          right[1] * cs + fwd[1] * sn,
+          right[2] * cs + fwd[2] * sn,
+          up[0], up[1], up[2],
+          -right[0] * sn + fwd[0] * cs,
+          -right[1] * sn + fwd[1] * cs,
+          -right[2] * sn + fwd[2] * cs
+        ];
+      }
+
+      // Column-major 4x4 matrix utilities for WebGL2
+      function mat4Perspective(fovRad, aspect, near, far) {
+        const f = 1 / Math.tan(fovRad * 0.5);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0
+        ]);
+      }
+
+      function mat4LookAt(ex, ey, ez, tx, ty, tz, ux, uy, uz) {
+        let zx = ex - tx, zy = ey - ty, zz = ez - tz;
+        let l = Math.hypot(zx, zy, zz) || 1;
+        zx /= l; zy /= l; zz /= l;
+        let xx = uy * zz - uz * zy;
+        let xy = uz * zx - ux * zz;
+        let xz = ux * zy - uy * zx;
+        l = Math.hypot(xx, xy, xz) || 1;
+        xx /= l; xy /= l; xz /= l;
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+        return new Float32Array([
+          xx, yx, zx, 0,
+          xy, yy, zy, 0,
+          xz, yz, zz, 0,
+          -(xx * ex + xy * ey + xz * ez),
+          -(yx * ex + yy * ey + yz * ez),
+          -(zx * ex + zy * ey + zz * ez),
+          1
+        ]);
+      }
+
+      function mat4ModelRTS(tx, ty, tz, yaw, pitch, roll, scale) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cx = Math.cos(pitch), sx = Math.sin(pitch);
+        const cz = Math.cos(roll), sz = Math.sin(roll);
+        // R = Ry * Rx * Rz
+        const r00 = (cy * cz + sy * sx * sz) * scale;
+        const r01 = (-cy * sz + sy * sx * cz) * scale;
+        const r02 = (sy * cx) * scale;
+        const r10 = (cx * sz) * scale;
+        const r11 = (cx * cz) * scale;
+        const r12 = (-sx) * scale;
+        const r20 = (-sy * cz + cy * sx * sz) * scale;
+        const r21 = (sy * sz + cy * sx * cz) * scale;
+        const r22 = (cy * cx) * scale;
+        return new Float32Array([
+          r00, r10, r20, 0,
+          r01, r11, r21, 0,
+          r02, r12, r22, 0,
+          tx, ty, tz, 1
+        ]);
+      }
+
+      // Physiological lub-dub heartbeat waveform (~62.5 BPM)
+      const HEART_BEAT_PERIOD = 0.96;
+      function evalHeartbeat(t, phaseOffset = 0) {
+        const c = posMod(t / HEART_BEAT_PERIOD + phaseOffset, 1);
+        const lub = Math.exp(-Math.pow((c - 0.13) / 0.052, 2));
+        const dub = 0.58 * Math.exp(-Math.pow((c - 0.34) / 0.064, 2));
+        const diastole = 0.08 * Math.sin(c * TAU);
+        return { lub, dub, combined: clamp(lub + dub, 0, 1.2), diastole, cycle: c };
+      }
+
+      // =====================================================================
+      // 2. Procedural Web Audio soundscape (soft, zero dependencies)
+      // =====================================================================
+      const AudioEngine = (() => {
+        let ctx = null;
+        let master = null;
+        let muted = false;
+        let unlocked = false;
+        let lastBeatCycle = -1;
+        let lastAmbientAt = 0;
+        let ambientStep = 0;
+
+        const SCALE = [349.23, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        const CHORDS = [
+          [261.63, 329.63, 392.0, 493.88],
+          [220.0, 261.63, 329.63, 392.0],
+          [174.61, 220.0, 261.63, 329.63],
+          [196.0, 246.94, 293.66, 392.0]
+        ];
+
+        function ensure() {
+          if (ctx) return true;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = muted ? 0 : 0.22;
+
+          const delay = ctx.createDelay(0.6);
+          delay.delayTime.value = 0.30;
+          const fb = ctx.createGain();
+          fb.gain.value = 0.30;
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 1900;
+
+          master.connect(ctx.destination);
+          master.connect(delay);
+          delay.connect(lp);
+          lp.connect(fb);
+          fb.connect(delay);
+          lp.connect(ctx.destination);
+          return true;
+        }
+
+        function unlock() {
+          if (!ensure()) return;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          unlocked = true;
+        }
+
+        function setMuted(flag) {
+          muted = flag;
+          if (master && ctx) {
+            master.gain.setTargetAtTime(muted ? 0 : 0.22, ctx.currentTime, 0.06);
+          }
+          if (!muted && !unlocked) unlock();
+        }
+
+        function tone(freq, vol, dur, delaySec = 0) {
+          if (!ctx || muted || ctx.state !== 'running') return;
+          const now = ctx.currentTime + delaySec;
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const g = ctx.createGain();
+          const g2 = ctx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.frequency.setValueAtTime(freq * 2, now);
+          g2.gain.value = 0.09;
+          osc1.connect(g);
+          osc2.connect(g2);
+          g2.connect(g);
+          g.connect(master);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + dur + 0.05);
+          osc2.stop(now + dur + 0.05);
+        }
+
+        function thump(freqStart, freqEnd, vol, dur) {
+          if (!ctx || muted || ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const lp = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freqStart, now);
+          osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+          lp.type = 'lowpass';
+          lp.frequency.value = 145;
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.022);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.03);
+        }
+
+        function playPlungeSweep() {
+          if (!ctx || muted || ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+          const len = Math.floor(ctx.sampleRate * 2.6);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.6;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.value = 2.4;
+          bp.frequency.setValueAtTime(180, now);
+          bp.frequency.exponentialRampToValueAtTime(1600, now + 1.1);
+          bp.frequency.exponentialRampToValueAtTime(240, now + 2.5);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.16, now + 0.65);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.55);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(ctx.destination);
+          src.start(now);
+          src.stop(now + 2.6);
+          tone(293.66, 0.09, 2.8, 0.0);
+          tone(440.0, 0.07, 2.6, 0.15);
+          tone(587.33, 0.055, 2.4, 0.35);
+        }
+
+        function playBloomNote(idx) {
+          tone(SCALE[(idx * 2 + 1) % SCALE.length], 0.095, 2.1, 0);
+          if (idx % 3 === 0) tone(SCALE[(idx * 2 + 3) % SCALE.length] * 0.5, 0.045, 2.0, 0.09);
+        }
+
+        function playTransitionChime() {
+          tone(523.25, 0.08, 2.2, 0);
+          tone(659.25, 0.07, 2.1, 0.07);
+          tone(783.99, 0.06, 2.3, 0.14);
+        }
+
+        function tickHeartbeat(cycle) {
+          if (!ctx || muted || ctx.state !== 'running') return;
+          if (lastBeatCycle < 0) { lastBeatCycle = cycle; return; }
+          if (lastBeatCycle < 0.10 && cycle >= 0.10) thump(76, 36, 0.24, 0.18);
+          if (lastBeatCycle < 0.31 && cycle >= 0.31) thump(64, 34, 0.15, 0.16);
+          lastBeatCycle = cycle;
+        }
+
+        function tickBouquetAmbient(nowMs) {
+          if (!ctx || muted || ctx.state !== 'running') return;
+          if (nowMs - lastAmbientAt > 2500) {
+            lastAmbientAt = nowMs;
+            const ch = CHORDS[Math.floor(ambientStep / 2) % CHORDS.length];
+            tone(ch[ambientStep % ch.length], 0.055, 3.2, 0);
+            tone(SCALE[(ambientStep * 3) % SCALE.length], 0.048, 2.5, 0.45);
+            ambientStep++;
+          }
+        }
+
+        return {
+          unlock,
+          setMuted,
+          isMuted: () => muted,
+          playBloomNote,
+          playPlungeSweep,
+          playTransitionChime,
+          tickHeartbeat,
+          tickBouquetAmbient
+        };
+      })();
+
+      // =====================================================================
+      // 3. Shared High-Speed Z-Buffered ASCII Engine + Dual-Pass Bloom
+      // =====================================================================
+      const asciiCanvas = document.getElementById('ascii-canvas');
+      const aCtx = asciiCanvas.getContext('2d', { alpha: false });
+      const bloomC1 = document.createElement('canvas');
+      const bloomCtx1 = bloomC1.getContext('2d');
+      const bloomC2 = document.createElement('canvas');
+      const bloomCtx2 = bloomC2.getContext('2d');
+
+      const CHAR_STR = new Array(65536);
+      function cacheChar(code) {
+        if (!CHAR_STR[code]) CHAR_STR[code] = String.fromCharCode(code);
+        return CHAR_STR[code];
+      }
+      for (let c = 32; c < 127; c++) cacheChar(c);
+      for (const ch of '·°✦✧♡♥★☆*+~^`\'.,:-=#@%&ox') cacheChar(ch.charCodeAt(0));
+
+      const COLOR_BUCKETS = 32768;
+      const bucketHead = new Int32Array(COLOR_BUCKETS).fill(-1);
+      const activeBuckets = new Int32Array(COLOR_BUCKETS);
+      const bucketStyles = new Array(COLOR_BUCKETS);
+
+      function getBucketStyle(key) {
+        let s = bucketStyles[key];
+        if (!s) {
+          const r = ((key >> 10) & 31) * 8 + 4;
+          const g = ((key >> 5) & 31) * 8 + 4;
+          const b = (key & 31) * 8 + 4;
+          s = `rgb(${r},${g},${b})`;
+          bucketStyles[key] = s;
+        }
+        return s;
+      }
+
+      const RAMP = '.,:-~=+*#%@';
+      const RAMP_LEN = RAMP.length;
+      const RAMP_CODES = new Uint16Array(RAMP_LEN);
+      for (let i = 0; i < RAMP_LEN; i++) RAMP_CODES[i] = RAMP.charCodeAt(i);
+
+      const TREE_FOLIAGE_CHARS = '%#&ox@*';
+      const TREE_FOLIAGE_CODES = new Uint16Array(TREE_FOLIAGE_CHARS.length);
+      for (let i = 0; i < TREE_FOLIAGE_CHARS.length; i++) TREE_FOLIAGE_CODES[i] = TREE_FOLIAGE_CHARS.charCodeAt(i);
+
+      let vw = 1280, vh = 800, dpr = 1, isMobile = false;
+      let cols = 120, rows = 70, cellW = 8, cellH = 11, fontSize = 10, offsetX = 0, offsetY = 0;
+      let halfCols = 60, halfRows = 35, gridSize = 0;
+      let zBuf, charBuf, rBuf, gBuf, bBuf, bucketNext;
+
+      function resizeAscii() {
+        vw = window.innerWidth || 1024;
+        vh = window.innerHeight || 700;
+        isMobile = vw < 640;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        asciiCanvas.width = Math.floor(vw * dpr);
+        asciiCanvas.height = Math.floor(vh * dpr);
+        asciiCanvas.style.width = vw + 'px';
+        asciiCanvas.style.height = vh + 'px';
+
+        bloomC1.width = Math.max(64, Math.floor(vw * 0.25));
+        bloomC1.height = Math.max(64, Math.floor(vh * 0.25));
+        bloomC2.width = Math.max(36, Math.floor(vw * 0.11));
+        bloomC2.height = Math.max(36, Math.floor(vh * 0.11));
+
+        const targetCols = isMobile
+          ? clamp(Math.round(vw / 3.2), 108, 134)
+          : clamp(Math.round(vw / 5.8), 185, 225);
+        const targetRows = vh < 640
+          ? clamp(Math.round(vh / 6.8), 96, 126)
+          : clamp(Math.round(vh / 7.4), 96, 118);
+
+        const fontStack = `'JetBrains Mono', 'Fira Code', 'SF Mono', 'Cascadia Code', 'Consolas', monospace`;
+        aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        aCtx.font = `500 100px ${fontStack}`;
+        const glyphRatio = clamp(aCtx.measureText('M').width / 100, 0.54, 0.65);
+
+        const sizeByW = (vw / targetCols) / glyphRatio;
+        const sizeByH = (vh / targetRows) / 1.15;
+        fontSize = isMobile
+          ? clamp(Math.min(sizeByW, sizeByH), 4.6, 8.4)
+          : clamp(Math.min(sizeByW, sizeByH), 5.4, 10.6);
+
+        aCtx.font = `500 ${fontSize.toFixed(2)}px ${fontStack}`;
+        cellW = aCtx.measureText('M').width || (fontSize * glyphRatio);
+        cellH = fontSize * 1.15;
+
+        cols = Math.max(48, Math.floor(vw / cellW));
+        rows = Math.max(36, Math.floor(vh / cellH));
+        halfCols = cols * 0.5;
+        halfRows = rows * 0.5;
+        offsetX = (vw - cols * cellW) * 0.5;
+        offsetY = (vh - rows * cellH) * 0.5;
+
+        gridSize = cols * rows;
+        zBuf = new Float32Array(gridSize);
+        charBuf = new Uint16Array(gridSize);
+        rBuf = new Uint8Array(gridSize);
+        gBuf = new Uint8Array(gridSize);
+        bBuf = new Uint8Array(gridSize);
+        bucketNext = new Int32Array(gridSize);
+
+        aCtx.textBaseline = 'top';
+        aCtx.textAlign = 'left';
+      }
+
+      function clearAsciiBuffers() {
+        zBuf.fill(9999);
+        charBuf.fill(0);
+      }
+
+      function flushAscii(bgHex, auraRgb, auraAmp, auraCenterY, bloomAlpha1, bloomAlpha2) {
+        aCtx.fillStyle = bgHex;
+        aCtx.fillRect(0, 0, vw, vh);
+
+        if (auraAmp > 0.002) {
+          const rad = Math.min(vw, vh) * 0.58;
+          const grad = aCtx.createRadialGradient(vw * 0.5, vh * auraCenterY, rad * 0.06, vw * 0.5, vh * auraCenterY, rad);
+          grad.addColorStop(0, `rgba(${auraRgb[0]},${auraRgb[1]},${auraRgb[2]},${auraAmp.toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(${auraRgb[0] >> 1},${auraRgb[1] >> 1},${auraRgb[2] >> 1},${(auraAmp * 0.36).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(3,6,15,0)');
+          aCtx.fillStyle = grad;
+          aCtx.fillRect(0, 0, vw, vh);
+        }
+
+        let activeCount = 0;
+        for (let i = 0; i < gridSize; i++) {
+          const ch = charBuf[i];
+          if (ch === 0 || ch === 32) continue;
+          const key = ((rBuf[i] >> 3) << 10) | ((gBuf[i] >> 3) << 5) | (bBuf[i] >> 3);
+          const prev = bucketHead[key];
+          if (prev === -1) activeBuckets[activeCount++] = key;
+          bucketNext[i] = prev;
+          bucketHead[key] = i;
+        }
+
+        for (let b = 0; b < activeCount; b++) {
+          const key = activeBuckets[b];
+          aCtx.fillStyle = getBucketStyle(key);
+          let idx = bucketHead[key];
+          bucketHead[key] = -1;
+          while (idx !== -1) {
+            const row = (idx / cols) | 0;
+            const col = idx - row * cols;
+            const code = charBuf[idx];
+            aCtx.fillText(CHAR_STR[code] || cacheChar(code), offsetX + col * cellW, offsetY + row * cellH);
+            idx = bucketNext[idx];
+          }
+        }
+
+        if (bloomAlpha1 > 0.01 || bloomAlpha2 > 0.01) {
+          bloomCtx1.globalCompositeOperation = 'copy';
+          bloomCtx1.imageSmoothingEnabled = true;
+          bloomCtx1.drawImage(asciiCanvas, 0, 0, bloomC1.width, bloomC1.height);
+
+          bloomCtx2.globalCompositeOperation = 'copy';
+          bloomCtx2.imageSmoothingEnabled = true;
+          bloomCtx2.drawImage(bloomC1, 0, 0, bloomC2.width, bloomC2.height);
+
+          aCtx.save();
+          aCtx.globalCompositeOperation = 'lighter';
+          aCtx.imageSmoothingEnabled = true;
+          aCtx.globalAlpha = bloomAlpha1;
+          aCtx.drawImage(bloomC1, 0, 0, vw, vh);
+          aCtx.globalAlpha = bloomAlpha2;
+          aCtx.drawImage(bloomC2, 0, 0, vw, vh);
+          aCtx.restore();
+        }
+      }
+
+      // =====================================================================
+      // 4. Act I — Vivid 3D ASCII New Year's Tree (Video 1 inspired)
+      // =====================================================================
+      const TreeScene = (() => {
+        const rng = createRng(2027);
+        const TREE_FOV = 42 * DEG;
+        const BASE_Y = -0.96;
+        const TOP_Y = 1.24;
+        const HEIGHT = TOP_Y - BASE_Y; // 2.20
+        const BASE_RADIUS = 0.86;
+        const CAM_Y = 0.14;
+
+        function getCamDist() {
+          const aspect = vw / Math.max(1, vh);
+          if (aspect < 0.72) return 5.35;
+          if (aspect < 1.0) return 4.65;
+          return 4.15;
+        }
+
+        function treeRadius(h) {
+          const taper = Math.pow(clamp(1 - h, 0, 1), 0.92);
+          const tierWave = 0.84 + 0.16 * Math.abs(Math.sin(h * PI * 7.2));
+          return Math.max(0.02, BASE_RADIUS * taper * (h > 0.95 ? (1 - h) * 18 : tierWave));
+        }
+
+        // Dense sculpted pine foliage
+        const foliage = [];
+        const rings = 134;
+        for (let i = 0; i < rings; i++) {
+          const h = i / (rings - 1);
+          const rBase = treeRadius(h);
+          const nPts = Math.max(12, Math.ceil(rBase * 104));
+          for (let j = 0; j < nPts; j++) {
+            const u = (j / nPts) * TAU + (rng() - 0.5) * 0.08;
+            const branch = 1.0 + 0.19 * Math.sin(u * 10 + h * 18) + 0.08 * Math.cos(u * 23 - h * 11);
+            const r = rBase * branch * (0.62 + 0.38 * rng());
+            const snowTip = (branch > 1.09 && rng() > 0.35) || (Math.sin(h * PI * 7.2 + 0.3) > 0.78 && r > rBase * 0.90);
+            const y = BASE_Y + h * HEIGHT + (rng() - 0.5) * 0.024 - (r / Math.max(0.2, BASE_RADIUS)) * 0.032;
+            foliage.push({
+              h, r, u, y,
+              ch: TREE_FOLIAGE_CODES[Math.floor(rng() * TREE_FOLIAGE_CODES.length)],
+              snow: snowTip ? 1 : 0,
+              shade: 0.84 + 0.28 * rng()
+            });
+          }
+        }
+
+        // Sparkling champagne-gold spiral garland lights
+        const garland = [];
+        const N_LIGHTS = 440;
+        for (let i = 0; i < N_LIGHTS; i++) {
+          const f = i / (N_LIGHTS - 1);
+          const h = 0.05 + f * 0.89;
+          const u = f * TAU * 5.5;
+          const r = treeRadius(h) * 1.13 + 0.02;
+          garland.push({
+            h, u, r,
+            y: BASE_Y + h * HEIGHT,
+            phase: rng() * TAU,
+            hue: i % 5
+          });
+        }
+
+        // Specular jewel-toned 3D ornaments
+        const ORN_COLS = [
+          [255, 58, 98],   // ruby
+          [255, 210, 86],  // champagne gold
+          [72, 182, 255],  // ice sapphire
+          [214, 92, 255],  // electric orchid
+          [255, 118, 72]   // warm coral
+        ];
+        const ornaments = [];
+        const N_ORN = 44;
+        for (let i = 0; i < N_ORN; i++) {
+          const h = 0.09 + (i / N_ORN) * 0.79;
+          const u = i * 2.39996 + rng() * 0.2;
+          const r = treeRadius(h) * 1.16 + 0.028;
+          ornaments.push({
+            h, u, r,
+            y: BASE_Y + h * HEIGHT - 0.015,
+            col: ORN_COLS[i % ORN_COLS.length],
+            phase: rng() * TAU
+          });
+        }
+
+        // Gift boxes with glossy ribbons nestled around the base
+        const BOX_SPECS = [
+          { az: 0.42, dist: 0.62, w: 0.16, h: 0.16, d: 0.16, col: [232, 34, 68], rib: [255, 224, 132] },
+          { az: 1.48, dist: 0.56, w: 0.14, h: 0.20, d: 0.14, col: [48, 128, 255], rib: [230, 246, 255] },
+          { az: 2.52, dist: 0.64, w: 0.17, h: 0.14, d: 0.16, col: [192, 46, 214], rib: [255, 214, 146] },
+          { az: 3.60, dist: 0.60, w: 0.15, h: 0.18, d: 0.15, col: [22, 186, 132], rib: [255, 222, 132] },
+          { az: 4.58, dist: 0.58, w: 0.14, h: 0.15, d: 0.14, col: [248, 128, 52], rib: [255, 240, 200] },
+          { az: 5.55, dist: 0.66, w: 0.18, h: 0.13, d: 0.16, col: [212, 22, 82], rib: [255, 220, 148] }
+        ];
+        const giftPts = [];
+        for (let bi = 0; bi < BOX_SPECS.length; bi++) {
+          const b = BOX_SPECS[bi];
+          const cx = Math.sin(b.az) * b.dist;
+          const cz = Math.cos(b.az) * b.dist;
+          const ca = Math.cos(b.az), sa = Math.sin(b.az);
+          const steps = 6;
+          for (let ix = -steps; ix <= steps; ix++) {
+            const fx = ix / steps;
+            for (let iy = 0; iy <= steps * 1.4; iy++) {
+              const fy = iy / (steps * 1.4);
+              for (let iz = -steps; iz <= steps; iz++) {
+                const fz = iz / steps;
+                const onFace = Math.abs(fx) > 0.96 || Math.abs(fz) > 0.96 || fy > 0.96;
+                if (!onFace) continue;
+                const lx = fx * b.w * 0.5;
+                const ly = fy * b.h;
+                const lz = fz * b.d * 0.5;
+                const isRib = Math.abs(fx) < 0.22 || Math.abs(fz) < 0.22 || fy > 0.90;
+                const nxL = Math.abs(fx) > 0.96 ? Math.sign(fx) : 0;
+                const nyL = fy > 0.96 ? 1 : 0;
+                const nzL = Math.abs(fz) > 0.96 ? Math.sign(fz) : 0;
+                giftPts.push({
+                  x: cx + lx * ca + lz * sa,
+                  y: BASE_Y - 0.04 + ly,
+                  z: cz - lx * sa + lz * ca,
+                  nx: nxL * ca + nzL * sa,
+                  ny: nyL,
+                  nz: -nxL * sa + nzL * ca,
+                  isRib,
+                  col: isRib ? b.rib : b.col,
+                  delay: 1.5 + bi * 0.22
+                });
+              }
+            }
+          }
+          // Tiny bow loop top
+          for (let k = 0; k < 14; k++) {
+            const ang = (k / 14) * TAU;
+            const bx = Math.sin(ang) * 0.055;
+            const bz = Math.cos(ang) * 0.025;
+            giftPts.push({
+              x: cx + bx * ca + bz * sa,
+              y: BASE_Y - 0.04 + b.h + 0.03 + Math.abs(Math.sin(ang)) * 0.025,
+              z: cz - bx * sa + bz * ca,
+              nx: 0, ny: 1, nz: 0.4,
+              isRib: true,
+              col: b.rib,
+              delay: 1.7 + bi * 0.22
+            });
+          }
+        }
+
+        // Crisp 5-point golden topper star
+        const starPts = [];
+        for (let k = 0; k < 10; k++) {
+          const a0 = k * (TAU / 10) + PI * 0.5;
+          const a1 = (k + 1) * (TAU / 10) + PI * 0.5;
+          const r0 = k % 2 === 0 ? 0.22 : 0.072;
+          const r1 = (k + 1) % 2 === 0 ? 0.22 : 0.072;
+          for (let s = 0; s <= 9; s++) {
+            const u = s / 9;
+            const x = lerp(Math.cos(a0) * r0, Math.cos(a1) * r1, u);
+            const y = lerp(Math.sin(a0) * r0, Math.sin(a1) * r1, u);
+            starPts.push({ x, y, z: 0 });
+            starPts.push({ x: x * 0.72, y: y * 0.72, z: 0.012 });
+            starPts.push({ x: x * 0.72, y: y * 0.72, z: -0.012 });
+          }
+        }
+        // Starburst inner ribs
+        for (let k = 0; k < 5; k++) {
+          const a = k * (TAU / 5) + PI * 0.5;
+          for (let s = 1; s <= 5; s++) {
+            const rr = (s / 5) * 0.14;
+            starPts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr, z: 0 });
+          }
+        }
+
+        // Starry snow field & background stars
+        const snow = [];
+        for (let i = 0; i < 230; i++) {
+          snow.push({
+            x: (rng() - 0.5) * 6.4,
+            y: rng() * 3.8 - 1.5,
+            z: (rng() - 0.5) * 3.8 - 0.3,
+            spd: 0.14 + rng() * 0.24,
+            sway: 0.06 + rng() * 0.12,
+            freq: 0.6 + rng() * 0.9,
+            phase: rng() * TAU,
+            ch: i % 3 === 0 ? 42 : i % 3 === 1 ? 183 : 43
+          });
+        }
+
+        const bgStars = [];
+        for (let i = 0; i < 130; i++) {
+          const tint = i % 4;
+          const col = tint === 0 ? [185, 224, 255] : tint === 1 ? [255, 232, 180] : tint === 2 ? [255, 198, 224] : [255, 255, 255];
+          bgStars.push({
+            x: rng(),
+            y: rng() * 0.78,
+            phase: rng() * TAU,
+            spd: 1.4 + rng() * 2.4,
+            col,
+            ch: i % 11 === 0 ? 10022 : i % 5 === 0 ? 43 : 183
+          });
+        }
+
+        // 6 Living miniature anatomical hearts nestled snugly on outer tree branches
+        const HEART_ANCHORS = [
+          { h: 0.24, az: 0.24, scale: 0.155, phase: 0.00 },
+          { h: 0.38, az: 1.24, scale: 0.145, phase: 0.22 },
+          { h: 0.52, az: 2.38, scale: 0.140, phase: 0.44 },
+          { h: 0.65, az: 3.55, scale: 0.132, phase: 0.66 },
+          { h: 0.34, az: 5.05, scale: 0.148, phase: 0.16 },
+          { h: 0.74, az: 5.92, scale: 0.130, phase: 0.52 }
+        ].map(a => {
+          const r = treeRadius(a.h) * 0.94 + 0.045;
+          return {
+            ...a,
+            r,
+            localY: BASE_Y + a.h * HEIGHT + 0.025,
+            appearAt: 1.15 + a.h * 2.2
+          };
+        });
+
+        // Reusable live projection cache
+        let lastProjectedHearts = [];
+        let lastYaw = 0;
+
+        function projectPoint(wx, wy, wz, camDist, projScale) {
+          const depth = camDist - wz;
+          if (depth <= 0.4) return null;
+          const inv = projScale / depth;
+          return {
+            x: vw * 0.5 + wx * inv,
+            y: vh * 0.5 - (wy - CAM_Y) * inv,
+            depth
+          };
+        }
+
+        function computeHeartStates(t, yaw, scaleFade) {
+          const camDist = getCamDist();
+          const projScale = (vh * 0.5) / Math.tan(TREE_FOV * 0.5);
+          const out = [];
+          for (let i = 0; i < HEART_ANCHORS.length; i++) {
+            const a = HEART_ANCHORS[i];
+            const ang = a.az + yaw;
+            const wx = Math.sin(ang) * a.r;
+            const wz = Math.cos(ang) * a.r;
+            const wy = a.localY + Math.sin(t * 1.6 + a.phase * TAU) * 0.012;
+            const p = projectPoint(wx, wy, wz, camDist, projScale);
+            if (!p) continue;
+            const appear = easeOutCubic(clamp((t - a.appearAt) / 0.95, 0, 1));
+            const frontVis = smoothstep(-0.22, 0.24, wz / Math.max(0.1, a.r));
+            const alpha = appear * frontVis * scaleFade;
+            const pxRadius = (a.scale * 1.45) * (projScale / p.depth);
+            out.push({
+              idx: i,
+              wx, wy, wz,
+              sx: p.x, sy: p.y,
+              depth: p.depth,
+              ang,
+              scale: a.scale * (0.65 + 0.35 * appear),
+              alpha,
+              frontVis,
+              phase: a.phase,
+              hitRadius: Math.max(38, pxRadius * 1.35)
+            });
+          }
+          lastProjectedHearts = out;
+          lastYaw = yaw;
+          return out;
+        }
+
+        function plotRaw(sx, sy, depth, charCode, r, g, b) {
+          const col = ((sx - offsetX) / cellW) | 0;
+          const row = ((sy - offsetY) / cellH) | 0;
+          if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+          const idx = row * cols + col;
+          if (depth >= zBuf[idx]) return;
+          zBuf[idx] = depth;
+          charBuf[idx] = charCode;
+          rBuf[idx] = r > 255 ? 255 : r < 0 ? 0 : r | 0;
+          gBuf[idx] = g > 255 ? 255 : g < 0 ? 0 : g | 0;
+          bBuf[idx] = b > 255 ? 255 : b < 0 ? 0 : b | 0;
+        }
+
+        function render(t, yaw, opacity = 1, zoomFactor = 1) {
+          clearAsciiBuffers();
+          const camDist = getCamDist() / Math.max(0.35, zoomFactor);
+          const projScale = (vh * 0.5) / Math.tan(TREE_FOV * 0.5);
+          const cy = Math.cos(yaw), sy = Math.sin(yaw);
+          const edgeH = Math.min(1.06, Math.max(0, (t - 0.10) / 3.2));
+
+          // 1) Twinkling sky stars
+          for (let i = 0; i < bgStars.length; i++) {
+            const s = bgStars[i];
+            const tw = (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * s.spd + s.phase), 2)) * opacity;
+            const col = (s.x * cols) | 0;
+            const row = (s.y * rows) | 0;
+            if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
+            const idx = row * cols + col;
+            zBuf[idx] = 50;
+            charBuf[idx] = s.ch;
+            rBuf[idx] = (s.col[0] * tw) | 0;
+            gBuf[idx] = (s.col[1] * tw) | 0;
+            bBuf[idx] = (s.col[2] * tw) | 0;
+          }
+
+          // 2) Shimmering frost lake reflection at bottom
+          const lakeY0 = Math.floor(rows * 0.80);
+          for (let row = lakeY0; row < rows; row++) {
+            const v = (row - lakeY0) / Math.max(1, rows - lakeY0);
+            for (let col = 0; col < cols; col += 2) {
+              const u = col / cols - 0.5;
+              const wave = Math.sin(u * 28 + t * 1.4 + row * 0.7) * Math.cos(row * 0.45 - t * 0.8);
+              const treeRefl = Math.exp(-u * u * 16) * (1 - v * 0.55);
+              if (wave < -0.25 && treeRefl < 0.2) continue;
+              const gBoost = treeRefl * (0.45 + 0.55 * smoothstep(0.6, 4.5, t));
+              const alpha = (0.14 + 0.30 * Math.max(0, wave) + 0.28 * gBoost) * opacity * (1 - v * 0.4);
+              const idx = row * cols + col;
+              zBuf[idx] = 40;
+              charBuf[idx] = wave > 0.48 ? 126 : 45;
+              rBuf[idx] = clamp(((90 + gBoost * 45) * alpha) | 0, 0, 255);
+              gBuf[idx] = clamp(((168 + gBoost * 95) * alpha) | 0, 0, 255);
+              bBuf[idx] = clamp(((248 + gBoost * 20) * alpha) | 0, 0, 255);
+            }
+          }
+
+          // 3) Pine tree foliage
+          for (let i = 0; i < foliage.length; i++) {
+            const f = foliage[i];
+            if (f.h > edgeH) continue;
+            const ang = f.u + yaw;
+            const wx = Math.sin(ang) * f.r;
+            const wz = Math.cos(ang) * f.r;
+            const p = projectPoint(wx, f.y, wz, camDist, projScale);
+            if (!p) continue;
+            const nx = Math.sin(ang), nz = Math.cos(ang);
+            const lit = clamp(0.32 + 0.56 * Math.max(0, nx * 0.42 + 0.34 + nz * 0.78) + 0.22 * (f.h), 0, 1.15);
+            const lead = Math.exp(-Math.pow((edgeH - f.h) / 0.045, 2)) * (edgeH < 1.03 ? 1 : 0);
+            const sh = lit * f.shade * opacity;
+            let r, g, b;
+            if (f.snow && lead < 0.3) {
+              r = (224 + 31 * lit) * sh;
+              g = (244 + 11 * lit) * sh;
+              b = (255) * sh;
+            } else {
+              r = (18 + 56 * lit + 150 * lead) * sh;
+              g = (158 + 112 * lit + 95 * lead) * sh;
+              b = (86 + 98 * lit + 140 * lead) * sh;
+            }
+            const ch = lead > 0.45 ? 42 : (f.snow ? 39 : f.ch);
+            plotRaw(p.x, p.y, p.depth, ch, r, g, b);
+          }
+
+          // 4) Champagne-gold spiral garland lights
+          const gCols = [
+            [255, 224, 128],
+            [255, 198, 88],
+            [255, 242, 198],
+            [255, 126, 152],
+            [116, 222, 255]
+          ];
+          for (let i = 0; i < garland.length; i++) {
+            const g = garland[i];
+            if (g.h > edgeH) continue;
+            const ang = g.u + yaw;
+            const wx = Math.sin(ang) * g.r;
+            const wz = Math.cos(ang) * g.r;
+            const p = projectPoint(wx, g.y, wz, camDist, projScale);
+            if (!p) continue;
+            const twinkle = 0.56 + 0.44 * Math.sin(t * 4.2 + g.phase);
+            const c = gCols[g.hue];
+            const k = twinkle * opacity * (wz > -0.1 ? 1.15 : 0.72);
+            plotRaw(p.x, p.y, p.depth - 0.04, twinkle > 0.80 ? 10022 : 42, c[0] * k, c[1] * k, c[2] * k);
+          }
+
+          // 5) Specular 3D jewel ornaments
+          const ornReveal = smoothstep(1.2, 2.8, t);
+          if (ornReveal > 0.01) {
+            for (let i = 0; i < ornaments.length; i++) {
+              const o = ornaments[i];
+              if (o.h > edgeH) continue;
+              const ang = o.u + yaw;
+              const wx = Math.sin(ang) * o.r;
+              const wz = Math.cos(ang) * o.r;
+              const p = projectPoint(wx, o.y, wz, camDist, projScale);
+              if (!p) continue;
+              const glow = (0.76 + 0.24 * Math.sin(t * 2.8 + o.phase)) * ornReveal * opacity;
+              const ch = wz > 0.25 ? 64 : 111; // '@' / 'o'
+              plotRaw(p.x, p.y, p.depth - 0.07, ch, o.col[0] * glow, o.col[1] * glow, o.col[2] * glow);
+              if (wz > 0.1) {
+                plotRaw(p.x - cellW * 0.55, p.y - cellH * 0.4, p.depth - 0.09, 183, 255 * glow, 255 * glow, 255 * glow);
+              }
+            }
+          }
+
+          // 6) Wrapped gift boxes around base
+          for (let i = 0; i < giftPts.length; i++) {
+            const g = giftPts[i];
+            if (t < g.delay) continue;
+            const pop = easeOutCubic(clamp((t - g.delay) / 0.85, 0, 1));
+            const lx = g.x * pop;
+            const lz = g.z * pop;
+            const ly = BASE_Y - 0.04 + (g.y - (BASE_Y - 0.04)) * pop;
+            const wx = lx * cy + lz * sy;
+            const wz = -lx * sy + lz * cy;
+            const p = projectPoint(wx, ly, wz, camDist, projScale);
+            if (!p) continue;
+            const nx = g.nx * cy + g.nz * sy;
+            const nz = -g.nx * sy + g.nz * cy;
+            const lit = clamp(0.45 + 0.55 * Math.max(0, nx * 0.35 + g.ny * 0.45 + nz * 0.82), 0.35, 1.15);
+            const k = lit * opacity;
+            plotRaw(p.x, p.y, p.depth, g.isRib ? 35 : 61, g.col[0] * k, g.col[1] * k, g.col[2] * k);
+          }
+
+          // 7) Radiant golden 5-pointed star topper
+          const starAppear = easeOutCubic(clamp((t - 2.6) / 0.8, 0, 1));
+          if (starAppear > 0.01) {
+            const sYaw = t * 1.15;
+            const scy = Math.cos(sYaw), ssy = Math.sin(sYaw);
+            const pulse = 0.90 + 0.14 * Math.sin(t * 5.2);
+            for (let i = 0; i < starPts.length; i++) {
+              const sp = starPts[i];
+              const wx = (sp.x * scy + sp.z * ssy) * starAppear;
+              const wz = (-sp.x * ssy + sp.z * scy) * starAppear;
+              const wy = TOP_Y + 0.15 + sp.y * starAppear;
+              const p = projectPoint(wx, wy, wz, camDist, projScale);
+              if (!p) continue;
+              const k = pulse * starAppear * opacity;
+              plotRaw(p.x, p.y, p.depth - 0.18, 10022, 255 * k, 232 * k, 138 * k);
+            }
+          }
+
+          // 8) Gently falling 3D snowflakes
+          for (let i = 0; i < snow.length; i++) {
+            const s = snow[i];
+            const y = posMod(s.y - t * s.spd + 1.8, 3.6) - 1.5;
+            const x = s.x + Math.sin(t * s.freq + s.phase) * s.sway;
+            const p = projectPoint(x, y, s.z, camDist, projScale);
+            if (!p) continue;
+            const tw = (0.58 + 0.42 * Math.sin(t * 2.2 + s.phase)) * opacity;
+            plotRaw(p.x, p.y, p.depth + 0.1, s.ch, 232 * tw, 246 * tw, 255 * tw);
+          }
+
+          // 9) Compute live branch-heart anchors (rendered cleanly in WebGL2 layer)
+          const heartStates = computeHeartStates(t, yaw, opacity);
+
+          flushAscii('#03060f', [22, 78, 124], 0.16 * opacity, 0.48, 0.20 * opacity, 0.24 * opacity);
+          return { heartStates, camDist, camY: CAM_Y, fov: TREE_FOV };
+        }
+
+        function getProjectedHearts() { return lastProjectedHearts; }
+        function getLastYaw() { return lastYaw; }
+
+        return { render, getProjectedHearts, getLastYaw, getCamDist, CAM_Y, TREE_FOV };
+      })();
+
+      // =====================================================================
+      // 5. WebGL2 Volumetric Anatomical Spider-Lily Heart + Aorta Vortex
+      //    (Acts I miniature branch hearts, II full hero heart, III plunge)
+      // =====================================================================
+      const HeartWebGL = (() => {
+        const glCanvas = document.getElementById('gl-canvas');
+        const gl = glCanvas.getContext('webgl2', {
+          alpha: true,
+          antialias: true,
+          premultipliedAlpha: true,
+          depth: true,
+          stencil: false
+        });
+
+        if (!gl) {
+          return {
+            ok: false,
+            resize: () => {},
+            clear: () => {},
+            renderTreeHearts: () => {},
+            renderHeroHeart: () => {},
+            renderPlunge: () => {}
+          };
+        }
+
+        // Compile shader helpers
+        function compileShader(type, src) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.error('Shader error:', gl.getShaderInfoLog(sh));
+          }
+          return sh;
+        }
+
+        function linkProgram(vsSrc, fsSrc) {
+          const prog = gl.createProgram();
+          gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+          gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.error('Program link error:', gl.getProgramInfoLog(prog));
+          }
+          return prog;
+        }
+
+        // Offscreen RGBA8 bloom FBOs (universal compatibility on Windows/iOS/Android)
+        let fboW = 1280, fboH = 800, bW = 320, bH = 200;
+        let sceneFBO = null, sceneTex = null, sceneDepth = null;
+        let bloomFBOs = [null, null], bloomTexs = [null, null];
+
+        function makeColorTex(w, h) {
+          const t = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          return t;
+        }
+
+        function rebuildFBOs() {
+          fboW = Math.max(64, glCanvas.width);
+          fboH = Math.max(64, glCanvas.height);
+          bW = Math.max(48, fboW >> 2);
+          bH = Math.max(48, fboH >> 2);
+
+          if (sceneFBO) gl.deleteFramebuffer(sceneFBO);
+          if (sceneTex) gl.deleteTexture(sceneTex);
+          if (sceneDepth) gl.deleteRenderbuffer(sceneDepth);
+          for (let i = 0; i < 2; i++) {
+            if (bloomFBOs[i]) gl.deleteFramebuffer(bloomFBOs[i]);
+            if (bloomTexs[i]) gl.deleteTexture(bloomTexs[i]);
+          }
+
+          sceneFBO = gl.createFramebuffer();
+          sceneTex = makeColorTex(fboW, fboH);
+          sceneDepth = gl.createRenderbuffer();
+          gl.bindRenderbuffer(gl.RENDERBUFFER, sceneDepth);
+          gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, fboW, fboH);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneTex, 0);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, sceneDepth);
+
+          for (let i = 0; i < 2; i++) {
+            bloomTexs[i] = makeColorTex(bW, bH);
+            bloomFBOs[i] = gl.createFramebuffer();
+            gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFBOs[i]);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bloomTexs[i], 0);
+          }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+
+        function resize() {
+          const w = window.innerWidth || 1024;
+          const h = window.innerHeight || 700;
+          const pd = Math.min(window.devicePixelRatio || 1, 2);
+          glCanvas.width = Math.floor(w * pd);
+          glCanvas.height = Math.floor(h * pd);
+          glCanvas.style.width = w + 'px';
+          glCanvas.style.height = h + 'px';
+          rebuildFBOs();
+        }
+
+        // Fullscreen quad VAO
+        const quadVAO = gl.createVertexArray();
+        const quadVBO = gl.createBuffer();
+        gl.bindVertexArray(quadVAO);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadVBO);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.bindVertexArray(null);
+
+        // Post-processing shaders (bright extract + separable Gaussian blur + premultiplied composite)
+        const POST_VS = `#version 300 es
+          layout(location=0) in vec2 aPos;
+          out vec2 vUv;
+          void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+        const BRIGHT_FS = `#version 300 es
+          precision highp float;
+          in vec2 vUv;
+          uniform sampler2D uTex;
+          out vec4 fragColor;
+          void main(){
+            vec4 c = texture(uTex, vUv);
+            float lum = dot(c.rgb, vec3(0.28, 0.48, 0.24));
+            float k = smoothstep(0.22, 0.90, lum);
+            fragColor = vec4(c.rgb * k * 0.95, 1.0);
+          }`;
+
+        const BLUR_FS = `#version 300 es
+          precision highp float;
+          in vec2 vUv;
+          uniform sampler2D uTex;
+          uniform vec2 uDir;
+          out vec4 fragColor;
+          void main(){
+            vec3 sum = texture(uTex, vUv).rgb * 0.227027;
+            sum += texture(uTex, vUv + uDir * 1.3846).rgb * 0.316216;
+            sum += texture(uTex, vUv - uDir * 1.3846).rgb * 0.316216;
+            sum += texture(uTex, vUv + uDir * 3.2308).rgb * 0.070270;
+            sum += texture(uTex, vUv - uDir * 3.2308).rgb * 0.070270;
+            fragColor = vec4(sum, 1.0);
+          }`;
+
+        const COMP_FS = `#version 300 es
+          precision highp float;
+          in vec2 vUv;
+          uniform sampler2D uScene;
+          uniform sampler2D uBloom;
+          uniform float uBloomStrength;
+          uniform float uOpacity;
+          out vec4 fragColor;
+          void main(){
+            vec4 s = texture(uScene, vUv);
+            vec3 b = texture(uBloom, vUv).rgb * uBloomStrength;
+            vec3 rgb = s.rgb + b;
+            // Smooth roll-off preserves deep ruby/violet saturation while preventing whiteout
+            rgb = rgb / (1.0 + rgb * 0.42);
+            // Guarantee valid premultiplied alpha (0 <= rgb <= a <= 1) across all GPUs/browsers
+            float maxC = max(rgb.r, max(rgb.g, rgb.b));
+            float a = clamp(max(s.a, maxC), 0.0, 1.0) * uOpacity;
+            fragColor = vec4(min(rgb * uOpacity, vec3(a)), a);
+          }`;
+
+        const brightProg = linkProgram(POST_VS, BRIGHT_FS);
+        const blurProg = linkProgram(POST_VS, BLUR_FS);
+        const compProg = linkProgram(POST_VS, COMP_FS);
+
+        // Shared heartbeat displacement GLSL snippet
+        const BEAT_GLSL = `
+          vec3 applyBeat(vec3 p, float time, float lub, float dub, float phaseBias) {
+            float chamber = smoothstep(-0.72, 0.56, p.y);
+            // Ventricles expand boldly on lub; upper atria answer on dub
+            float vWeight = 1.0 - chamber * 0.52;
+            float aWeight = 0.25 + chamber * 0.55;
+            float swell = lub * 0.088 * vWeight + dub * 0.056 * aWeight;
+            float breathe = 0.015 * sin(time * 2.1 + phaseBias + p.y * 1.9);
+            float scale = 1.0 + swell + breathe;
+            // Subtle systolic torsional twist
+            float tw = (lub * 0.048 - dub * 0.025) * (0.5 - chamber);
+            float ct = cos(tw), st = sin(tw);
+            vec3 q = p * scale;
+            return vec3(q.x * ct - q.z * st, q.y, q.x * st + q.z * ct);
+          }`;
+
+        // 1) Mesh shader (3D spider-lily petals + dark inner core + blue aorta crown petals)
+        const MESH_VS = `#version 300 es
+          layout(location=0) in vec3 aPos;
+          layout(location=1) in vec3 aNorm;
+          layout(location=2) in vec3 aColor;
+          layout(location=3) in vec2 aMeta; // x=glowWeight (0=core, 0.5=body lily, 1.0=crown blue petal), y=swayPhase
+
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform mat4 uModel;
+          uniform float uTime;
+          uniform float uLub;
+          uniform float uDub;
+          uniform float uPhaseBias;
+
+          out vec3 vColor;
+          out vec3 vNorm;
+          out vec3 vWorldPos;
+          out float vMeta;
+
+          ${BEAT_GLSL}
+
+          void main(){
+            vec3 bp = applyBeat(aPos, uTime, uLub, uDub, uPhaseBias);
+            if (aMeta.x > 0.85) {
+              // Graceful electric-blue crown breathing ripple
+              float sway = sin(uTime * 2.1 + aMeta.y + uPhaseBias * 6.283) * 0.016 * smoothstep(0.45, 0.95, aPos.y);
+              bp.x += sway;
+              bp.z += sway * 0.65;
+              bp.y += uDub * 0.032;
+            }
+            vec4 wp = uModel * vec4(bp, 1.0);
+            vWorldPos = wp.xyz;
+            vNorm = normalize(mat3(uModel) * aNorm);
+            vColor = aColor;
+            vMeta = aMeta.x;
+            gl_Position = uProj * uView * wp;
+          }`;
+
+        const MESH_FS = `#version 300 es
+          precision highp float;
+          in vec3 vColor;
+          in vec3 vNorm;
+          in vec3 vWorldPos;
+          in float vMeta;
+
+          uniform float uLub;
+          uniform float uDub;
+          uniform float uAlpha;
+          uniform float uHover;
+          uniform vec3 uCamPos;
+
+          out vec4 fragColor;
+
+          void main(){
+            vec3 N = normalize(vNorm);
+            vec3 V = normalize(uCamPos - vWorldPos);
+            if (dot(N, V) < 0.0) N = -N;
+            vec3 L1 = normalize(vec3(0.48, 0.72, 0.78));
+            vec3 L2 = normalize(vec3(-0.68, 0.25, -0.45));
+            float diff1 = pow(max(0.0, (dot(N, L1) + 0.34) / 1.34), 1.15);
+            float diff2 = max(0.0, dot(N, L2));
+            float fres = pow(1.0 - max(0.0, dot(N, V)), 2.2);
+
+            if (vMeta < 0.15) {
+              // Deep velvet inner anatomical shell occludes back-side petals cleanly
+              vec3 c = vColor * (0.36 + 0.58 * diff1 + uLub * 0.32);
+              fragColor = vec4(c * uAlpha, uAlpha);
+              return;
+            }
+
+            float pulse = vMeta > 0.85 ? (1.0 + uDub * 0.48) : (1.0 + uLub * 0.44);
+            vec3 rimCol = vMeta > 0.85 ? vec3(0.24, 0.82, 1.0) : vec3(0.95, 0.18, 0.34);
+            vec3 lit = vColor * (0.36 + 0.78 * diff1 + 0.18 * diff2) * pulse + rimCol * fres * 0.18;
+            lit *= (1.0 + uHover * 0.32);
+            float a = vMeta > 0.85 ? (0.90 * uAlpha) : uAlpha;
+            fragColor = vec4(lit * a, a);
+          }`;
+
+        // 2) Camera-facing tapered 3D ribbon shader (blue crown stamens + coronary veins + vortex streaks)
+        const RIBBON_VS = `#version 300 es
+          layout(location=0) in vec3 aPos;
+          layout(location=1) in vec3 aNext;
+          layout(location=2) in float aSide; // -1 or +1
+          layout(location=3) in float aWidth;
+          layout(location=4) in vec3 aColor;
+          layout(location=5) in vec2 aMeta; // x=u (0=root..1=tip), y=phase/kind (kind>=10 = vortex static)
+
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform mat4 uModel;
+          uniform float uTime;
+          uniform float uLub;
+          uniform float uDub;
+          uniform float uPhaseBias;
+          uniform float uModelScale;
+
+          out vec3 vColor;
+          out float vU;
+          out float vPulse;
+
+          ${BEAT_GLSL}
+
+          void main(){
+            float isCrown = aMeta.y < 10.0 ? 1.0 : 0.0;
+            vec3 p0 = aPos;
+            vec3 p1 = aNext;
+            float u = aMeta.x;
+            float shimmer = 0.0;
+
+            if (isCrown > 0.5) {
+              float ph = aMeta.y + uPhaseBias * 6.283;
+              float swayA = sin(uTime * 1.9 + ph + u * 2.4) * 0.055 * u * u;
+              float swayB = cos(uTime * 1.45 + ph * 1.3 + u * 2.0) * 0.048 * u * u;
+              p0 = applyBeat(p0, uTime, uLub, uDub, uPhaseBias);
+              p1 = applyBeat(p1, uTime, uLub, uDub, uPhaseBias);
+              p0.x += swayA; p0.z += swayB;
+              p1.x += swayA * 1.08; p1.z += swayB * 1.08;
+              p0.y += uDub * 0.048 * u;
+              p1.y += uDub * 0.048 * u;
+              shimmer = pow(max(0.0, sin(u * 5.0 - uTime * 3.8 + ph)), 4.0) * 0.45 + uDub * 0.58;
+            }
+
+            vec4 vp0 = uView * uModel * vec4(p0, 1.0);
+            vec4 vp1 = uView * uModel * vec4(p1, 1.0);
+            vec2 dir = vp1.xy - vp0.xy;
+            float dl = length(dir);
+            dir = dl > 1e-4 ? dir / dl : vec2(0.0, 1.0);
+            vec2 perp = vec2(-dir.y, dir.x);
+            vec4 pos = vp0;
+            float wid = max(aWidth * uModelScale, 0.0014 * max(0.3, uModelScale));
+            pos.xy += perp * aSide * wid * (1.0 + uDub * 0.25 * isCrown);
+
+            vColor = aColor;
+            vU = u;
+            vPulse = shimmer;
+            gl_Position = uProj * pos;
+          }`;
+
+        const RIBBON_FS = `#version 300 es
+          precision highp float;
+          in vec3 vColor;
+          in float vU;
+          in float vPulse;
+          uniform float uAlpha;
+          uniform float uHover;
+          out vec4 fragColor;
+          void main(){
+            float fade = mix(0.68, 1.0, vU);
+            vec3 c = vColor * (0.95 + vPulse * 0.72 + uHover * 0.30) * fade;
+            float a = clamp(fade * uAlpha * 0.92, 0.0, 1.0);
+            fragColor = vec4(c * a, a * 0.78);
+          }`;
+
+        // 3) Soft volumetric puff / pollen orb / bokeh ember point sprite shader
+        const POINT_VS = `#version 300 es
+          layout(location=0) in vec3 aPos;
+          layout(location=1) in vec3 aColor;
+          layout(location=2) in vec3 aMeta; // x=size, y=kind (0=soft puff, 1=bright tip, 2=ember), z=phase
+
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform mat4 uModel;
+          uniform float uTime;
+          uniform float uLub;
+          uniform float uDub;
+          uniform float uPhaseBias;
+          uniform float uPointScale;
+          uniform float uModelScale;
+
+          out vec3 vColor;
+          out float vKind;
+          out float vGlow;
+
+          ${BEAT_GLSL}
+
+          void main(){
+            float kind = aMeta.y;
+            float ph = aMeta.z + uPhaseBias * 6.283;
+            vec3 p = aPos;
+            float glow = 1.0;
+
+            if (kind < 0.5) {
+              p = applyBeat(p, uTime, uLub, uDub, uPhaseBias);
+              glow = 0.78 + 0.38 * uLub;
+            } else if (kind < 1.5) {
+              float swayA = sin(uTime * 1.9 + ph + 2.4) * 0.055;
+              float swayB = cos(uTime * 1.45 + ph * 1.3 + 2.0) * 0.048;
+              p = applyBeat(p, uTime, uLub, uDub, uPhaseBias);
+              p.x += swayA; p.z += swayB;
+              p.y += uDub * 0.048;
+              glow = 0.85 + 0.42 * sin(uTime * 4.5 + ph) + uDub * 0.55;
+            } else {
+              // Ambient drifting embers
+              p.y += mod(uTime * 0.12 + aMeta.z, 2.8) - 1.4;
+              p.x += sin(uTime * 0.7 + ph) * 0.14;
+              p.z += cos(uTime * 0.6 + ph) * 0.12;
+              glow = 0.45 + 0.55 * sin(uTime * 2.4 + ph);
+            }
+
+            vec4 vp = uView * uModel * vec4(p, 1.0);
+            float dist = max(0.35, -vp.z);
+            gl_PointSize = clamp(aMeta.x * uModelScale * uPointScale / dist, 1.2, 64.0);
+            gl_Position = uProj * vp;
+            vColor = aColor;
+            vKind = kind;
+            vGlow = glow;
+          }`;
+
+        const POINT_FS = `#version 300 es
+          precision highp float;
+          in vec3 vColor;
+          in float vKind;
+          in float vGlow;
+          uniform float uAlpha;
+          uniform float uHover;
+          out vec4 fragColor;
+          void main(){
+            vec2 d = gl_PointCoord - 0.5;
+            float r = length(d) * 2.0;
+            if (r > 1.0) discard;
+            if (vKind < 0.5) {
+              // Soft velvety floral puff (subtle additive so colors stay rich ruby/violet)
+              float fall = pow(1.0 - r * r, 2.1);
+              float a = fall * 0.20 * uAlpha;
+              vec3 c = vColor * vGlow * (1.0 + uHover * 0.30);
+              fragColor = vec4(c * a, a * 0.55);
+            } else if (vKind < 1.5) {
+              // Crisp white-cyan glowing stamen pollen orb
+              float core = exp(-r * r * 6.5);
+              float halo = pow(1.0 - r, 2.4) * 0.50;
+              vec3 c = mix(vColor, vec3(0.95, 0.99, 1.0), core * 0.85) * vGlow * (1.08 + uHover * 0.32);
+              float a = clamp((core + halo) * uAlpha, 0.0, 1.0);
+              fragColor = vec4(c * a, a * 0.85);
+            } else {
+              // Drifting bokeh spark
+              float fall = pow(1.0 - r, 2.6);
+              float a = fall * 0.58 * uAlpha;
+              fragColor = vec4(vColor * vGlow * a, a * 0.65);
+            }
+          }`;
+
+        const meshProg = linkProgram(MESH_VS, MESH_FS);
+        const ribbonProg = linkProgram(RIBBON_VS, RIBBON_FS);
+        const pointProg = linkProgram(POINT_VS, POINT_FS);
+
+        // -----------------------------------------------------------------
+        // Anatomical Heart SDF + Surface Sampler
+        // Sculpted closely to Video 3: oblique ventricular apex pointing down-left,
+        // fuller right ventricle, royal-amethyst left/right atria, open top aorta collar.
+        // -----------------------------------------------------------------
+        function sdEllipsoid(px, py, pz, cx, cy, cz, rx, ry, rz) {
+          const x = (px - cx) / rx, y = (py - cy) / ry, z = (pz - cz) / rz;
+          const k0 = Math.hypot(x, y, z);
+          const k1 = Math.hypot(x / rx, y / ry, z / rz);
+          return k0 * (k0 - 1.0) / Math.max(1e-5, k1);
+        }
+
+        function heartSDF(px, py, pz) {
+          // Graceful anatomical taper: fuller upper chambers narrowing smoothly down-left to pointed apex
+          const taper = lerp(0.58, 1.06, smoothstep(-0.84, 0.28, py));
+          const sx = px / taper;
+          const sz = pz / lerp(0.68, 1.04, smoothstep(-0.84, 0.28, py));
+
+          const ca = Math.cos(0.46), sa = Math.sin(0.46);
+          const lx = (sx + 0.13) * ca - (py + 0.18) * sa;
+          const ly = (sx + 0.13) * sa + (py + 0.18) * ca;
+          const lv = sdEllipsoid(lx, ly, sz - 0.03, 0, 0, 0, 0.34, 0.64, 0.33);
+          const apex = sdEllipsoid(lx, ly, sz - 0.02, -0.04, -0.54, 0, 0.15, 0.28, 0.15);
+          const rv = sdEllipsoid(sx - 0.19, py + 0.11, sz + 0.03, 0, 0, 0, 0.30, 0.46, 0.29);
+          // Distinct royal-violet right atrium lobe & pearl-orchid left auricle flanking narrowed aorta collar
+          const la = sdEllipsoid(px + 0.34, py - 0.22, pz - 0.05, 0, 0, 0, 0.23, 0.25, 0.23);
+          const ra = sdEllipsoid(px - 0.34, py - 0.26, pz + 0.02, 0, 0, 0, 0.23, 0.26, 0.23);
+          const collar = sdEllipsoid(px, py - 0.38, pz, 0, 0, 0, 0.22, 0.22, 0.21);
+
+          let d = smin(lv, apex, 0.16);
+          d = smin(d, rv, 0.18);
+          d = smin(d, la, 0.14);
+          d = smin(d, ra, 0.14);
+          d = smin(d, collar, 0.13);
+
+          const groove = Math.exp(-Math.pow((px - 0.02 + py * 0.22) / 0.085, 2)) * smoothstep(-0.5, 0.1, py) * smoothstep(0.45, 0.1, py) * smoothstep(0.02, 0.25, pz);
+          d += groove * 0.034;
+
+          return d * 0.85;
+        }
+
+        function heartNormal(px, py, pz) {
+          const e = 0.008;
+          const nx = heartSDF(px + e, py, pz) - heartSDF(px - e, py, pz);
+          const ny = heartSDF(px, py + e, pz) - heartSDF(px, py - e, pz);
+          const nz = heartSDF(px, py, pz + e) - heartSDF(px, py, pz - e);
+          return normalize3(nx, ny, nz);
+        }
+
+        function projectToSurface(px, py, pz) {
+          let x = px, y = py, z = pz;
+          for (let it = 0; it < 6; it++) {
+            const d = heartSDF(x, y, z);
+            if (Math.abs(d) < 0.0022) break;
+            const n = heartNormal(x, y, z);
+            x -= n[0] * d * 0.85;
+            y -= n[1] * d * 0.85;
+            z -= n[2] * d * 0.85;
+          }
+          return [x, y, z];
+        }
+
+        // Deep velvet botanical color zones faithful to Video 3
+        function heartSurfaceColor(x, y, z, rng) {
+          const isUpper = smoothstep(0.10, 0.34, y);
+          const isLeftShoulder = smoothstep(0.04, 0.30, y) * smoothstep(-0.04, -0.32, x);
+          const isRightAtrium = smoothstep(0.06, 0.30, y) * smoothstep(0.04, 0.30, x);
+          const groove = Math.exp(-Math.pow((x + y * 0.24) / 0.075, 2)) * (z > 0 ? 1 : 0.4);
+
+          let c;
+          if (isLeftShoulder > 0.56 && rng() < 0.65) {
+            // Delicate pearl-lavender & orchid cluster strictly on the left atrium shoulder
+            const t = rng();
+            c = t < 0.38 ? [126, 52, 208] : t < 0.74 ? [172, 92, 236] : [220, 168, 250];
+          } else if (isRightAtrium > 0.44 && rng() < 0.84) {
+            // Deep royal indigo-violet & amethyst upper chamber
+            const t = rng();
+            c = t < 0.42 ? [64, 16, 152] : t < 0.78 ? [118, 28, 198] : [166, 48, 212];
+          } else if (isUpper > 0.55) {
+            c = mixColor([88, 16, 158], [186, 18, 92], rng());
+          } else {
+            // Deep velvet ruby-crimson ventricles with vivid scarlet & rare coral-red highlights
+            const t = rng();
+            if (t < 0.24) c = [102, 4, 22];
+            else if (t < 0.64) c = [188, 10, 34];
+            else if (t < 0.88) c = [238, 22, 48];
+            else c = [255, 76, 86];
+          }
+          const gDark = 1.0 - groove * 0.38;
+          return [c[0] / 255 * gDark, c[1] / 255 * gDark, c[2] / 255 * gDark];
+        }
+
+        // Helper to push a quad ribbon segment into vertex arrays
+        function pushRibbonSeg(posArr, nextArr, sideArr, widArr, colArr, metaArr, p0, p1, w0, w1, c0, c1, u0, u1, phase) {
+          const verts = [
+            [p0, p1, -1, w0, c0, u0],
+            [p0, p1,  1, w0, c0, u0],
+            [p1, p1, -1, w1, c1, u1],
+            [p0, p1,  1, w0, c0, u0],
+            [p1, p1,  1, w1, c1, u1],
+            [p1, p1, -1, w1, c1, u1]
+          ];
+          // For endpoint p1 tangent, approximate continuation slightly past p1
+          const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+          const p2 = [p1[0] + dx, p1[1] + dy, p1[2] + dz];
+          for (const v of verts) {
+            posArr.push(v[0][0], v[0][1], v[0][2]);
+            const nxt = v[0] === p0 ? v[1] : p2;
+            nextArr.push(nxt[0], nxt[1], nxt[2]);
+            sideArr.push(v[2]);
+            widArr.push(v[3]);
+            colArr.push(v[4][0], v[4][1], v[4][2]);
+            metaArr.push(v[5], phase);
+          }
+        }
+
+        // Helper to push a recurved 3D spider-lily blossom (slender graceful curved petals)
+        function pushSpiderLily(mPos, mNorm, mCol, mMeta, cx, cy, cz, nx, ny, nz, size, colBase, colTip, metaX, swayPhase, petalCount = 5, curl = 0.65, widthMul = 0.19, segs = 3) {
+          const basis = makeBasisFromUp(nx, ny, nz, swayPhase * 6.283);
+          const b0 = basis[0], b1 = basis[1], b2 = basis[2];
+          const b3 = basis[3], b4 = basis[4], b5 = basis[5];
+          const b6 = basis[6], b7 = basis[7], b8 = basis[8];
+
+          for (let p = 0; p < petalCount; p++) {
+            const ang = (p / petalCount) * TAU + (swayPhase * 1.7);
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            for (let s = 0; s < segs; s++) {
+              const u0 = s / segs, u1 = (s + 1) / segs;
+              const r0 = size * (0.14 + u0 * 0.92);
+              const r1 = size * (0.14 + u1 * 0.92);
+              // Iconic spider-lily recurved arch
+              const y0 = size * (0.42 * Math.sin(u0 * PI * 0.85) - curl * u0 * u0);
+              const y1 = size * (0.42 * Math.sin(u1 * PI * 0.85) - curl * u1 * u1);
+              const w0 = size * (widthMul * Math.sin(Math.pow(u0, 0.72) * PI + 0.15));
+              const w1 = size * (widthMul * Math.sin(Math.pow(u1, 0.72) * PI + 0.15));
+
+              const c0 = mixColor(colBase, colTip, u0);
+              const c1 = mixColor(colBase, colTip, u1);
+
+              const tx = -sa, tz = ca;
+              const pts = [
+                [r0 * ca - tx * w0, y0, r0 * sa - tz * w0],
+                [r0 * ca + tx * w0, y0, r0 * sa + tz * w0],
+                [r1 * ca + tx * w1, y1, r1 * sa + tz * w1],
+                [r1 * ca - tx * w1, y1, r1 * sa - tz * w1]
+              ];
+
+              const world = pts.map(([lx, ly, lz]) => [
+                cx + b0 * lx + b3 * ly + b6 * lz,
+                cy + b1 * lx + b4 * ly + b7 * lz,
+                cz + b2 * lx + b5 * ly + b8 * lz
+              ]);
+              const e1 = [world[1][0] - world[0][0], world[1][1] - world[0][1], world[1][2] - world[0][2]];
+              const e2 = [world[2][0] - world[0][0], world[2][1] - world[0][1], world[2][2] - world[0][2]];
+              const fn = normalize3(...cross3(e1[0], e1[1], e1[2], e2[0], e2[1], e2[2]));
+              // Blend toward surface normal for velvety cohesive shading
+              const sn = normalize3(fn[0] * 0.62 + nx * 0.38, fn[1] * 0.62 + ny * 0.38, fn[2] * 0.62 + nz * 0.38);
+
+              const tris = [
+                [world[0], c0], [world[1], c0], [world[2], c1],
+                [world[0], c0], [world[2], c1], [world[3], c1]
+              ];
+              for (const [wp, cc] of tris) {
+                mPos.push(wp[0], wp[1], wp[2]);
+                mNorm.push(sn[0], sn[1], sn[2]);
+                mCol.push(cc[0], cc[1], cc[2]);
+                mMeta.push(metaX, swayPhase);
+              }
+            }
+          }
+        }
+
+        // Build solid inner SDF core shell (prevents see-through back petals)
+        function buildInnerCore(mPos, mNorm, mCol, mMeta, latSegs, lonSegs) {
+          const verts = [];
+          for (let il = 0; il <= latSegs; il++) {
+            const v = il / latSegs;
+            const phi = v * PI;
+            const sinP = Math.sin(phi), cosP = Math.cos(phi);
+            const row = [];
+            for (let io = 0; io <= lonSegs; io++) {
+              const theta = (io / lonSegs) * TAU;
+              const dx = sinP * Math.cos(theta);
+              const dy = cosP;
+              const dz = sinP * Math.sin(theta);
+              // Ray-march inward from r=1.2 onto heartSDF = 0
+              let r = 1.05;
+              for (let s = 0; s < 14; s++) {
+                const d = heartSDF(dx * r, dy * r - 0.06, dz * r);
+                r -= d * 0.85;
+              }
+              r = Math.max(0.18, r - 0.015);
+              const px = dx * r, py = dy * r - 0.06, pz = dz * r;
+              const n = heartNormal(px, py, pz);
+              const isUpper = smoothstep(0.10, 0.35, py);
+              const c = mixColor([0.20, 0.008, 0.028], [0.10, 0.02, 0.24], isUpper);
+              row.push({ p: [px, py, pz], n, c });
+            }
+            verts.push(row);
+          }
+          for (let il = 0; il < latSegs; il++) {
+            for (let io = 0; io < lonSegs; io++) {
+              const a = verts[il][io];
+              const b = verts[il][io + 1];
+              const c = verts[il + 1][io + 1];
+              const d = verts[il + 1][io];
+              for (const v of [a, b, c, a, c, d]) {
+                mPos.push(v.p[0], v.p[1], v.p[2]);
+                mNorm.push(v.n[0], v.n[1], v.n[2]);
+                mCol.push(v.c[0], v.c[1], v.c[2]);
+                mMeta.push(0.0, 0.0);
+              }
+            }
+          }
+        }
+
+        function createMeshVAO(pos, norm, col, meta) {
+          const vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          const bindAttr = (loc, arr, size) => {
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+          };
+          bindAttr(0, pos, 3);
+          bindAttr(1, norm, 3);
+          bindAttr(2, col, 3);
+          bindAttr(3, meta, 2);
+          gl.bindVertexArray(null);
+          return { vao, count: pos.length / 3 };
+        }
+
+        function createRibbonVAO(pos, next, side, wid, col, meta) {
+          const vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          const bindAttr = (loc, arr, size) => {
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+          };
+          bindAttr(0, pos, 3);
+          bindAttr(1, next, 3);
+          bindAttr(2, side, 1);
+          bindAttr(3, wid, 1);
+          bindAttr(4, col, 3);
+          bindAttr(5, meta, 2);
+          gl.bindVertexArray(null);
+          return { vao, count: pos.length / 3 };
+        }
+
+        function createPointVAO(pos, col, meta) {
+          const vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          const bindAttr = (loc, arr, size) => {
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+          };
+          bindAttr(0, pos, 3);
+          bindAttr(1, col, 3);
+          bindAttr(2, meta, 3);
+          gl.bindVertexArray(null);
+          return { vao, count: pos.length / 3 };
+        }
+
+        // Unified anatomical heart builder (high LOD for Acts II/III, crisp compact LOD for Act I branch hearts)
+        function buildHeartGeometry(highLod) {
+          const rng = createRng(highLod ? 9091 : 4047);
+          const mPos = [], mNorm = [], mCol = [], mMeta = [];
+          const rPos = [], rNext = [], rSide = [], rWid = [], rCol = [], rMeta = [];
+          const pPos = [], pCol = [], pMeta = [];
+
+          // 1) Solid dark inner organ shell
+          buildInnerCore(mPos, mNorm, mCol, mMeta, highLod ? 22 : 12, highLod ? 32 : 18);
+
+          // 2) Uniform Fibonacci sphere sampling for lush zero-gap floral coverage
+          const nLilies = highLod ? 920 : 156;
+          const nPuffs = highLod ? 2100 : 300;
+          const GOLDEN_ANGLE = 2.3999632297;
+
+          for (let i = 0; i < nLilies; i++) {
+            const u = 1 - 2 * ((i + 0.5) / nLilies);
+            const theta = i * GOLDEN_ANGLE + (rng() - 0.5) * 0.12;
+            const rad = Math.sqrt(Math.max(0, 1 - u * u));
+            const dx = rad * Math.cos(theta), dy = u, dz = rad * Math.sin(theta);
+            const p = projectToSurface(dx * 0.65, dy * 0.72 - 0.06, dz * 0.52);
+            // Leave clear aorta rim crater at the very top for the iconic electric-blue crown
+            if (p[1] > 0.43 && Math.hypot(p[0], p[2]) < 0.21) continue;
+            const n = heartNormal(p[0], p[1], p[2]);
+            const colBase = heartSurfaceColor(p[0], p[1], p[2], rng);
+            const colTip = [
+              Math.min(1, colBase[0] * 1.42 + 0.08),
+              Math.min(1, colBase[1] * 1.32 + 0.02),
+              Math.min(1, colBase[2] * 1.36 + 0.04)
+            ];
+            const sz = (highLod ? 0.072 : 0.14) * (0.76 + rng() * 0.56);
+            pushSpiderLily(
+              mPos, mNorm, mCol, mMeta,
+              p[0] + n[0] * 0.008, p[1] + n[1] * 0.008, p[2] + n[2] * 0.008,
+              n[0], n[1], n[2],
+              sz, colBase, colTip, 0.5, rng(), highLod ? 5 : 4, 0.60 + rng() * 0.24, 0.18, 3
+            );
+          }
+
+          for (let i = 0; i < nPuffs; i++) {
+            const u = 1 - 2 * ((i + 0.5) / nPuffs);
+            const theta = i * GOLDEN_ANGLE + 1.1 + (rng() - 0.5) * 0.22;
+            const rad = Math.sqrt(Math.max(0, 1 - u * u));
+            const p = projectToSurface(rad * Math.cos(theta) * 0.66, u * 0.74 - 0.06, rad * Math.sin(theta) * 0.52);
+            if (p[1] > 0.44 && Math.hypot(p[0], p[2]) < 0.20) continue;
+            const n = heartNormal(p[0], p[1], p[2]);
+            const jitter = (rng() - 0.25) * 0.032;
+            const c = heartSurfaceColor(p[0], p[1], p[2], rng);
+            pPos.push(p[0] + n[0] * jitter, p[1] + n[1] * jitter, p[2] + n[2] * jitter);
+            pCol.push(c[0] * 1.02, c[1] * 0.90, c[2] * 0.96);
+            pMeta.push((highLod ? 0.112 : 0.21) * (0.68 + rng() * 0.85), 0.0, rng());
+          }
+
+          // 3) Glowing branching coronary veins hugging the surface (high LOD)
+          if (highLod) {
+            const nVeins = 22;
+            for (let v = 0; v < nVeins; v++) {
+              const az0 = (v / nVeins) * TAU + (rng() - 0.5) * 0.24;
+              const segs = 14;
+              let prev = null;
+              for (let s = 0; s <= segs; s++) {
+                const u = s / segs;
+                const y = lerp(0.42, -0.68, u);
+                const az = az0 + Math.sin(u * 5.2 + v) * 0.32;
+                const roughR = 0.56 * (1 - u * 0.55);
+                const surf = projectToSurface(Math.sin(az) * roughR, y, Math.cos(az) * roughR);
+                const n = heartNormal(surf[0], surf[1], surf[2]);
+                const pt = [surf[0] + n[0] * 0.022, surf[1] + n[1] * 0.022, surf[2] + n[2] * 0.022];
+                if (prev) {
+                  const w0 = 0.008 * (1 - u * 0.55);
+                  const w1 = 0.007 * (1 - u * 0.55);
+                  pushRibbonSeg(
+                    rPos, rNext, rSide, rWid, rCol, rMeta,
+                    prev, pt, w0, w1,
+                    [0.95, 0.14, 0.28], [0.55, 0.02, 0.14],
+                    u, u + 1 / segs, v * 0.3
+                  );
+                }
+                prev = pt;
+              }
+            }
+          }
+
+          // 4) Iconic electric-blue spider-lily crown rising from the central top aorta opening
+          const crownCenter = [0.0, 0.44, 0.0];
+          const nCrownPetals = highLod ? 48 : 18;
+          for (let cp = 0; cp < nCrownPetals; cp++) {
+            const ang = (cp / nCrownPetals) * TAU + (rng() - 0.5) * 0.1;
+            const ringR = 0.11 + rng() * 0.07;
+            const px = crownCenter[0] + Math.cos(ang) * ringR;
+            const pz = crownCenter[2] + Math.sin(ang) * ringR;
+            const py = crownCenter[1] + 0.02 + rng() * 0.045;
+            const nx = Math.cos(ang) * 0.56;
+            const ny = 0.74 + rng() * 0.22;
+            const nz = Math.sin(ang) * 0.56;
+            pushSpiderLily(
+              mPos, mNorm, mCol, mMeta,
+              px, py, pz, nx, ny, nz,
+              (highLod ? 0.172 : 0.235) * (0.82 + rng() * 0.34),
+              [0.03, 0.20, 1.0],
+              [0.18, 0.84, 1.0],
+              1.0, rng(), highLod ? 5 : 4, 0.76, 0.16, 3
+            );
+          }
+
+          // Deep luminous sapphire throat puffs inside the aorta portal core
+          for (let i = 0; i < (highLod ? 120 : 28); i++) {
+            const a = rng() * TAU;
+            const rr = Math.sqrt(rng()) * 0.165;
+            const isCore = i < (highLod ? 32 : 8);
+            pPos.push(Math.cos(a) * rr * (isCore ? 0.42 : 1.0), crownCenter[1] + 0.04 + rng() * 0.10, Math.sin(a) * rr * (isCore ? 0.42 : 1.0));
+            pCol.push(isCore ? 0.34 : 0.10, isCore ? 0.82 : 0.48, 1.0);
+            pMeta.push(isCore ? (highLod ? 0.24 : 0.32) : (highLod ? 0.17 : 0.26), isCore ? 1.0 : 0.0, rng());
+          }
+
+          // Ultra-slender arcing electric-blue-to-ice-cyan stamen filaments + white-cyan pollen orbs
+          const nStamens = highLod ? 132 : 34;
+          for (let st = 0; st < nStamens; st++) {
+            const ang = (st / nStamens) * TAU + (rng() - 0.5) * 0.18;
+            const rootR = 0.025 + rng() * 0.155;
+            const height = (highLod ? 0.36 : 0.42) + rng() * (highLod ? 0.25 : 0.18);
+            const flare = 0.16 + rng() * 0.34;
+            const segs = highLod ? 7 : 4;
+            let prev = null;
+            const ph = rng() * TAU;
+            for (let s = 0; s <= segs; s++) {
+              const u = s / segs;
+              const rr = rootR + flare * Math.pow(u, 1.48);
+              const yy = crownCenter[1] + 0.03 + height * Math.sin(u * PI * 0.54) - (u > 0.72 ? (u - 0.72) * 0.09 : 0);
+              const pt = [Math.cos(ang) * rr, yy, Math.sin(ang) * rr];
+              if (prev) {
+                const c0 = mixColor([0.08, 0.32, 0.98], [0.58, 0.96, 1.0], (s - 1) / segs);
+                const c1 = mixColor([0.08, 0.32, 0.98], [0.78, 0.99, 1.0], u);
+                const w0 = (highLod ? 0.0046 : 0.009) * (1.15 - (s - 1) / segs * 0.45);
+                const w1 = (highLod ? 0.0046 : 0.009) * (1.15 - u * 0.45);
+                pushRibbonSeg(rPos, rNext, rSide, rWid, rCol, rMeta, prev, pt, w0, w1, c0, c1, (s - 1) / segs, u, ph);
+              }
+              prev = pt;
+            }
+            // Bright sparkling white-cyan pollen tip orb
+            pPos.push(prev[0], prev[1], prev[2]);
+            pCol.push(0.72, 0.96, 1.0);
+            pMeta.push((highLod ? 0.044 : 0.072) * (0.8 + rng() * 0.55), 1.0, ph);
+          }
+
+          // Ambient drifting crimson/violet/cyan bokeh embers (high LOD only)
+          if (highLod) {
+            for (let e = 0; e < 140; e++) {
+              const a = rng() * TAU;
+              const rr = 0.95 + rng() * 1.45;
+              const pick = e % 3;
+              const ec = pick === 0 ? [1.0, 0.24, 0.48] : pick === 1 ? [0.68, 0.34, 1.0] : [0.36, 0.86, 1.0];
+              pPos.push(Math.cos(a) * rr, (rng() - 0.5) * 2.4, Math.sin(a) * rr * 0.85);
+              pCol.push(ec[0], ec[1], ec[2]);
+              pMeta.push(0.032 + rng() * 0.045, 2.0, rng() * 2.8);
+            }
+          }
+
+          return {
+            mesh: createMeshVAO(mPos, mNorm, mCol, mMeta),
+            ribbons: createRibbonVAO(rPos, rNext, rSide, rWid, rCol, rMeta),
+            points: createPointVAO(pPos, pCol, pMeta)
+          };
+        }
+
+        // Act III Floral Vortex Tunnel Geometry (rushing crimson/orchid/pearl spider-lilies + silk streaks)
+        function buildVortexGeometry() {
+          const rng = createRng(3311);
+          const mPos = [], mNorm = [], mCol = [], mMeta = [];
+          const rPos = [], rNext = [], rSide = [], rWid = [], rCol = [], rMeta = [];
+          const pPos = [], pCol = [], pMeta = [];
+
+          const nFlowers = 148;
+          for (let i = 0; i < nFlowers; i++) {
+            const u = i / nFlowers;
+            const z = -1.6 - u * 30.0;
+            const theta = i * 2.39996 + rng() * 0.45;
+            const rad = 0.62 + rng() * 2.15 + Math.sin(u * 9.0) * 0.28;
+            const x = Math.cos(theta) * rad;
+            const y = Math.sin(theta) * rad * 0.86;
+            const nx = -Math.cos(theta) * 0.72;
+            const ny = -Math.sin(theta) * 0.72;
+            const nz = 0.68;
+
+            const pick = i % 4;
+            const cBase = pick === 0 ? [0.78, 0.04, 0.18]
+              : pick === 1 ? [0.58, 0.08, 0.68]
+              : pick === 2 ? [0.98, 0.22, 0.36]
+              : [0.12, 0.38, 0.96];
+            const cTip = pick === 3 ? [0.72, 0.96, 1.0] : [1.0, 0.74, 0.86];
+
+            pushSpiderLily(mPos, mNorm, mCol, mMeta, x, y, z, nx, ny, nz, 0.28 + rng() * 0.28, cBase, cTip, 0.65, rng(), 5, 0.62, 0.115, 4);
+          }
+
+          // Streaming glowing crimson/violet/cyan arterial filaments racing past the camera
+          const nStreaks = 240;
+          for (let i = 0; i < nStreaks; i++) {
+            const theta = rng() * TAU;
+            const rad = 0.42 + rng() * 2.6;
+            const z0 = -0.8 - rng() * 30.0;
+            const len = 0.95 + rng() * 1.9;
+            const pick = i % 5;
+            const c0 = pick === 0 ? [0.98, 0.16, 0.34]
+              : pick === 1 ? [0.72, 0.24, 1.0]
+              : pick === 2 ? [0.22, 0.78, 1.0]
+              : pick === 3 ? [1.0, 0.46, 0.58]
+              : [1.0, 0.88, 0.66];
+            const p0 = [Math.cos(theta) * rad, Math.sin(theta) * rad * 0.9, z0];
+            const p1 = [Math.cos(theta + 0.08) * rad * 1.04, Math.sin(theta + 0.08) * rad * 0.92, z0 + len];
+            pushRibbonSeg(rPos, rNext, rSide, rWid, rCol, rMeta, p0, p1, 0.006, 0.013, c0, [1, 1, 1], 0.2, 1.0, 12.0 + rng());
+          }
+
+          // Sparkling pollen portal ring at deep tunnel core
+          for (let i = 0; i < 360; i++) {
+            const theta = rng() * TAU;
+            const rad = 0.35 + rng() * 2.8;
+            const z = -1.0 - rng() * 32.0;
+            const pick = i % 3;
+            pPos.push(Math.cos(theta) * rad, Math.sin(theta) * rad * 0.9, z);
+            if (pick === 0) pCol.push(0.45, 0.90, 1.0);
+            else if (pick === 1) pCol.push(1.0, 0.34, 0.62);
+            else pCol.push(1.0, 0.88, 0.72);
+            pMeta.push(0.055 + rng() * 0.09, 1.0, rng() * TAU);
+          }
+
+          return {
+            mesh: createMeshVAO(mPos, mNorm, mCol, mMeta),
+            ribbons: createRibbonVAO(rPos, rNext, rSide, rWid, rCol, rMeta),
+            points: createPointVAO(pPos, pCol, pMeta)
+          };
+        }
+
+        const heroGeo = buildHeartGeometry(true);
+        const miniGeo = buildHeartGeometry(false);
+        const vortexGeo = buildVortexGeometry();
+
+        function drawGeometry(geo, proj, view, model, modelScale, camPos, time, beat, phaseBias, alpha, hover, isVortex = false) {
+          const pointScale = (glCanvas.height * 0.5) / Math.tan(20 * DEG);
+
+          // 1) Solid core + 3D spider-lily petals
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          gl.depthMask(true);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+          gl.useProgram(meshProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(meshProg, 'uProj'), false, proj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(meshProg, 'uView'), false, view);
+          gl.uniformMatrix4fv(gl.getUniformLocation(meshProg, 'uModel'), false, model);
+          gl.uniform1f(gl.getUniformLocation(meshProg, 'uTime'), time);
+          gl.uniform1f(gl.getUniformLocation(meshProg, 'uLub'), isVortex ? 0.35 : beat.lub);
+          gl.uniform1f(gl.getUniformLocation(meshProg, 'uDub'), isVortex ? 0.35 : beat.dub);
+          gl.uniform1f(gl.getUniformLocation(meshProg, 'uPhaseBias'), phaseBias);
+          gl.uniform1f(gl.getUniformLocation(meshProg, 'uAlpha'), alpha);
+          gl.uniform1f(gl.getUniformLocation(meshProg, 'uHover'), hover);
+          gl.uniform3f(gl.getUniformLocation(meshProg, 'uCamPos'), camPos[0], camPos[1], camPos[2]);
+          gl.bindVertexArray(geo.mesh.vao);
+          gl.drawArrays(gl.TRIANGLES, 0, geo.mesh.count);
+
+          // 2) Additive volumetric glow puffs & sparkling stamen pollen orbs
+          gl.depthMask(false);
+          gl.blendFunc(gl.ONE, gl.ONE);
+          gl.useProgram(pointProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(pointProg, 'uProj'), false, proj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(pointProg, 'uView'), false, view);
+          gl.uniformMatrix4fv(gl.getUniformLocation(pointProg, 'uModel'), false, model);
+          gl.uniform1f(gl.getUniformLocation(pointProg, 'uTime'), time);
+          gl.uniform1f(gl.getUniformLocation(pointProg, 'uLub'), isVortex ? 0.25 : beat.lub);
+          gl.uniform1f(gl.getUniformLocation(pointProg, 'uDub'), isVortex ? 0.25 : beat.dub);
+          gl.uniform1f(gl.getUniformLocation(pointProg, 'uPhaseBias'), phaseBias);
+          gl.uniform1f(gl.getUniformLocation(pointProg, 'uPointScale'), pointScale);
+          gl.uniform1f(gl.getUniformLocation(pointProg, 'uModelScale'), modelScale);
+          gl.uniform1f(gl.getUniformLocation(pointProg, 'uAlpha'), alpha);
+          gl.uniform1f(gl.getUniformLocation(pointProg, 'uHover'), hover);
+          gl.bindVertexArray(geo.points.vao);
+          gl.drawArrays(gl.POINTS, 0, geo.points.count);
+
+          // 3) Camera-facing tapered 3D ribbons (electric-blue stamens + veins / vortex streaks)
+          gl.useProgram(ribbonProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(ribbonProg, 'uProj'), false, proj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(ribbonProg, 'uView'), false, view);
+          gl.uniformMatrix4fv(gl.getUniformLocation(ribbonProg, 'uModel'), false, model);
+          gl.uniform1f(gl.getUniformLocation(ribbonProg, 'uTime'), time);
+          gl.uniform1f(gl.getUniformLocation(ribbonProg, 'uLub'), isVortex ? 0.2 : beat.lub);
+          gl.uniform1f(gl.getUniformLocation(ribbonProg, 'uDub'), isVortex ? 0.3 : beat.dub);
+          gl.uniform1f(gl.getUniformLocation(ribbonProg, 'uPhaseBias'), phaseBias);
+          gl.uniform1f(gl.getUniformLocation(ribbonProg, 'uModelScale'), modelScale);
+          gl.uniform1f(gl.getUniformLocation(ribbonProg, 'uAlpha'), alpha);
+          gl.uniform1f(gl.getUniformLocation(ribbonProg, 'uHover'), hover);
+          gl.bindVertexArray(geo.ribbons.vao);
+          gl.drawArrays(gl.TRIANGLES, 0, geo.ribbons.count);
+        }
+
+        function runBloomComposite(bloomStrength, opacity) {
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.BLEND);
+          gl.bindVertexArray(quadVAO);
+
+          // Extract brights
+          gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFBOs[0]);
+          gl.viewport(0, 0, bW, bH);
+          gl.useProgram(brightProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+          gl.uniform1i(gl.getUniformLocation(brightProg, 'uTex'), 0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          // Two blur iterations (H+V x2) for silky luxury neon halo
+          gl.useProgram(blurProg);
+          const dirLoc = gl.getUniformLocation(blurProg, 'uDir');
+          const texLoc = gl.getUniformLocation(blurProg, 'uTex');
+          gl.uniform1i(texLoc, 0);
+          for (let pass = 0; pass < 2; pass++) {
+            const stepMul = pass === 0 ? 1.0 : 2.2;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFBOs[1]);
+            gl.bindTexture(gl.TEXTURE_2D, bloomTexs[0]);
+            gl.uniform2f(dirLoc, stepMul / bW, 0);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+            gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFBOs[0]);
+            gl.bindTexture(gl.TEXTURE_2D, bloomTexs[1]);
+            gl.uniform2f(dirLoc, 0, stepMul / bH);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          }
+
+          // Composite onto transparent default framebuffer
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.viewport(0, 0, fboW, fboH);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.useProgram(compProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+          gl.uniform1i(gl.getUniformLocation(compProg, 'uScene'), 0);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, bloomTexs[0]);
+          gl.uniform1i(gl.getUniformLocation(compProg, 'uBloom'), 1);
+          gl.uniform1f(gl.getUniformLocation(compProg, 'uBloomStrength'), bloomStrength);
+          gl.uniform1f(gl.getUniformLocation(compProg, 'uOpacity'), opacity);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.bindVertexArray(null);
+        }
+
+        function beginScenePass() {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
+          gl.viewport(0, 0, fboW, fboH);
+          gl.depthMask(true);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        }
+
+        function clear() {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.viewport(0, 0, fboW, fboH);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+
+        function renderTreeHearts(heartStates, camDist, camY, fov, time, hoveredIdx) {
+          if (!heartStates || heartStates.length === 0) { clear(); return; }
+          const aspect = fboW / Math.max(1, fboH);
+          const proj = mat4Perspective(fov, aspect, 0.1, 80.0);
+          const view = mat4LookAt(0, camY, camDist, 0, camY, 0, 0, 1, 0);
+          const camPos = [0, camY, camDist];
+
+          beginScenePass();
+          for (let i = 0; i < heartStates.length; i++) {
+            const hs = heartStates[i];
+            if (hs.alpha < 0.03) continue;
+            const beat = evalHeartbeat(time, hs.phase);
+            const hoverBoost = hs.idx === hoveredIdx ? 1.0 : 0.0;
+            const sc = hs.scale * (1.0 + hoverBoost * 0.18 + beat.combined * 0.06);
+            const model = mat4ModelRTS(hs.wx, hs.wy, hs.wz, hs.ang * 0.45 + 0.18 * Math.sin(time + i), 0.14, 0.0, sc);
+            drawGeometry(miniGeo, proj, view, model, sc, camPos, time, beat, hs.phase, hs.alpha, hoverBoost, false);
+          }
+          runBloomComposite(0.68, 1.0);
+        }
+
+        function renderHeroHeart(time, yaw, pitch, distScale = 1, alpha = 1, bloom = 0.64, modelOffset = [0, 0, 0], modelScale = 1, useMiniBlend = 0, miniPos = null, miniScale = 0.1) {
+          const aspect = fboW / Math.max(1, fboH);
+          const baseDist = aspect < 0.75 ? 4.95 / Math.max(0.58, aspect * 1.05) : 4.55;
+          const camDist = baseDist * distScale;
+          const proj = mat4Perspective(40 * DEG, aspect, 0.08, 90.0);
+          const camX = Math.sin(yaw) * Math.cos(pitch) * camDist;
+          const camY = Math.sin(pitch) * camDist + 0.16;
+          const camZ = Math.cos(yaw) * Math.cos(pitch) * camDist;
+          const view = mat4LookAt(camX, camY, camZ, 0, 0.16, 0, 0, 1, 0);
+          const camPos = [camX, camY, camZ];
+          const beat = evalHeartbeat(time, 0);
+
+          beginScenePass();
+          if (useMiniBlend > 0.02 && miniPos) {
+            const mModel = mat4ModelRTS(miniPos[0], miniPos[1], miniPos[2], yaw * 0.3, 0.1, 0.0, miniScale);
+            drawGeometry(miniGeo, proj, view, mModel, miniScale, camPos, time, beat, 0, useMiniBlend * alpha, 0.6, false);
+          }
+          const hModel = mat4ModelRTS(modelOffset[0], modelOffset[1], modelOffset[2], 0, 0, 0, modelScale);
+          drawGeometry(heroGeo, proj, view, hModel, modelScale, camPos, time, beat, 0, (1 - useMiniBlend) * alpha, 0.0, false);
+          runBloomComposite(bloom, 1.0);
+          return beat;
+        }
+
+        function renderPlunge(p, startYaw, startPitch, time) {
+          // p in [0, 1]:
+          // 0.00 -> 0.36: rise gracefully over the top to look straight down into the blue spider-lily crown
+          // 0.36 -> 0.85: plunge straight through the crown into the deep crimson/violet floral vortex tunnel
+          // 0.85 -> 1.00: dissolve seamlessly into starry obsidian & center spark
+          const aspect = fboW / Math.max(1, fboH);
+          const baseDist = aspect < 0.75 ? 4.35 / Math.max(0.56, aspect * 1.08) : 3.65;
+          const beat = evalHeartbeat(time, 0);
+
+          beginScenePass();
+
+          if (p < 0.56) {
+            const aT = easeInOutCubic(clamp(p / 0.44, 0, 1));
+            const diveT = easeInCubic(clamp((p - 0.30) / 0.26, 0, 1));
+            const elev = lerp(startPitch, 86 * DEG, aT);
+            const yaw = lerp(startYaw, 0, aT * 0.75);
+            const dist = lerp(baseDist, 1.55, aT) * (1 - diveT * 0.82);
+            const fov = lerp(40, 68, diveT) * DEG;
+            const proj = mat4Perspective(fov, aspect, 0.06, 90.0);
+            const camX = Math.sin(yaw) * Math.cos(elev) * dist;
+            const camY = 0.08 + Math.sin(elev) * dist + lerp(0, 0.34, aT);
+            const camZ = Math.cos(yaw) * Math.cos(elev) * dist;
+            const view = mat4LookAt(camX, camY, camZ, 0, 0.38, 0, 0, 0, -1);
+            const hAlpha = 1 - smoothstep(0.42, 0.56, p);
+            const model = mat4ModelRTS(0, 0, 0, 0, 0, 0, 1);
+            drawGeometry(heroGeo, proj, view, model, 1.0, [camX, camY, camZ], time, beat, 0, hAlpha, 0.35, false);
+          }
+
+          if (p > 0.28) {
+            const vT = clamp((p - 0.28) / 0.64, 0, 1);
+            const vAlpha = smoothstep(0.28, 0.44, p) * (1 - smoothstep(0.84, 1.0, p));
+            const fov = lerp(66, 46, easeOutCubic(vT)) * DEG;
+            const proj = mat4Perspective(fov, aspect, 0.08, 90.0);
+            const camZ = lerp(0.5, -26.5, easeInOutCubic(vT));
+            const roll = lerp(0, 0.45, vT);
+            const view = mat4LookAt(0, 0, camZ, 0, 0, camZ - 6, Math.sin(roll), Math.cos(roll), 0);
+            const model = mat4ModelRTS(0, 0, 0, 0, 0, vT * 0.85, 1);
+            drawGeometry(vortexGeo, proj, view, model, 1.0, [0, 0, camZ], time, beat, 0, vAlpha, 0.35, true);
+          }
+
+          runBloomComposite(lerp(0.76, 0.96, Math.sin(p * PI)), 1.0);
+        }
+
+        return { ok: true, resize, clear, renderTreeHearts, renderHeroHeart, renderPlunge };
+      })();
+
+      // =====================================================================
+      // 6. Act IV — Vivid 3D ASCII Flower Bouquet (Video 2 inspired)
+      //    Extraordinary 5-cultivar jewel-garden palette + reserved top headroom
+      //    for "Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum"
+      // =====================================================================
+      const BouquetScene = (() => {
+        const WAIST_Y = -0.46;
+        const BOTTOM_Y = -1.12;
+        const DOME_X = 0.0, DOME_Y = 0.28, DOME_Z = 0.02;
+        const DOME_TILT = 12 * DEG;
+        const COS_DT = Math.cos(DOME_TILT), SIN_DT = Math.sin(DOME_TILT);
+
+        const ROSE_STEPS = 34;
+        const ROSE_NU = 15;
+        const ROSE_NT = 172;
+        const ROSE_THETA_MAX = 10.6 * PI;
+        const ROSE_VERT_COUNT = ROSE_NU * ROSE_NT;
+        const N_FULL = 19, N_BUDS = 6, N_TOTAL = 25;
+
+        const T_GROW_END = 5.2;
+        const T_BLOOM_START = 4.6;
+        const T_BLOOM_END = 11.8;
+        const T_BLOOM_SINGLE = 1.95;
+        const T_FALL_START = 10.4;
+
+        // 5 Extraordinary Jewel-Garden Rose Cultivars (vivid, velvety, harmonious)
+        const CULTIVARS = [
+          // 0: Imperial Ruby Velvet
+          [[68, 3, 20], [208, 12, 58], [255, 32, 92], [255, 168, 198]],
+          // 1: Electric Orchid Magenta
+          [[52, 6, 84], [186, 8, 138], [255, 48, 196], [255, 192, 248]],
+          // 2: Sunlit Coral-Apricot Gold
+          [[86, 22, 6], [232, 64, 28], [255, 138, 74], [255, 236, 174]],
+          // 3: Starlight Sapphire-Amethyst (signature echo of the heart's blue crown!)
+          [[20, 18, 86], [82, 48, 234], [128, 134, 255], [188, 248, 255]],
+          // 4: Champagne Blush Pearl
+          [[88, 32, 54], [218, 144, 168], [255, 218, 232], [255, 252, 248]]
+        ];
+
+        const PAL = {
+          nebula: [148, 28, 96],
+          wrap: [[134, 122, 138], [222, 214, 224], [248, 242, 246], [255, 251, 254]],
+          lining: [[54, 8, 28], [134, 22, 64], [214, 48, 102], [246, 108, 148]],
+          sheetA: [[68, 62, 92], [128, 120, 162], [240, 228, 222]],
+          sheetB: [[82, 18, 48], [156, 46, 92], [248, 198, 194]],
+          ribbon: [[154, 10, 42], [244, 28, 72], [255, 108, 138]],
+          goldTrim: [252, 218, 142],
+          foliage: [[8, 64, 42], [20, 142, 94], [52, 212, 142], [136, 255, 206]],
+          rimTint: [1.10, 0.92, 1.08]
+        };
+
+        function tiltFwd(x, y, z) {
+          return [x, y * COS_DT - z * SIN_DT, y * SIN_DT + z * COS_DT];
+        }
+
+        function evalSkirtRadius(a, v) {
+          return 0.082 + 0.31 * Math.pow(v, 0.88) * (1 + 0.14 * Math.sin(7 * a) + 0.035 * Math.cos(14 * a));
+        }
+        function evalSkirtY(a, v) {
+          return WAIST_Y - (WAIST_Y - BOTTOM_Y) * v * (1 - 0.045 * (1 + Math.sin(5 * a)));
+        }
+        function evalUpperCone(a, v, scaleR, yBoost) {
+          const ff = 0.5 + 0.5 * Math.cos(a);
+          const topY = 0.14 + 0.46 * (1 - ff) + (yBoost || 0) * (0.35 + 0.65 * (1 - ff));
+          const y = WAIST_Y + (topY - WAIST_Y) * Math.pow(v, 0.96);
+          const baseR = 0.66 + 0.14 * (1 - ff);
+          const pleat = 1 + (0.068 * Math.sin(9 * a + 1.1 * v) + 0.028 * Math.cos(15 * a)) * Math.pow(v, 0.7);
+          const lip = v > 0.85 ? 0.042 * Math.pow((v - 0.85) / 0.15, 1.65) : 0;
+          const r = (0.084 + (baseR - 0.084) * Math.pow(v, 0.78)) * pleat * (scaleR || 1) + lip;
+          return [r * Math.sin(a), y, r * Math.cos(a), r];
+        }
+
+        function packCloud(list) {
+          const n = list.length;
+          const pos = new Float32Array(n * 3);
+          const norm = new Float32Array(n * 3);
+          const col = new Uint8Array(n * 3);
+          const appear = new Float32Array(n);
+          const spec = new Float32Array(n);
+          const sway = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            const p = list[i], i3 = i * 3;
+            pos[i3] = p.x; pos[i3 + 1] = p.y; pos[i3 + 2] = p.z;
+            norm[i3] = p.nx; norm[i3 + 1] = p.ny; norm[i3 + 2] = p.nz;
+            col[i3] = clamp(Math.round(p.c[0]), 0, 255);
+            col[i3 + 1] = clamp(Math.round(p.c[1]), 0, 255);
+            col[i3 + 2] = clamp(Math.round(p.c[2]), 0, 255);
+            appear[i] = p.appear;
+            spec[i] = p.spec !== undefined ? p.spec : 0.22;
+            sway[i] = p.sway || 0;
+          }
+          return { count: n, pos, norm, col, appear, spec, sway };
+        }
+
+        function colWrap(a, b, e, g) {
+          let c = mixColor(PAL.wrap[0], PAL.wrap[1], a);
+          c = mixColor(c, PAL.wrap[2], b);
+          if (e > 0) c = mixColor(c, PAL.wrap[3], e);
+          if (g > 0) c = mixColor(c, PAL.goldTrim, g);
+          return c;
+        }
+        function colLining(a, b, r) {
+          let c = mixColor(PAL.lining[0], PAL.lining[1], a);
+          c = mixColor(c, PAL.lining[2], b);
+          if (r > 0) c = mixColor(c, PAL.lining[3], r);
+          return c;
+        }
+        function colSheet(plum, b, r, g) {
+          const arr = plum ? PAL.sheetB : PAL.sheetA;
+          let c = mixColor(arr[0], arr[1], b);
+          if (r > 0) c = mixColor(c, arr[2], r);
+          if (g > 0) c = mixColor(c, PAL.goldTrim, g);
+          return c;
+        }
+        function colRibbon(a, g) {
+          let c = a < 0.5 ? mixColor(PAL.ribbon[0], PAL.ribbon[1], a * 2) : mixColor(PAL.ribbon[1], PAL.ribbon[2], (a - 0.5) * 2);
+          if (g > 0) c = mixColor(c, PAL.goldTrim, g);
+          return c;
+        }
+        function colFoliage(a, v) {
+          let c = a < 0.5 ? mixColor(PAL.foliage[0], PAL.foliage[1], a * 2) : mixColor(PAL.foliage[1], PAL.foliage[2], (a - 0.5) * 2);
+          if (v > 0) c = mixColor(c, PAL.foliage[3], v);
+          return c;
+        }
+
+        // Stems
+        const stems = (() => {
+          const pts = [], rng = createRng(512);
+          for (let s = 0; s < 11; s++) {
+            const r0 = s === 0 ? 0 : (s < 5 ? 0.026 : 0.048);
+            const ang = s === 0 ? 0 : (s / 10) * TAU + rng() * 0.35;
+            const flare = r0 * 2.4 + 0.015 * rng();
+            const len = 0.60 + 0.07 * rng();
+            for (let iv = 0; iv < 20; iv++) {
+              const v = iv / 19, y = WAIST_Y + 0.02 - len * v, cr = lerp(r0, flare, Math.pow(v, 1.25));
+              const cx = cr * Math.sin(ang), cz = cr * Math.cos(ang);
+              for (let ia = 0; ia < 8; ia++) {
+                const a = (ia / 8) * TAU, nx = Math.sin(a), nz = Math.cos(a);
+                pts.push({ x: cx + 0.015 * nx, y, z: cz + 0.015 * nz, nx, ny: -0.1, nz, appear: 0.55 + 0.65 * v, spec: 0.25, c: colFoliage(0.14 + 0.28 * (1 - v), 0) });
+              }
+            }
+          }
+          return packCloud(pts);
+        })();
+
+        // Pleated couture skirt + inner velvet lining
+        const skirt = (() => {
+          const pts = [], NA = 216, NV = 62, eA = 0.012, eV = 0.012;
+          for (let ia = 0; ia < NA; ia++) {
+            const a = (ia / NA) * TAU, sa = Math.sin(a), ca = Math.cos(a), pc = 0.5 + 0.5 * Math.sin(7 * a);
+            for (let iv = 0; iv < NV; iv++) {
+              const v = iv / (NV - 1);
+              const r0 = evalSkirtRadius(a, v), y0 = evalSkirtY(a, v);
+              const x0 = r0 * sa, z0 = r0 * ca;
+              const rA = evalSkirtRadius(a + eA, v), yA = evalSkirtY(a + eA, v);
+              const xA = rA * Math.sin(a + eA), zA = rA * Math.cos(a + eA);
+              const v2 = v + eV <= 1 ? v + eV : v - eV, ds = v2 > v ? 1 : -1;
+              const rV = evalSkirtRadius(a, v2), yV = evalSkirtY(a, v2);
+              const n = normalize3(...cross3((rV * sa - x0) * ds, (yV - y0) * ds, (rV * ca - z0) * ds, xA - x0, yA - y0, zA - z0));
+              const gold = v > 0.968;
+              pts.push({ x: x0, y: y0, z: z0, nx: n[0], ny: n[1], nz: n[2], appear: 0.52 + 1.05 * v, spec: gold ? 0.95 : 0.22, sway: v * 0.008, c: colWrap(0.25 + 0.75 * pc, 0.25 + 0.52 * v + 0.23 * pc, v > 0.92 ? (v - 0.92) / 0.08 : 0, gold ? 0.85 : 0) });
+            }
+          }
+          for (let ia = 0; ia < 132; ia++) {
+            const a = (ia / 132) * TAU, sa = Math.sin(a), ca = Math.cos(a);
+            for (let iv = 0; iv < 22; iv++) {
+              const u = iv / 21, v = 0.62 + 0.38 * u, r = evalSkirtRadius(a, v) * 0.92, y = evalSkirtY(a, v) + 0.008;
+              pts.push({ x: r * sa, y, z: r * ca, nx: -sa * 0.85, ny: -0.52, nz: -ca * 0.85, appear: 0.85 + 0.65 * u, spec: 0.16, c: colLining(u, 0.18 * u, 0) });
+            }
+          }
+          return packCloud(pts);
+        })();
+
+        // Two-layer upper wrap cone + front crossing collar lapels
+        const upperWrap = (() => {
+          const pts = [], NA = 232, NV = 68, eA = 0.012, eV = 0.012;
+          for (let ia = 0; ia < NA; ia++) {
+            const a = (ia / NA) * TAU;
+            for (let iv = 0; iv < NV; iv++) {
+              const v = iv / (NV - 1);
+              const p0 = evalUpperCone(a, v, 1.0, 0.0);
+              const pA = evalUpperCone(a + eA, v, 1.0, 0.0);
+              const v2 = v + eV <= 1 ? v + eV : v - eV, ds = v2 > v ? 1 : -1;
+              const pV = evalUpperCone(a, v2, 1.0, 0.0);
+              const n = normalize3(...cross3(pA[0] - p0[0], pA[1] - p0[1], pA[2] - p0[2], (pV[0] - p0[0]) * ds, (pV[1] - p0[1]) * ds, (pV[2] - p0[2]) * ds));
+              const pt = 0.5 + 0.5 * Math.sin(9 * a + 1.1 * v);
+              const gold = v > 0.968;
+              pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 0.36 + 1.3 * v, spec: gold ? 0.96 : 0.22, sway: v * 0.008, c: colWrap(0.24 + 0.76 * pt, 0.26 + 0.52 * v + 0.22 * pt, v > 0.89 ? (v - 0.89) / 0.11 : 0, gold ? 0.86 : 0) });
+            }
+          }
+          for (let ia = 0; ia < 188; ia++) {
+            const a = (ia / 188) * TAU;
+            for (let iv = 0; iv < 50; iv++) {
+              const v = iv / 49;
+              const p0 = evalUpperCone(a, v, 0.96, 0.075);
+              const pA = evalUpperCone(a + eA, v, 0.96, 0.075);
+              const v2 = v + eV <= 1 ? v + eV : v - eV, ds = v2 > v ? 1 : -1;
+              const pV = evalUpperCone(a, v2, 0.96, 0.075);
+              const n = normalize3(...cross3((pV[0] - p0[0]) * ds, (pV[1] - p0[1]) * ds, (pV[2] - p0[2]) * ds, pA[0] - p0[0], pA[1] - p0[1], pA[2] - p0[2]));
+              const pt = 0.5 + 0.5 * Math.sin(9 * a + 1.1 * v);
+              pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 0.50 + 1.25 * v, spec: 0.28, sway: v * 0.007, c: colLining(0.28 + 0.72 * v, Math.pow(v, 1.35) * (0.62 + 0.38 * pt), v > 0.92 ? (v - 0.92) / 0.08 : 0) });
+            }
+          }
+          for (const side of [-1, 1]) {
+            const evalLapel = (u, v) => {
+              const a = lerp(-side * (0.28 * (1 - v) - 0.14 * v), side * (0.48 + 0.66 * Math.pow(v, 0.72)), u);
+              const topY = 0.08 + 0.14 * Math.pow(u, 0.85) + 0.025 * Math.sin(u * PI);
+              const y = WAIST_Y + 0.02 + (topY - (WAIST_Y + 0.02)) * Math.pow(v, 0.92);
+              const cr = evalUpperCone(a, clamp(v * 0.94, 0, 1), 1.0, 0.0)[3];
+              const r = cr + (side > 0 ? 0.026 : 0.014) + 0.032 * Math.sin(u * PI) * Math.pow(v, 0.85) + 0.018 * v * v;
+              return [r * Math.sin(a), y, r * Math.cos(a)];
+            };
+            for (let iu = 0; iu < 46; iu++) {
+              const u = iu / 45;
+              for (let iv = 0; iv < 34; iv++) {
+                const v = iv / 33;
+                const p0 = evalLapel(u, v), pU = evalLapel(Math.min(1, u + 0.025), v), pV = evalLapel(u, Math.min(1, v + 0.025));
+                const du = [pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2]];
+                const dv = [pV[0] - p0[0], pV[1] - p0[1], pV[2] - p0[2]];
+                const n = normalize3(...(side > 0 ? cross3(du[0], du[1], du[2], dv[0], dv[1], dv[2]) : cross3(dv[0], dv[1], dv[2], du[0], du[1], du[2])));
+                const gold = v > 0.955 || u < 0.045;
+                pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 0.78 + 0.95 * v, spec: gold ? 0.98 : 0.25, sway: v * 0.010, c: colWrap(0.92, 0.35 + 0.55 * v + 0.1 * Math.sin(u * PI), (v > 0.90 || u < 0.08) ? 0.72 : 0, gold ? 0.92 : 0) });
+              }
+            }
+          }
+          return packCloud(pts);
+        })();
+
+        // 7 layered architectural florist back sheets
+        const backSheets = (() => {
+          const specs = [
+            { azDeg: 185, tipY: 1.07, tipR: 0.95, width: 0.45, plum: false, start: 1.15 },
+            { azDeg: 158, tipY: 1.04, tipR: 0.94, width: 0.44, plum: true,  start: 1.42 },
+            { azDeg: 212, tipY: 1.04, tipR: 0.94, width: 0.44, plum: true,  start: 1.68 },
+            { azDeg: 128, tipY: 0.99, tipR: 0.92, width: 0.42, plum: false, start: 1.94 },
+            { azDeg: 242, tipY: 0.99, tipR: 0.92, width: 0.42, plum: false, start: 2.18 },
+            { azDeg:  95, tipY: 0.93, tipR: 0.89, width: 0.40, plum: true,  start: 2.42 },
+            { azDeg: 270, tipY: 0.93, tipR: 0.89, width: 0.40, plum: true,  start: 2.66 }
+          ];
+          const sheets = [];
+          for (let s = 0; s < specs.length; s++) {
+            const sp = specs[s], az = sp.azDeg * DEG;
+            const dx = Math.sin(az), dz = Math.cos(az), tx = Math.cos(az), tz = -Math.sin(az);
+            const pts = [];
+            const evalSh = (u, v) => {
+              const hw = sp.width * Math.sin(Math.pow(v, 0.72) * PI * 0.86) * (0.28 + 0.72 * Math.pow(v, 0.55));
+              const y = -0.14 + (sp.tipY + 0.14) * Math.pow(v, 0.90) * (1 - 0.22 * Math.abs(u) - 0.08 * u * u);
+              const r = 0.42 + (sp.tipR - 0.42) * Math.pow(v, 0.84) + 0.055 * (1 - Math.abs(u)) * v + 0.022 * Math.sin(u * PI * 2.5 + s) * v;
+              return [dx * r + tx * (u * hw), y, dz * r + tz * (u * hw) - 0.04 * u * u * v];
+            };
+            for (let iu = 0; iu < 42; iu++) {
+              const u = (iu / 41) * 2 - 1;
+              for (let iv = 0; iv < 44; iv++) {
+                const v = iv / 43;
+                const p0 = evalSh(u, v), pU = evalSh(Math.min(1, u + 0.03), v), pV = evalSh(u, Math.min(1, v + 0.025));
+                const n = normalize3(...cross3(pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2], pV[0] - p0[0], pV[1] - p0[1], pV[2] - p0[2]));
+                const gold = v > 0.96 || Math.abs(u) > 0.955;
+                pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: sp.start + 0.58 * v, spec: gold ? 0.96 : 0.25, sway: v * 0.016, c: colSheet(sp.plum, clamp(0.18 + 0.68 * Math.pow(v, 0.8) + 0.14 * (u > 0 ? 0.92 : 0.67), 0, 1), (v > 0.91 || Math.abs(u) > 0.91) ? 0.65 : 0, gold ? 0.88 : 0) });
+              }
+            }
+            sheets.push({ start: sp.start, baseY: -0.14, cloud: packCloud(pts) });
+          }
+          return sheets;
+        })();
+
+        // Crimson-ruby satin ribbon band, knot, 2 bow loops & 2 swallowtail tails
+        const ribbon = (() => {
+          const pts = [];
+          for (let ia = 0; ia < 108; ia++) {
+            const a = (ia / 108) * TAU, sa = Math.sin(a), ca = Math.cos(a), rb = 0.098 + 0.004 * Math.sin(7 * a);
+            for (let iv = 0; iv < 14; iv++) {
+              const v = (iv / 13) * 2 - 1, cr = Math.sqrt(Math.max(0.08, 1 - v * v * 0.55)), r = rb + 0.007 * cr, g = Math.abs(v) > 0.86;
+              pts.push({ x: r * sa, y: WAIST_Y + v * 0.044, z: r * ca, nx: sa, ny: v * 0.35, nz: ca, appear: 0.86 + 0.28 * (ia / 108), spec: g ? 1 : 0.92, c: colRibbon(0.22 + 0.42 * cr, g ? 0.72 : 0) });
+            }
+          }
+          for (let iu = 0; iu < 22; iu++) {
+            const u = (iu / 21) * PI - PI * 0.5;
+            for (let iv = 0; iv < 18; iv++) {
+              const v = (iv / 17) * PI - PI * 0.5;
+              const x = 0.048 * Math.sin(u) * Math.cos(v), y = WAIST_Y + 0.046 * Math.sin(v), z = 0.112 + 0.042 * Math.cos(u) * Math.cos(v);
+              const n = normalize3(x, y - WAIST_Y, z - 0.098);
+              pts.push({ x, y, z, nx: n[0], ny: n[1], nz: n[2], appear: 1.05, spec: 0.96, c: colRibbon(0.52 + Math.max(0, n[2]) * 0.42, 0) });
+            }
+          }
+          for (const side of [-1, 1]) {
+            const evalLoop = (u, w) => {
+              const lb = Math.sin(u * 0.5);
+              const reach = 0.245 * Math.pow(lb, 0.76);
+              const h = 0.098 * Math.sin(u) * Math.pow(lb, 0.58);
+              const d = 0.115 + 0.106 * Math.pow(lb, 0.85) + 0.025 * Math.cos(u);
+              const hw = 0.042 * (0.34 + 0.66 * lb), tw = 0.42 * Math.cos(u);
+              return [side * (0.022 + reach), WAIST_Y + h + w * hw * Math.cos(tw), d + w * hw * Math.sin(tw), lb];
+            };
+            for (let iu = 0; iu < 92; iu++) {
+              const u = (iu / 92) * TAU;
+              for (let iv = 0; iv < 14; iv++) {
+                const w = (iv / 13) * 2 - 1, p0 = evalLoop(u, w), pU = evalLoop(u + 0.018, w), pW = evalLoop(u, w + 0.04);
+                const n = normalize3(...cross3(pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2], pW[0] - p0[0], pW[1] - p0[1], pW[2] - p0[2]));
+                const g = Math.abs(w) > 0.88;
+                pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 1.12 + 0.4 * p0[3], spec: g ? 1 : 0.92, sway: p0[3] * 0.01, c: colRibbon(clamp(0.32 + 0.58 * p0[3] - 0.14 * w * w, 0, 1), g ? 0.75 : 0) });
+              }
+            }
+            const evalTail = (u, w) => {
+              const notch = u > 0.89 ? (1 - Math.abs(w)) * 0.052 * ((u - 0.89) / 0.11) : 0;
+              const ue = clamp(u - notch, 0, 1), tb = BOTTOM_Y + (side < 0 ? 0.06 : 0.03);
+              const y = lerp(WAIST_Y - 0.025, tb, ue), vs = clamp((WAIST_Y - y) / (WAIST_Y - BOTTOM_Y), 0, 1);
+              const ac = side * (0.14 + 0.34 * Math.pow(ue, 0.82)) + 0.075 * Math.sin(ue * 5.2 + (side > 0 ? 0.8 : 0)) * ue;
+              const hw = 0.026 + 0.018 * ue, rc = evalSkirtRadius(ac, vs) + 0.048 + 0.012 * Math.sin(ue * 4.5);
+              return [rc * Math.sin(ac) + w * hw * Math.cos(ac), y, rc * Math.cos(ac) - w * hw * Math.sin(ac) - 0.004 * w * w];
+            };
+            for (let iu = 0; iu < 68; iu++) {
+              const u = iu / 67;
+              for (let iv = 0; iv < 12; iv++) {
+                const w = (iv / 11) * 2 - 1, p0 = evalTail(u, w), pU = evalTail(Math.min(1, u + 0.015), w), pW = evalTail(u, Math.min(1, w + 0.05));
+                const n = normalize3(...cross3(pW[0] - p0[0], pW[1] - p0[1], pW[2] - p0[2], pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2]));
+                const g = Math.abs(w) > 0.88;
+                pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 1.28 + 0.72 * u, spec: g ? 1 : 0.9, sway: Math.pow(u, 1.35) * 0.026, c: colRibbon(clamp(0.38 + 0.48 * (0.5 + 0.5 * Math.cos(u * 5.2)) - 0.14 * w * w, 0, 1), g ? 0.72 : 0) });
+              }
+            }
+          }
+          return packCloud(pts);
+        })();
+
+        // Luminous emerald-jade foliage dome + 34 cupped veined leaves
+        const foliage = (() => {
+          const rng = createRng(109), pts = [];
+          for (let ip = 0; ip < 36; ip++) {
+            const vp = ip / 35, polar = 0.06 + vp * 1.18, sp = Math.sin(polar), cp = Math.cos(polar);
+            for (let ia = 0; ia < 142; ia++) {
+              const az = (ia / 142) * TAU;
+              const ruf = 1 + 0.045 * Math.sin(7 * az + 4 * polar) * Math.cos(5 * az - 3 * polar);
+              const d = normalize3(...tiltFwd(sp * Math.sin(az), cp, sp * Math.cos(az)));
+              pts.push({ x: DOME_X + d[0] * 0.65 * ruf, y: 0.14 + (d[1] + 0.42) * 0.34 * ruf, z: DOME_Z + d[2] * 0.65 * ruf, nx: d[0], ny: d[1], nz: d[2], appear: 1.85 + 1.35 * (1 - vp * 0.65), spec: 0.28, c: colFoliage(clamp(0.2 + 0.55 * (1 - vp * 0.5) + 0.25 * Math.sin(9 * az + 6 * polar), 0, 1), 0) });
+            }
+          }
+          for (let i = 0; i < 34; i++) {
+            const isRim = i < 20;
+            const az = isRim ? (i / 20) * TAU + (rng() - 0.5) * 0.15 : ((i - 20) / 14) * TAU + 0.25 + (rng() - 0.5) * 0.22;
+            const polar = isRim ? 1.12 + (rng() - 0.5) * 0.1 : 0.66 + (rng() - 0.5) * 0.16;
+            const d = normalize3(...tiltFwd(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)));
+            const br = isRim ? 0.54 : 0.49;
+            const ox = DOME_X + d[0] * br, oy = DOME_Y + d[1] * (isRim ? 0.44 : 0.48) - (isRim ? 0.08 : 0.02), oz = DOME_Z + d[2] * br;
+            const gd = normalize3(d[0] * (isRim ? 1.26 : 1.06), d[1] * (isRim ? 0.54 : 0.94) - (isRim ? 0.15 : 0), d[2] * (isRim ? 1.26 : 1.06));
+            const basis = makeBasisFromUp(gd[0], gd[1], gd[2], (rng() - 0.5) * 0.68);
+            const len = (isRim ? 0.35 : 0.25) * (0.88 + 0.24 * rng());
+            const w = (isRim ? 0.106 : 0.082) * (0.9 + 0.22 * rng());
+            const arch = 0.095 + 0.042 * rng(), ab = 2.0 + (i / 33) * 1.6;
+            const evalL = (u, v) => {
+              const wp = Math.sin(Math.pow(u, 0.66) * PI) * (1 - 0.15 * u);
+              return [v * w * wp, u * len, -arch * u * u + 0.022 * Math.abs(v) * wp];
+            };
+            for (let iu = 0; iu < 16; iu++) {
+              const u = iu / 15;
+              for (let iv = 0; iv < 9; iv++) {
+                const v = (iv / 8) * 2 - 1, p0 = evalL(u, v), pU = evalL(Math.min(1, u + 0.04), v), pV = evalL(u, Math.min(1, v + 0.08));
+                const ln = normalize3(...cross3(pV[0] - p0[0], pV[1] - p0[1], pV[2] - p0[2], pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2]));
+                const vein = Math.abs(v) < 0.14 && u > 0.08 && u < 0.88;
+                pts.push({ x: ox + basis[0] * p0[0] + basis[3] * p0[1] + basis[6] * p0[2], y: oy + basis[1] * p0[0] + basis[4] * p0[1] + basis[7] * p0[2], z: oz + basis[2] * p0[0] + basis[5] * p0[1] + basis[8] * p0[2], nx: basis[0] * ln[0] + basis[3] * ln[1] + basis[6] * ln[2], ny: basis[1] * ln[0] + basis[4] * ln[1] + basis[7] * ln[2], nz: basis[2] * ln[0] + basis[5] * ln[1] + basis[8] * ln[2], appear: ab + 0.35 * u, spec: vein ? 0.56 : 0.38, sway: u * u * 0.015, c: colFoliage(clamp(0.18 + 0.64 * u + 0.18 * (1 - Math.abs(v)), 0, 1), vein ? 0.65 : 0) });
+              }
+            }
+          }
+          return packCloud(pts);
+        })();
+
+        // Precomputed Paul Nylander 3D Spiral Rose Library (34 keyframes, 5 vivid jewel-garden color tables!)
+        const roseLib = (() => {
+          const steps = new Array(ROSE_STEPS);
+          const colorSets = CULTIVARS.map(() => new Uint8Array(ROSE_VERT_COUNT * 3));
+          let pi = 0;
+          for (let it = 0; it < ROSE_NT; it++) {
+            const theta = (it / (ROSE_NT - 1)) * ROSE_THETA_MAX;
+            const outer = 1 - theta / ROSE_THETA_MAX;
+            for (let iu = 0; iu < ROSE_NU; iu++) {
+              const u = 0.06 + (iu / (ROSE_NU - 1)) * 0.94;
+              const rNorm = clamp(0.10 + 0.44 * outer + 0.46 * Math.pow(u, 1.32) * (0.55 + 0.45 * outer), 0, 1);
+              const lip = u > 0.83 ? ((u - 0.83) / 0.17) * (0.45 + 0.45 * outer) : 0;
+              for (let cIdx = 0; cIdx < CULTIVARS.length; cIdx++) {
+                const G = CULTIVARS[cIdx];
+                let col = sampleGrad4(G[0], G[1], G[2], G[3], rNorm);
+                if (lip > 0) col = mixColor(col, G[3], Math.min(1, lip * 1.12));
+                const dst = colorSets[cIdx];
+                dst[pi * 3] = clamp(Math.round(col[0]), 0, 255);
+                dst[pi * 3 + 1] = clamp(Math.round(col[1]), 0, 255);
+                dst[pi * 3 + 2] = clamp(Math.round(col[2]), 0, 255);
+              }
+              pi++;
+            }
+          }
+          function evalRose(u, theta, spread, leanBase, key, radScale, yScale, out) {
+            const lean = leanBase * Math.exp(-theta / (spread * PI));
+            const m = posMod(3.6 * theta, TAU) / PI;
+            const t1 = 1.25 * (1 - m) * (1 - m) - 0.25;
+            const w = 1 - 0.5 * t1 * t1;
+            const sL = Math.sin(lean), cL = Math.cos(lean);
+            const cT = 1.2769 * u - 1;
+            const cup = 1.9565 * u * u * cT * cT * sL;
+            const lip = u > 0.74 ? (u - 0.74) / 0.26 : 0;
+            const curl = lip * lip * 0.165 * key * sL;
+            const r = w * (u * sL + (cup + curl * 0.35) * cL);
+            const yR = w * (u * cL - (cup + curl) * sL);
+            out[0] = r * Math.sin(theta) * radScale;
+            out[1] = (yR + 0.16) * yScale;
+            out[2] = r * Math.cos(theta) * radScale;
+          }
+          const p0 = new Float32Array(3), pU = new Float32Array(3), pT = new Float32Array(3);
+          for (let s = 0; s < ROSE_STEPS; s++) {
+            const key = s / (ROSE_STEPS - 1);
+            const spread = 1.42 + 4.55 * key;
+            const leanBase = (PI * 0.54) * (0.24 + 0.76 * smoothstep(0, 1, key));
+            const budEase = smoothstep(0, 0.75, key);
+            const radScale = 0.52 + 0.48 * budEase;
+            const yScale = 0.68 + 0.32 * budEase;
+            const pos = new Float32Array(ROSE_VERT_COUNT * 3);
+            const norm = new Float32Array(ROSE_VERT_COUNT * 3);
+            let idx = 0;
+            for (let it = 0; it < ROSE_NT; it++) {
+              const theta = (it / (ROSE_NT - 1)) * ROSE_THETA_MAX;
+              const dT = Math.floor((3.6 * (theta + 0.015)) / TAU) === Math.floor((3.6 * theta) / TAU) ? 0.015 : -0.015;
+              for (let iu = 0; iu < ROSE_NU; iu++) {
+                const u = 0.06 + (iu / (ROSE_NU - 1)) * 0.94;
+                const dU = u + 0.008 <= 1 ? 0.008 : -0.008;
+                evalRose(u, theta, spread, leanBase, key, radScale, yScale, p0);
+                evalRose(u + dU, theta, spread, leanBase, key, radScale, yScale, pU);
+                evalRose(u, theta + dT, spread, leanBase, key, radScale, yScale, pT);
+                const dux = (pU[0] - p0[0]) / dU, duy = (pU[1] - p0[1]) / dU, duz = (pU[2] - p0[2]) / dU;
+                const dtx = (pT[0] - p0[0]) / dT, dty = (pT[1] - p0[1]) / dT, dtz = (pT[2] - p0[2]) / dT;
+                let nx = duy * dtz - duz * dty, ny = duz * dtx - dux * dtz, nz = dux * dty - duy * dtx;
+                const len = Math.hypot(nx, ny, nz);
+                if (len > 1e-6) { nx /= len; ny /= len; nz /= len; }
+                else { const fn = normalize3(Math.sin(theta), 0.55, Math.cos(theta)); nx = fn[0]; ny = fn[1]; nz = fn[2]; }
+                pos[idx] = p0[0]; pos[idx + 1] = p0[1]; pos[idx + 2] = p0[2];
+                norm[idx] = nx; norm[idx + 1] = ny; norm[idx + 2] = nz;
+                idx += 3;
+              }
+            }
+            steps[s] = { pos, norm };
+          }
+          return { steps, colorSets };
+        })();
+
+        // 25-bloom dome layout with curated jewel-garden cultivar distribution
+        const roses = (() => {
+          const rng = createRng(42), raw = [], scales = [], isBudList = [];
+          raw.push([0, 1, 0]); scales.push(0.264); isBudList.push(false);
+          for (let k = 0; k < 6; k++) {
+            const az = k * (TAU / 6) + TAU / 12;
+            raw.push([Math.sin(0.45) * Math.sin(az), Math.cos(0.45), Math.sin(0.45) * Math.cos(az)]);
+            scales.push(0.240 + 0.015 * (k % 2)); isBudList.push(false);
+          }
+          for (let k = 0; k < 12; k++) {
+            const az = k * (TAU / 12);
+            raw.push([Math.sin(0.90) * Math.sin(az), Math.cos(0.90), Math.sin(0.90) * Math.cos(az)]);
+            scales.push(0.220 + 0.020 * ((k % 3) / 2)); isBudList.push(false);
+          }
+          for (let k = 0; k < N_BUDS; k++) {
+            const az = k * (TAU / N_BUDS) + TAU / 24;
+            raw.push([Math.sin(1.07) * Math.sin(az), Math.cos(1.07), Math.sin(1.07) * Math.cos(az)]);
+            scales.push(0.158 + 0.016 * (k % 2)); isBudList.push(true);
+          }
+          // Harmoniously balanced jewel garden (0=Ruby, 1=Orchid, 2=CoralGold, 3=SapphireAmethyst, 4=ChampagnePearl)
+          const CULT_MAP = [
+            0,
+            4, 1, 3, 2, 0, 4,
+            0, 2, 1, 4, 3, 0,
+            1, 4, 2, 0, 3, 1,
+            0, 3, 4, 1, 2, 0
+          ];
+          const tDirs = raw.map(d => normalize3(...tiltFwd(d[0], d[1], d[2])));
+          const order = Array.from({ length: N_TOTAL }, (_, i) => i).sort((a, b) => (tDirs[a][1] + (a % 3) * 0.014) - (tDirs[b][1] + (b % 3) * 0.014));
+          const growS = new Float32Array(N_TOTAL), bloomS = new Float32Array(N_TOTAL);
+          const span = T_BLOOM_END - T_BLOOM_START - T_BLOOM_SINGLE;
+          for (let r = 0; r < N_TOTAL; r++) {
+            const idx = order[r], f = r / (N_TOTAL - 1);
+            growS[idx] = 2.6 + f * 1.6;
+            bloomS[idx] = T_BLOOM_START + f * span;
+          }
+          const sparkChars = [42, 43, 183, 10022, 9825];
+          const list = [];
+          for (let i = 0; i < N_TOTAL; i++) {
+            const d = tDirs[i], isBud = isBudList[i];
+            const rad = 0.54 * (i === 0 ? 1.03 : i < 7 ? 1.0 : isBud ? 1.04 : 0.99);
+            const basis = makeBasisFromUp(d[0], d[1], d[2], rng() * TAU);
+            const cult = CULT_MAP[i];
+            const spCol = CULTIVARS[cult][3];
+            const sparkles = [];
+            for (let s = 0; s < (isBud ? 8 : 14); s++) {
+              const ang = (s / (isBud ? 8 : 14)) * TAU + rng() * 0.4;
+              const spd = 0.34 + 0.44 * rng(), spr = 0.25 + 0.56 * rng();
+              const sc = s % 3 === 0 ? PAL.goldTrim : spCol;
+              sparkles.push({ vx: (d[0] * 0.72 + (basis[0] * Math.cos(ang) + basis[6] * Math.sin(ang)) * spr) * spd, vy: (d[1] * 0.72 + (basis[1] * Math.cos(ang) + basis[7] * Math.sin(ang)) * spr + 0.34) * spd, vz: (d[2] * 0.72 + (basis[2] * Math.cos(ang) + basis[8] * Math.sin(ang)) * spr) * spd, r: sc[0], g: sc[1], b: sc[2], ch: sparkChars[s % 5], life: 1.2 + 0.35 * rng() });
+            }
+            list.push({ id: i, x: DOME_X + d[0] * rad, y: DOME_Y + d[1] * rad * 0.92, z: DOME_Z + d[2] * rad, dx: d[0], dy: d[1], dz: d[2], basis, scale: scales[i], cult, isBud, maxBloom: isBud ? 0.38 : 1.0, growStart: growS[i], bloomStart: bloomS[i], popTime: bloomS[i] + T_BLOOM_SINGLE * 0.85, soundPlayed: false, sparkles });
+          }
+          return list;
+        })();
+
+        // Baby's breath, fairy lights, ignition swirl, falling petals, floating hearts, flare stars
+        const florets = (() => {
+          const rng = createRng(77), clusters = [];
+          let att = 0;
+          while (clusters.length < 56 && att < 22000) {
+            att++;
+            const polar = Math.acos(lerp(Math.cos(1.18), 1.0, rng())), az = rng() * TAU;
+            const d = normalize3(...tiltFwd(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)));
+            let close = false;
+            for (let i = 0; i < N_FULL; i++) if (dot3(d[0], d[1], d[2], roses[i].dx, roses[i].dy, roses[i].dz) > 0.96) { close = true; break; }
+            if (close) continue;
+            for (let j = 0; j < clusters.length; j++) if (dot3(d[0], d[1], d[2], clusters[j].dx, clusters[j].dy, clusters[j].dz) > 0.988) { close = true; break; }
+            if (close) continue;
+            clusters.push({ dx: d[0], dy: d[1], dz: d[2], airy: clusters.length % 5 === 0 });
+          }
+          clusters.sort((a, b) => a.dy - b.dy);
+          const out = [], chars = [183, 176, 42, 43];
+          for (let c = 0; c < clusters.length; c++) {
+            const cl = clusters[c], rad = (cl.airy ? 0.72 : 0.65) + 0.055 * rng();
+            const cx = DOME_X + cl.dx * rad, cy = DOME_Y + cl.dy * rad * 0.92, cz = DOME_Z + cl.dz * rad;
+            const ap = 3.5 + (c / Math.max(1, clusters.length - 1)) * 1.4;
+            for (let k = 0; k < 5; k++) {
+              const blush = rng() < 0.35;
+              out.push({ x: cx + (rng() - 0.5) * 0.095, y: cy + (rng() - 0.5) * 0.095, z: cz + (rng() - 0.5) * 0.095, r: blush ? 248 : 255, g: blush ? 226 : 252, b: blush ? 255 : 246, ch: chars[(c + k) % 4], appear: ap + rng() * 0.22, phase: rng() * TAU });
+            }
+          }
+          return out;
+        })();
+
+        const fairyLights = (() => {
+          const rng = createRng(2026), out = [];
+          for (let i = 0; i < 20; i++) {
+            const polar = 0.24 + 0.88 * rng(), az = (i / 20) * TAU + (rng() - 0.5) * 0.3;
+            const d = normalize3(...tiltFwd(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)));
+            const rad = 0.64 + 0.08 * rng();
+            out.push({ x: DOME_X + d[0] * rad, y: DOME_Y + d[1] * rad * 0.92, z: DOME_Z + d[2] * rad, appear: 2.8 + rng() * 2.0, phase: rng() * TAU, speed: 1.8 + rng() * 1.8 });
+          }
+          return out;
+        })();
+
+        const ignitionMotes = (() => {
+          const rng = createRng(888), out = [], chars = [10022, 42, 183, 9825];
+          for (let i = 0; i < 76; i++) {
+            const cPick = i % 3;
+            const col = cPick === 0 ? PAL.goldTrim : cPick === 1 ? [126, 224, 255] : [255, 118, 174];
+            out.push({ ang: rng() * TAU, rad: 0.72 + 1.2 * rng(), y0: WAIST_Y + (rng() - 0.5) * 1.4, speed: 2.4 + 2.0 * rng(), ch: chars[i % 4], col });
+          }
+          return out;
+        })();
+
+        const fallingPetals = (() => {
+          const rng = createRng(314), outer = roses.slice(7, 19);
+          const shapes = ['~', '(', ')', 'c', ',', '^', "'", '-'].map(s => s.charCodeAt(0));
+          const out = [];
+          for (let i = 0; i < 36; i++) {
+            const r = outer[i % outer.length];
+            const col = CULTIVARS[r.cult][2];
+            out.push({ delay: i * 0.32 + rng() * 0.25, period: 4.8 + 2.8 * rng(), sx: r.x + (rng() - 0.5) * 0.18, sy: r.y - 0.08, sz: r.z + 0.08, swayX: 0.24 + 0.22 * rng(), swayZ: 0.16 + 0.16 * rng(), swayFreq: 1.5 + 1.2 * rng(), driftX: (rng() - 0.5) * 0.2, fallSpeed: 0.34 + 0.14 * rng(), phase: rng() * TAU, tumble: 2.6 + 2.2 * rng(), col, shapes });
+          }
+          return out;
+        })();
+
+        const stars = (() => {
+          const rng = createRng(909), pal = [[255, 174, 220], [164, 224, 255], [255, 228, 166], [255, 255, 255]], out = [];
+          for (let i = 0; i < 156; i++) {
+            const isFlare = i < 10;
+            let x = (rng() - 0.5) * 5.8, y = (rng() - 0.5) * 4.4, z = (rng() - 0.5) * 3.8 - 0.4;
+            if (isFlare) {
+              const ang = (i / 10) * TAU + 0.32, rad = 1.48 + 0.62 * rng();
+              x = Math.cos(ang) * rad * 1.12; y = Math.sin(ang) * rad * 0.92; z = -0.35 + (rng() - 0.5) * 0.9;
+            }
+            const c = pal[i % pal.length];
+            out.push({ x, y, z, isFlare, rise: 0.04 + 0.05 * rng(), swayA: 0.04 + 0.065 * rng(), swayF: 0.34 + 0.5 * rng(), period: isFlare ? (2.4 + 1.4 * rng()) : (2.1 + 2.7 * rng()), phase: rng(), r: c[0], g: c[1], b: c[2] });
+          }
+          return out;
+        })();
+
+        const burstParticles = [];
+        let m00, m01, m02, m10, m11, m12, m20, m21, m22;
+        let l1x, l1y, l1z, l2x, l2y, l2z, h1x, h1y, h1z;
+        let camDist = 3.6, camYCenter = 0.24, projScalePx = 700, invCellW = 0.1, invCellH = 0.08;
+
+        function resetAudioFlags() {
+          for (let i = 0; i < roses.length; i++) roses[i].soundPlayed = false;
+        }
+
+        function spawnBurst(cx, cy) {
+          const ndcX = (cx - vw * 0.5) / (vw * 0.5);
+          const ndcY = (vh * 0.5 - cy) / (vh * 0.5);
+          const wx = ndcX * 0.85, wy = ndcY * 0.85 + 0.15, wz = 0.55;
+          const chars = [10022, 9825, 42, 183, 126];
+          for (let i = 0; i < 24; i++) {
+            const ang = (i / 24) * TAU + Math.random() * 0.3;
+            const spd = 0.45 + Math.random() * 0.72;
+            const col = i % 2 === 0 ? PAL.goldTrim : CULTIVARS[i % CULTIVARS.length][2];
+            burstParticles.push({ x: wx, y: wy, z: wz, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd + 0.35, vz: (Math.random() - 0.5) * 0.45, age: 0, life: 1.4 + Math.random() * 0.9, grav: 0.48, sway: Math.random() * TAU, ch: chars[i % 5], r: col[0], g: col[1], b: col[2] });
+          }
+          AudioEngine.playBloomNote(Math.floor(Math.random() * 9));
+        }
+
+        function plotShaded(wx, wy, wz, wnx, wny, wnz, br, bg, bb, specW) {
+          const vx = m00 * wx + m01 * wy + m02 * wz;
+          const vy = m10 * wx + m11 * wy + m12 * wz - camYCenter;
+          const vz = m20 * wx + m21 * wy + m22 * wz;
+          const depth = camDist - vz;
+          if (depth <= 0.45) return;
+          const inv = projScalePx / depth;
+          const col = (halfCols + vx * inv * invCellW + 0.5) | 0;
+          const row = (halfRows - vy * inv * invCellH + 0.5) | 0;
+          if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+          const idx = row * cols + col;
+          if (depth >= zBuf[idx]) return;
+          zBuf[idx] = depth;
+
+          let nx = m00 * wnx + m01 * wny + m02 * wnz;
+          let ny = m10 * wnx + m11 * wny + m12 * wnz;
+          let nz = m20 * wnx + m21 * wny + m22 * wnz;
+          if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+          const rd1 = nx * l1x + ny * l1y + nz * l1z;
+          const d1 = rd1 > -0.28 ? Math.pow((rd1 + 0.28) / 1.28, 1.38) : 0;
+          const rd2 = nx * l2x + ny * l2y + nz * l2z;
+          const d2 = rd2 > -0.18 ? (rd2 + 0.18) / 1.18 : 0;
+          const invNz = 1 - nz;
+          const rim = invNz * invNz * (0.28 + 0.36 * d2);
+          let ndh = nx * h1x + ny * h1y + nz * h1z;
+          let spec = 0;
+          if (ndh > 0) { const s2 = ndh * ndh, s4 = s2 * s2, s8 = s4 * s4; spec = s8 * s4 * s2 * specW; }
+
+          const hemi = 0.17 + 0.08 * (ny * 0.5 + 0.5) + nz * 0.14;
+          const lum = clamp(hemi + 0.64 * d1 + 0.18 * d2 + rim * 0.34 + spec * 0.42, 0.05, 0.98);
+          charBuf[idx] = RAMP_CODES[Math.min(RAMP_LEN - 1, (lum * (RAMP_LEN - 1) + 0.5) | 0)];
+
+          const rt = PAL.rimTint;
+          const sR = hemi * 0.92 + 0.78 * d1 * 1.04 + 0.22 * d2 * rt[0] + rim * 0.42 * rt[0];
+          const sG = hemi * 0.88 + 0.78 * d1 * 1.00 + 0.22 * d2 * rt[1] + rim * 0.34 * rt[1];
+          const sB = hemi * 0.94 + 0.78 * d1 * 0.96 + 0.22 * d2 * rt[2] + rim * 0.42 * rt[2];
+          const sAdd = spec * 86;
+
+          rBuf[idx] = clamp((br * sR + sAdd) | 0, 0, 255);
+          gBuf[idx] = clamp((bg * sG + sAdd * 0.95) | 0, 0, 255);
+          bBuf[idx] = clamp((bb * sB + sAdd * 0.92) | 0, 0, 255);
+        }
+
+        function plotEmissive(wx, wy, wz, ch, r, g, b, zBias) {
+          const vx = m00 * wx + m01 * wy + m02 * wz;
+          const vy = m10 * wx + m11 * wy + m12 * wz - camYCenter;
+          const vz = m20 * wx + m21 * wy + m22 * wz;
+          const depth = camDist - vz - (zBias || 0);
+          if (depth <= 0.45) return;
+          const inv = projScalePx / depth;
+          const col = (halfCols + vx * inv * invCellW + 0.5) | 0;
+          const row = (halfRows - vy * inv * invCellH + 0.5) | 0;
+          if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+          const idx = row * cols + col;
+          if (depth >= zBuf[idx]) return;
+          zBuf[idx] = depth;
+          charBuf[idx] = ch;
+          rBuf[idx] = clamp(r | 0, 0, 255);
+          gBuf[idx] = clamp(g | 0, 0, 255);
+          bBuf[idx] = clamp(b | 0, 0, 255);
+        }
+
+        function renderCloud(cloud, t, pivotY, growSpan, windSin) {
+          const { count, pos, norm, col, appear, spec, sway } = cloud;
+          for (let i = 0; i < count; i++) {
+            const ap = appear[i];
+            if (t < ap) continue;
+            const i3 = i * 3;
+            let wx = pos[i3], wy = pos[i3 + 1], wz = pos[i3 + 2];
+            const dt = t - ap;
+            if (dt < growSpan) {
+              const k = easeOutCubic(dt / growSpan);
+              wx *= k; wz *= k; wy = pivotY + (wy - pivotY) * k;
+            }
+            const sw = sway[i];
+            if (sw > 0) { const sh = sw * windSin; wx += sh; wz += sh * 0.4; }
+            plotShaded(wx, wy, wz, norm[i3], norm[i3 + 1], norm[i3 + 2], col[i3], col[i3 + 1], col[i3 + 2], spec[i]);
+          }
+        }
+
+        function render(t, dt, yaw, pitch) {
+          clearAsciiBuffers();
+          invCellW = 1 / Math.max(1, cellW);
+          invCellH = 1 / Math.max(1, cellH);
+
+          // Calibrated vertical headroom so the dedication above NEVER touches the crown rose on desktop OR mobile!
+          const aspect = vw / Math.max(1, vh);
+          if (aspect < 0.72) {
+            camDist = 3.92;
+            camYCenter = 0.36;
+            projScalePx = Math.min(vw * 0.94, vh * 0.64) * 1.58;
+          } else {
+            camDist = 4.22;
+            camYCenter = 0.08;
+            projScalePx = Math.min(vw * 0.72, vh * 0.72) * 1.48;
+          }
+
+          const cy = Math.cos(yaw), sy = Math.sin(yaw);
+          const cp = Math.cos(pitch), sp = Math.sin(pitch);
+          m00 = cy;      m01 = 0;   m02 = -sy;
+          m10 = sy * sp; m11 = cp;  m12 = cy * sp;
+          m20 = sy * cp; m21 = -sp; m22 = cy * cp;
+
+          const l1 = normalize3(0.46, 0.72, 0.66);
+          const l2 = normalize3(-0.74, 0.25, -0.42);
+          const h1 = normalize3(l1[0], l1[1], l1[2] + 1);
+          l1x = l1[0]; l1y = l1[1]; l1z = l1[2];
+          l2x = l2[0]; l2y = l2[1]; l2z = l2[2];
+          h1x = h1[0]; h1y = h1[1]; h1z = h1[2];
+
+          const windSin = Math.sin(t * 1.28);
+
+          // 1) Stars background
+          for (let i = 0; i < stars.length; i++) {
+            const st = stars[i];
+            const y = posMod(st.y + st.rise * t + 2.2, 4.4) - 2.2;
+            const x = st.x + Math.sin(t * st.swayF + st.phase * TAU) * st.swayA;
+            const cycle = (t / st.period + st.phase) % 1;
+            const peak = clamp(1 - Math.abs(cycle - 0.5) / 0.24, 0, 1);
+            const p2 = peak * peak;
+            const glow = 0.24 + 0.76 * p2;
+            const depth = camDist - st.z;
+            if (depth <= 0.5) continue;
+            const inv = projScalePx / depth;
+            const col = (halfCols + x * inv * invCellW + 0.5) | 0;
+            const row = (halfRows - (y - camYCenter) * inv * invCellH + 0.5) | 0;
+            if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
+            const idx = row * cols + col;
+            if (depth >= zBuf[idx]) continue;
+            zBuf[idx] = depth;
+            charBuf[idx] = st.isFlare ? (p2 > 0.45 ? 10022 : p2 > 0.16 ? 43 : 42) : (p2 > 0.78 ? 10022 : p2 > 0.50 ? 43 : p2 > 0.25 ? 42 : 183);
+            rBuf[idx] = clamp((st.r * glow) | 0, 0, 255);
+            gBuf[idx] = clamp((st.g * glow) | 0, 0, 255);
+            bBuf[idx] = clamp((st.b * glow) | 0, 0, 255);
+          }
+
+          // 2) Ignition stardust swirl (0..1.85s)
+          if (t < 1.85) {
+            const env = 1 - smoothstep(0.65, 1.85, t);
+            for (let i = 0; i < ignitionMotes.length; i++) {
+              const m = ignitionMotes[i];
+              const pr = easeOutCubic(clamp(t / 1.35, 0, 1));
+              const rad = m.rad * (1 - pr * 0.94);
+              const ang = m.ang + t * m.speed;
+              const k = env * (0.48 + 0.52 * pr);
+              plotEmissive(Math.cos(ang) * rad, lerp(m.y0, WAIST_Y + 0.04, pr), Math.sin(ang) * rad, m.ch, m.col[0] * k, m.col[1] * k, m.col[2] * k, 0.12);
+            }
+          }
+
+          // 3) Structural bouquet clouds
+          renderCloud(stems, t, WAIST_Y, 0.5, windSin);
+          renderCloud(skirt, t, WAIST_Y, 0.65, windSin);
+          renderCloud(upperWrap, t, WAIST_Y, 0.7, windSin);
+          renderCloud(ribbon, t, WAIST_Y, 0.45, windSin);
+          renderCloud(foliage, t, DOME_Y - 0.1, 0.62, windSin);
+
+          // 4) Back florist sheets unfurling
+          for (let s = 0; s < backSheets.length; s++) {
+            const sh = backSheets[s];
+            if (t < sh.start) continue;
+            const uf = easeOutCubic((t - sh.start) / 1.0);
+            const rK = 0.36 + 0.64 * uf, yK = 0.16 + 0.84 * uf;
+            const { count, pos, norm, col, appear, spec, sway } = sh.cloud;
+            for (let i = 0; i < count; i++) {
+              if (t < appear[i]) continue;
+              const i3 = i * 3, sw = sway[i] * windSin;
+              plotShaded(pos[i3] * rK + sw, sh.baseY + (pos[i3 + 1] - sh.baseY) * yK, pos[i3 + 2] * rK + sw * 0.5, norm[i3], norm[i3 + 1], norm[i3 + 2], col[i3], col[i3 + 1], col[i3 + 2], spec[i]);
+            }
+          }
+
+          // 5) 25 Vivid Jewel-Garden Paul Nylander 3D Spiral Roses
+          let openCount = 0;
+          for (let rIdx = 0; rIdx < N_TOTAL; rIdx++) {
+            const r = roses[rIdx];
+            if (t < r.growStart) continue;
+            const bGrow = easeOutCubic((t - r.growStart) / 0.60);
+            const bRaw = clamp((t - r.bloomStart) / T_BLOOM_SINGLE, 0, 1);
+            const bEase = smoothstep(0, 1, bRaw) * r.maxBloom;
+            if (!r.isBud && bRaw >= 0.80) {
+              openCount++;
+              if (!r.soundPlayed) { r.soundPlayed = true; AudioEngine.playBloomNote(rIdx); }
+            }
+            const geo = roseLib.steps[Math.min(ROSE_STEPS - 1, Math.round(bEase * (ROSE_STEPS - 1)))];
+            const pArr = geo.pos, nArr = geo.norm, cArr = roseLib.colorSets[r.cult];
+            const sc = r.scale * bGrow, b = r.basis;
+            const sw = 0.008 * windSin * (0.5 + 0.5 * Math.sin(rIdx * 1.7));
+            const rx = r.x + sw, ry = r.y, rz = r.z + sw * 0.5;
+            const specW = r.cult === 4 ? 0.38 : 0.52;
+            for (let v = 0; v < ROSE_VERT_COUNT; v++) {
+              const i3 = v * 3;
+              const lx = pArr[i3] * sc, ly = pArr[i3 + 1] * sc, lz = pArr[i3 + 2] * sc;
+              const lnx = nArr[i3], lny = nArr[i3 + 1], lnz = nArr[i3 + 2];
+              plotShaded(
+                rx + b[0] * lx + b[3] * ly + b[6] * lz,
+                ry + b[1] * lx + b[4] * ly + b[7] * lz,
+                rz + b[2] * lx + b[5] * ly + b[8] * lz,
+                b[0] * lnx + b[3] * lny + b[6] * lnz,
+                b[1] * lnx + b[4] * lny + b[7] * lnz,
+                b[2] * lnx + b[5] * lny + b[8] * lnz,
+                cArr[i3], cArr[i3 + 1], cArr[i3 + 2], specW
+              );
+            }
+            const age = t - r.popTime;
+            if (age > 0 && age < 1.55) {
+              for (let s = 0; s < r.sparkles.length; s++) {
+                const sp = r.sparkles[s];
+                if (age > sp.life) continue;
+                const u = age / sp.life, fade = (1 - u) * (1 - u);
+                plotEmissive(rx + r.dx * 0.14 + sp.vx * age, ry + r.dy * 0.14 + sp.vy * age - 0.12 * age * age, rz + r.dz * 0.14 + sp.vz * age, u > 0.72 ? 183 : sp.ch, sp.r * fade, sp.g * fade, sp.b * fade, 0.14);
+              }
+            }
+          }
+
+          // 6) Pearlescent baby's breath & warm golden fairy lights
+          for (let i = 0; i < florets.length; i++) {
+            const f = florets[i];
+            if (t < f.appear) continue;
+            const k = smoothstep(0, 0.36, t - f.appear) * (0.74 + 0.26 * Math.sin(t * 3.1 + f.phase));
+            plotEmissive(f.x, f.y, f.z, f.ch, f.r * k, f.g * k, f.b * k, 0.035);
+          }
+          for (let i = 0; i < fairyLights.length; i++) {
+            const fl = fairyLights[i];
+            if (t < fl.appear) continue;
+            const br = 0.44 + 0.56 * (0.5 + 0.5 * Math.sin(t * fl.speed + fl.phase));
+            const k = smoothstep(0, 0.65, t - fl.appear) * br;
+            plotEmissive(fl.x, fl.y, fl.z, br > 0.82 ? 10022 : br > 0.60 ? 42 : 183, PAL.goldTrim[0] * k, PAL.goldTrim[1] * k, PAL.goldTrim[2] * k, 0.06);
+          }
+
+          // 7) Falling jewel petals
+          if (t >= T_FALL_START) {
+            for (let i = 0; i < fallingPetals.length; i++) {
+              const p = fallingPetals[i];
+              const since = t - T_FALL_START - p.delay;
+              if (since < 0) continue;
+              const age = since % p.period;
+              if (age > p.period * 0.96) continue;
+              const al = smoothstep(0, 0.34, age) * smoothstep(0, 0.92, p.period - age) * (0.76 + 0.24 * Math.sin(age * 4.2 + p.phase));
+              plotEmissive(p.sx + p.swayX * Math.sin(age * p.swayFreq + p.phase) + p.driftX * age, p.sy - p.fallSpeed * age - 0.018 * age * age, p.sz + p.swayZ * Math.cos(age * p.swayFreq * 0.85 + p.phase), p.shapes[Math.floor(age * p.tumble + i) % p.shapes.length], p.col[0] * al, p.col[1] * al, p.col[2] * al, 0.05);
+            }
+          }
+
+          // 8) Tap burst sparkles
+          for (let i = burstParticles.length - 1; i >= 0; i--) {
+            const bp = burstParticles[i];
+            bp.age += dt;
+            if (bp.age >= bp.life) { burstParticles.splice(i, 1); continue; }
+            bp.x += (bp.vx + 0.14 * Math.sin(bp.age * 4.2 + bp.sway)) * dt;
+            bp.y += bp.vy * dt;
+            bp.z += (bp.vz + 0.10 * Math.cos(bp.age * 3.6 + bp.sway)) * dt;
+            bp.vy -= bp.grav * dt;
+            bp.vx *= Math.exp(-dt * 1.1);
+            bp.vz *= Math.exp(-dt * 1.1);
+            const u = bp.age / bp.life, f = smoothstep(0, 0.08, u) * (1 - u) * (1 - u);
+            plotEmissive(bp.x, bp.y, bp.z, bp.ch, bp.r * f, bp.g * f, bp.b * f, 0.16);
+          }
+
+          const aura = (0.14 + 0.04 * Math.sin(t * 1.1)) * smoothstep(0.0, 2.2, t);
+          flushAscii('#03040a', PAL.nebula, aura, 0.56, 0.24, 0.28);
+          return openCount;
+        }
+
+        return { render, spawnBurst, resetAudioFlags };
+      })();
+
+      // =====================================================================
+      // 7. Dedication Word-by-Word Reveal Helper
+      // =====================================================================
+      const dedicationEl = document.getElementById('dedication');
+      const dedicationTextEl = document.getElementById('dedication-text');
+      const cueEl = document.getElementById('cue');
+      const replayBtn = document.getElementById('replay-btn');
+      const audioBtn = document.getElementById('audio-btn');
+      const audioIconOff = document.getElementById('audio-icon-off');
+      const audioIconOn = document.getElementById('audio-icon-on');
+
+      const messageRaw = dedicationTextEl.textContent.trim();
+      const wordSpans = [];
+      dedicationTextEl.textContent = '';
+      messageRaw.split(/\s+/).forEach((word, idx, arr) => {
+        const span = document.createElement('span');
+        span.className = 'w';
+        span.textContent = word;
+        dedicationTextEl.appendChild(span);
+        if (idx < arr.length - 1) dedicationTextEl.appendChild(document.createTextNode(' '));
+        wordSpans.push(span);
+      });
+
+      let dedicationShown = false;
+      let wordTimers = [];
+      function showDedication() {
+        if (dedicationShown) return;
+        dedicationShown = true;
+        dedicationEl.classList.add('active');
+        wordSpans.forEach((sp, i) => {
+          const id = setTimeout(() => sp.classList.add('in'), 140 + i * 165);
+          wordTimers.push(id);
+        });
+      }
+      function resetDedication() {
+        dedicationShown = false;
+        wordTimers.forEach(clearTimeout);
+        wordTimers = [];
+        dedicationEl.classList.remove('active');
+        wordSpans.forEach(sp => sp.classList.remove('in'));
+      }
+
+      function setCue(text) {
+        if (!text) {
+          cueEl.classList.remove('show');
+          return;
+        }
+        if (cueEl.textContent !== text) cueEl.textContent = text;
+        cueEl.classList.add('show');
+      }
+
+      // =====================================================================
+      // 8. Unified 4-Act Stage Controller & Pointer Interactions
+      // =====================================================================
+      const ACT_TREE = 'tree';
+      const ACT_ZOOM_HEART = 'zoom_heart';
+      const ACT_HEART = 'heart';
+      const ACT_PLUNGE = 'plunge';
+      const ACT_BOUQUET = 'bouquet';
+
+      let act = ACT_TREE;
+      let actTime = 0;
+      let totalTime = 0;
+      let lastFrameMs = performance.now();
+
+      // Orbit state shared cleanly across acts
+      let treeYaw = 0.0, treeVel = 0.0;
+      let heartYaw = 0.14, heartPitch = 0.08, heartVelY = 0.0, heartVelP = 0.0;
+      let bqYaw = 0.0, bqPitch = 0.08, bqVelY = 0.0;
+
+      // Seamless Act I -> II handoff cache
+      let chosenHeart = null;
+      let zoomStartPos = [0, 0, 0];
+      let zoomStartScale = 0.09;
+      let zoomStartTreeYaw = 0;
+      let plungeStartYaw = 0, plungeStartPitch = 0;
+
+      let hoveredHeartIdx = -1;
+      const stageEl = document.getElementById('stage');
+
+      // Deep starry backdrop renderer for Acts II & III underneath the WebGL2 bloom heart
+      const heartBgStars = (() => {
+        const rng = createRng(707);
+        const arr = [];
+        for (let i = 0; i < 110; i++) {
+          arr.push({
+            x: rng(), y: rng(),
+            spd: 1.2 + rng() * 2.2,
+            phase: rng() * TAU,
+            col: i % 3 === 0 ? [184, 224, 255] : i % 3 === 1 ? [255, 198, 226] : [255, 255, 255]
+          });
+        }
+        return arr;
+      })();
+
+      function paintHeartBackdrop(t, auraColor, auraStrength) {
+        aCtx.fillStyle = '#03040a';
+        aCtx.fillRect(0, 0, vw, vh);
+        const rad = Math.min(vw, vh) * 0.60;
+        const g = aCtx.createRadialGradient(vw * 0.5, vh * 0.48, rad * 0.04, vw * 0.5, vh * 0.48, rad);
+        g.addColorStop(0, `rgba(${auraColor[0]},${auraColor[1]},${auraColor[2]},${auraStrength.toFixed(3)})`);
+        g.addColorStop(0.55, `rgba(${auraColor[0] >> 1},${auraColor[1] >> 1},${auraColor[2] >> 1},${(auraStrength * 0.34).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(3,4,10,0)');
+        aCtx.fillStyle = g;
+        aCtx.fillRect(0, 0, vw, vh);
+        for (let i = 0; i < heartBgStars.length; i++) {
+          const s = heartBgStars[i];
+          const tw = 0.25 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * s.spd + s.phase), 2);
+          aCtx.fillStyle = `rgba(${s.col[0]},${s.col[1]},${s.col[2]},${tw.toFixed(2)})`;
+          aCtx.fillText('·', s.x * vw, s.y * vh);
+        }
+      }
+
+      function enterAct(nextAct) {
+        act = nextAct;
+        actTime = 0;
+        hoveredHeartIdx = -1;
+        stageEl.classList.remove('interactive');
+
+        if (nextAct === ACT_TREE) {
+          resetDedication();
+          setCue('');
+          replayBtn.classList.add('hidden');
+          treeYaw = 0;
+          treeVel = 0;
+          BouquetScene.resetAudioFlags();
+        } else if (nextAct === ACT_ZOOM_HEART) {
+          setCue('');
+          replayBtn.classList.remove('hidden');
+          AudioEngine.playTransitionChime();
+        } else if (nextAct === ACT_HEART) {
+          setCue('');
+          heartYaw = 0.14;
+          heartPitch = 0.08;
+          heartVelY = 0;
+          heartVelP = 0;
+        } else if (nextAct === ACT_PLUNGE) {
+          setCue('');
+          plungeStartYaw = heartYaw;
+          plungeStartPitch = heartPitch;
+          AudioEngine.playPlungeSweep();
+        } else if (nextAct === ACT_BOUQUET) {
+          setCue('');
+          bqYaw = 0;
+          bqPitch = 0.07;
+          bqVelY = 0;
+          BouquetScene.resetAudioFlags();
+          HeartWebGL.clear();
+        }
+      }
+
+      function pickBranchHeart(clientX, clientY) {
+        const list = TreeScene.getProjectedHearts();
+        let best = null;
+        let bestDist = Infinity;
+        for (let i = 0; i < list.length; i++) {
+          const hs = list[i];
+          if (hs.alpha < 0.14) continue;
+          const d = Math.hypot(clientX - hs.sx, clientY - hs.sy);
+          if (d <= hs.hitRadius && d < bestDist) {
+            best = hs;
+            bestDist = d;
+          }
+        }
+        return best;
+      }
+
+      // Unified pointer input (mouse + touch)
+      let dragging = false, dragDist = 0, ptrId = null, lastX = 0, lastY = 0;
+
+      stageEl.addEventListener('pointerdown', (e) => {
+        AudioEngine.unlock();
+        dragging = true;
+        dragDist = 0;
+        ptrId = e.pointerId;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        stageEl.classList.add('dragging');
+        if (stageEl.setPointerCapture) stageEl.setPointerCapture(e.pointerId);
+      });
+
+      stageEl.addEventListener('pointermove', (e) => {
+        if (!dragging) {
+          if (act === ACT_TREE) {
+            const hit = pickBranchHeart(e.clientX, e.clientY);
+            hoveredHeartIdx = hit ? hit.idx : -1;
+            stageEl.classList.toggle('interactive', Boolean(hit));
+          } else if (act === ACT_HEART) {
+            const centerDist = Math.hypot(e.clientX - vw * 0.5, e.clientY - vh * 0.5);
+            stageEl.classList.toggle('interactive', centerDist < Math.min(vw, vh) * 0.36);
+          } else {
+            stageEl.classList.remove('interactive');
+          }
+          return;
+        }
+        if (e.pointerId !== ptrId) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        dragDist += Math.hypot(dx, dy);
+
+        if (act === ACT_TREE) {
+          treeYaw += dx * 0.0065;
+          treeVel = dx * 0.0022;
+        } else if (act === ACT_HEART) {
+          heartYaw += dx * 0.0075;
+          heartPitch = clamp(heartPitch + dy * 0.0055, -0.45, 0.72);
+          heartVelY = dx * 0.0026;
+          heartVelP = dy * 0.0014;
+        } else if (act === ACT_BOUQUET) {
+          bqYaw += dx * 0.007;
+          bqPitch = clamp(bqPitch + dy * 0.004, -0.35, 0.65);
+          bqVelY = dx * 0.0022;
+        }
+      });
+
+      function onPointerEnd(e) {
+        if (!dragging || e.pointerId !== ptrId) return;
+        dragging = false;
+        ptrId = null;
+        stageEl.classList.remove('dragging');
+        if (dragDist < 10) {
+          if (act === ACT_TREE) {
+            const hit = pickBranchHeart(e.clientX, e.clientY);
+            if (hit) {
+              chosenHeart = hit;
+              zoomStartPos = [hit.wx, hit.wy, hit.wz];
+              zoomStartScale = hit.scale;
+              zoomStartTreeYaw = treeYaw;
+              enterAct(ACT_ZOOM_HEART);
+            }
+          } else if (act === ACT_HEART && actTime > 0.35) {
+            const dCenter = Math.hypot(e.clientX - vw * 0.5, e.clientY - vh * 0.5);
+            if (dCenter < Math.min(vw, vh) * 0.42) {
+              enterAct(ACT_PLUNGE);
+            }
+          } else if (act === ACT_BOUQUET) {
+            BouquetScene.spawnBurst(e.clientX, e.clientY);
+          }
+        }
+      }
+      stageEl.addEventListener('pointerup', onPointerEnd);
+      stageEl.addEventListener('pointercancel', onPointerEnd);
+
+      replayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        AudioEngine.unlock();
+        enterAct(ACT_TREE);
+      });
+
+      audioBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextMuted = !AudioEngine.isMuted();
+        AudioEngine.setMuted(nextMuted);
+        audioIconOff.style.display = nextMuted ? '' : 'none';
+        audioIconOn.style.display = nextMuted ? 'none' : '';
+      });
+      // Default to unmuted once user taps anywhere (clean visual state matches)
+      audioIconOff.style.display = 'none';
+      audioIconOn.style.display = '';
+
+      function handleResize() {
+        resizeAscii();
+        HeartWebGL.resize();
+      }
+      window.addEventListener('resize', handleResize);
+      handleResize();
+
+      // Clean read-only + act helper for verification
+      window.__sceneDebug = {
+        getState: () => ({
+          act,
+          actTime: +actTime.toFixed(2),
+          totalTime: +totalTime.toFixed(2),
+          vw, vh,
+          dedicationActive: dedicationEl.classList.contains('active'),
+          glOk: HeartWebGL.ok,
+          hearts: TreeScene.getProjectedHearts().map(h => ({
+            idx: h.idx, x: Math.round(h.sx), y: Math.round(h.sy),
+            alpha: +h.alpha.toFixed(2), r: Math.round(h.hitRadius)
+          }))
+        }),
+        getBestHeartPos: () => {
+          const vis = TreeScene.getProjectedHearts().filter(h => h.alpha > 0.35).sort((a, b) => b.alpha - a.alpha);
+          return vis.length ? { x: Math.round(vis[0].sx), y: Math.round(vis[0].sy), idx: vis[0].idx } : null;
+        },
+        jumpToAct: (name, t = 0) => {
+          enterAct(name);
+          actTime = t;
+          if (name === ACT_BOUQUET && t >= 3.2) showDedication();
+        }
+      };
+
+      // =====================================================================
+      // 9. Main 60 FPS Animation Loop
+      // =====================================================================
+      function frame(nowMs) {
+        const rawDt = Math.max(0.001, (nowMs - lastFrameMs) / 1000);
+        const dt = Math.min(0.05, rawDt);
+        const realDt = Math.min(0.25, rawDt);
+        lastFrameMs = nowMs;
+        totalTime += dt;
+        actTime += (act === ACT_ZOOM_HEART || act === ACT_PLUNGE) ? realDt : dt;
+
+        if (act === ACT_TREE) {
+          if (!dragging) {
+            treeYaw += dt * 0.24 + treeVel;
+            treeVel *= Math.exp(-dt * 4.5);
+          }
+          const info = TreeScene.render(actTime, treeYaw, 1.0, 1.0);
+          HeartWebGL.renderTreeHearts(info.heartStates, info.camDist, info.camY, info.fov, totalTime, hoveredHeartIdx);
+          if (actTime > 4.2) setCue('daldaki kalplerden birine dokun');
+        } else if (act === ACT_ZOOM_HEART) {
+          const dur = 1.48;
+          const p = clamp(actTime / dur, 0, 1);
+          const ease = easeInOutCubic(p);
+
+          const treeAlpha = 1 - smoothstep(0.0, 0.72, p);
+          const treeZoom = 1 + ease * 1.65;
+          if (treeAlpha > 0.02) {
+            TreeScene.render(Math.max(4.5, totalTime), zoomStartTreeYaw + ease * 0.45, treeAlpha, treeZoom);
+          } else {
+            paintHeartBackdrop(totalTime, [112, 18, 56], 0.16 * smoothstep(0.55, 1.0, p));
+          }
+
+          // Smoothly fly chosen anatomical heart from branch into hero center scale
+          const offX = lerp(zoomStartPos[0] * 0.65, 0, ease);
+          const offY = lerp(zoomStartPos[1] * 0.65, 0, ease);
+          const offZ = lerp(zoomStartPos[2] * 0.65, 0, ease);
+          const mScale = lerp(zoomStartScale * 2.2, 1.0, ease);
+          const miniBlend = 1 - smoothstep(0.14, 0.56, p);
+          HeartWebGL.renderHeroHeart(
+            totalTime, lerp(0.0, 0.14, ease), lerp(0.04, 0.08, ease),
+            lerp(1.25, 1.0, ease), 1.0, lerp(0.86, 0.74, ease),
+            [offX, offY, offZ], mScale, miniBlend, [offX, offY, offZ], mScale
+          );
+
+          if (p >= 1) enterAct(ACT_HEART);
+        } else if (act === ACT_HEART) {
+          if (!dragging) {
+            heartYaw += dt * 0.28 + heartVelY;
+            heartPitch += heartVelP;
+            heartPitch = lerp(heartPitch, 0.08, dt * 0.6);
+            heartVelY *= Math.exp(-dt * 4.0);
+            heartVelP *= Math.exp(-dt * 4.0);
+          }
+          const beatPreview = evalHeartbeat(totalTime, 0);
+          paintHeartBackdrop(totalTime, [132, 16, 52], 0.16 + 0.07 * beatPreview.lub);
+          const beat = HeartWebGL.renderHeroHeart(totalTime, heartYaw, heartPitch, 1.0, 1.0, 0.74);
+          if (beat) AudioEngine.tickHeartbeat(beat.cycle);
+          if (actTime > 1.8) setCue('kalbe dokun');
+        } else if (act === ACT_PLUNGE) {
+          const dur = 3.55;
+          const p = clamp(actTime / dur, 0, 1);
+          const bgCol = p < 0.45 ? [24, 62, 148] : [132, 16, 72];
+          paintHeartBackdrop(totalTime, bgCol, 0.18 * (1 - smoothstep(0.82, 1.0, p)));
+          HeartWebGL.renderPlunge(p, plungeStartYaw, plungeStartPitch, totalTime);
+          if (p >= 1) enterAct(ACT_BOUQUET);
+        } else if (act === ACT_BOUQUET) {
+          if (!dragging) {
+            bqYaw += bqVelY;
+            bqPitch = lerp(bqPitch, 0.08, dt * 0.8);
+            bqVelY *= Math.exp(-dt * 4.0);
+          }
+          const showcaseYaw = bqYaw + Math.sin(actTime * 0.34) * 0.44;
+          const openCount = BouquetScene.render(actTime, dt, showcaseYaw, bqPitch);
+          if (actTime > 3.2 || openCount >= 1) showDedication();
+          AudioEngine.tickBouquetAmbient(nowMs);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      // Allow optional direct act entry (?act=heart|plunge|bouquet&t=N) for preview/sharing
+      const initParams = new URLSearchParams(window.location.search);
+      const initAct = initParams.get('act');
+      const initT = parseFloat(initParams.get('t') || '0') || 0;
+      if (initAct && [ACT_TREE, ACT_HEART, ACT_PLUNGE, ACT_BOUQUET].includes(initAct)) {
+        enterAct(initAct);
+        actTime = initT;
+        if (initAct === ACT_BOUQUET && initT >= 3.2) showDedication();
+        if (initAct === ACT_TREE && initT > 0) totalTime = initT;
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
