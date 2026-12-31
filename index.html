@@ -69,65 +69,95 @@
       pointer-events: none;
     }
 
-    /* Poetic New Year dedication hovering cleanly above the Act IV bouquet */
-    #dedication {
+    /* Handcrafted small florist placard mounted on a wooden pick in front of Act IV bouquet */
+    #placard {
       position: fixed;
-      top: max(22px, min(5.4vh, 52px));
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(92vw, 900px);
+      left: 0;
+      top: 0;
       z-index: 6;
-      text-align: center;
       pointer-events: none;
+      width: min(68vw, 268px);
+      transform-origin: 50% 100%;
       opacity: 0;
-      transition: opacity 0.9s ease;
+      transition: opacity 0.85s ease;
+      will-change: transform, opacity;
     }
 
-    #dedication.active {
+    #placard.active {
       opacity: 1;
     }
 
-    #dedication-text {
+    #placard-card {
+      position: relative;
+      padding: 12px 15px 12px;
+      border-radius: 3px;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 58%),
+        repeating-linear-gradient(0deg, rgba(112, 82, 54, 0.024) 0px, rgba(112, 82, 54, 0.024) 1px, transparent 1px, transparent 3px),
+        linear-gradient(155deg, #fcf6eb 0%, #f3e8d6 58%, #e8d8c2 100%);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.52),
+        0 3px 10px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        inset 0 0 18px rgba(154, 118, 76, 0.14);
+      border: 1px solid rgba(152, 118, 72, 0.38);
+      text-align: center;
+    }
+
+    #placard-card::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(164, 126, 74, 0.34);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    #placard-seal {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, #d94a64 0%, #9b1d36 62%, #5e0c1e 100%);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 210, 220, 0.45);
+    }
+
+    #placard-text {
+      position: relative;
       font-family: 'Cormorant Garamond', Georgia, 'Palatino Linotype', 'Times New Roman', serif;
       font-style: italic;
-      font-weight: 400;
-      font-size: clamp(1.38rem, 3.3vw, 2.55rem);
-      line-height: 1.24;
-      letter-spacing: 0.015em;
-      color: rgba(255, 246, 238, 0.96);
-      text-shadow:
-        0 0 18px rgba(255, 118, 158, 0.42),
-        0 0 42px rgba(154, 96, 255, 0.24),
-        0 2px 10px rgba(0, 0, 0, 0.85);
+      font-weight: 500;
+      font-size: clamp(0.90rem, 1.32vw, 1.04rem);
+      line-height: 1.32;
+      letter-spacing: 0.012em;
+      color: #2c1820;
       text-wrap: balance;
     }
 
-    #dedication-text .w {
+    #placard-text .w {
       display: inline-block;
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(4px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
 
-    #dedication-text .w.in {
+    #placard-text .w.in {
       opacity: 1;
       transform: translateY(0);
     }
 
-    #dedication-rule {
-      width: min(210px, 42vw);
-      height: 1px;
-      margin: 10px auto 0;
-      background: linear-gradient(90deg, rgba(248, 214, 154, 0), rgba(248, 214, 154, 0.62), rgba(248, 214, 154, 0));
-      opacity: 0;
-      transform: scaleX(0.35);
-      transition: opacity 1.3s ease 1.1s, transform 1.3s cubic-bezier(0.22, 1, 0.36, 1) 1.1s;
-    }
-
-    #dedication.active #dedication-rule {
-      opacity: 1;
-      transform: scaleX(1);
+    #placard-stick {
+      width: 4px;
+      height: 26px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, #3c2618 0%, #6d4a31 48%, #2b1b11 100%);
+      border-radius: 0 0 2px 2px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55);
+      clip-path: polygon(0 0, 100% 0, 74% 100%, 26% 100%);
     }
 
     /* Whisper-subtle bare caption cue (no box, no pill) */
@@ -210,18 +240,21 @@
     }
 
     @media (max-width: 640px) {
-      #dedication {
-        top: max(36px, env(safe-area-inset-top, 26px) + 18px);
-        width: 90vw;
+      #placard {
+        width: min(76vw, 272px);
       }
 
-      #dedication-text {
-        font-size: clamp(1.32rem, 6.2vw, 1.78rem);
-        line-height: 1.28;
+      #placard-card {
+        padding: 13px 15px 12px;
       }
 
-      #dedication-rule {
-        margin-top: 8px;
+      #placard-text {
+        font-size: clamp(0.92rem, 3.85vw, 1.04rem);
+        line-height: 1.3;
+      }
+
+      #placard-stick {
+        height: 28px;
       }
     }
   </style>
@@ -232,9 +265,12 @@
     <canvas id="gl-canvas"></canvas>
   </div>
 
-  <div id="dedication" aria-live="polite">
-    <div id="dedication-text">Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum</div>
-    <div id="dedication-rule"></div>
+  <div id="placard" aria-live="polite">
+    <div id="placard-card">
+      <div id="placard-seal" aria-hidden="true"></div>
+      <div id="placard-text">Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum</div>
+    </div>
+    <div id="placard-stick" aria-hidden="true"></div>
   </div>
 
   <div id="cue"></div>
@@ -431,87 +467,291 @@
       }
 
       // =====================================================================
-      // 2. Procedural Web Audio soundscape (soft, zero dependencies)
+      // 2. Chamber-Ambient Web Audio Score (Felt Piano, Stereo Hall Reverb,
+      //    Breathing String Pads, Frost Celesta & Physiological Heartbeat)
       // =====================================================================
       const AudioEngine = (() => {
         let ctx = null;
         let master = null;
+        let dryBus = null;
+        let wetBus = null;
+        let comp = null;
         let muted = false;
         let unlocked = false;
         let lastBeatCycle = -1;
-        let lastAmbientAt = 0;
-        let ambientStep = 0;
+        let scoreTimer = 0;
+        let scoreBar = 0;
+        let scorePhrasePass = 0;
+        let activeActMode = 'tree';
 
-        const SCALE = [349.23, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
-        const CHORDS = [
-          [261.63, 329.63, 392.0, 493.88],
-          [220.0, 261.63, 329.63, 392.0],
-          [174.61, 220.0, 261.63, 329.63],
-          [196.0, 246.94, 293.66, 392.0]
+        const MIDI_HZ = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+        // Emotional 8-bar D major / B minor progression (~64 BPM, 3.75s/bar)
+        const PROG = [
+          { bass: 38, pad: [50, 57, 61, 64, 66], mel: [[0.0, 74, 0.88], [1.45, 73, 0.65], [2.45, 69, 0.72]], melB: [[0.0, 78, 0.84], [1.5, 76, 0.68], [2.6, 73, 0.64]] }, // Dmaj9
+          { bass: 37, pad: [49, 57, 61, 64, 71], mel: [[0.0, 73, 0.80], [1.85, 71, 0.64], [2.9, 69, 0.68]], melB: [[0.0, 76, 0.80], [1.2, 74, 0.62], [2.5, 71, 0.68]] }, // Aadd9/C#
+          { bass: 35, pad: [47, 54, 57, 62, 66], mel: [[0.0, 74, 0.86], [1.3, 71, 0.68], [2.55, 66, 0.66]], melB: [[0.0, 71, 0.78], [1.4, 74, 0.76], [2.7, 73, 0.64]] }, // Bm11
+          { bass: 43, pad: [55, 59, 62, 66, 69], mel: [[0.0, 71, 0.82], [1.7, 69, 0.70], [2.8, 66, 0.60]], melB: [[0.0, 74, 0.86], [1.9, 71, 0.64], [2.95, 69, 0.62]] }, // Gmaj9
+          { bass: 40, pad: [52, 55, 59, 62, 66], mel: [[0.0, 71, 0.80], [1.5, 74, 0.78], [2.6, 76, 0.70]], melB: [[0.0, 76, 0.82], [1.6, 74, 0.66], [2.7, 71, 0.62]] }, // Em9
+          { bass: 42, pad: [54, 57, 61, 62, 66], mel: [[0.0, 73, 0.82], [1.8, 69, 0.68]],                     melB: [[0.0, 78, 0.86], [1.5, 74, 0.70], [2.75, 73, 0.64]] }, // Dmaj7/F#
+          { bass: 43, pad: [55, 59, 62, 66, 69], mel: [[0.0, 74, 0.86], [1.4, 76, 0.72], [2.6, 78, 0.78]], melB: [[0.0, 79, 0.84], [1.7, 78, 0.72], [2.7, 74, 0.66]] }, // Gmaj9
+          { bass: 45, pad: [57, 62, 64, 67, 73], mel: [[0.0, 76, 0.80], [1.6, 73, 0.68], [2.75, 69, 0.60]], melB: [[0.0, 73, 0.78], [1.4, 71, 0.66], [2.8, 69, 0.62]] }  // A13sus4
         ];
+
+        function createHallReverb(audioCtx, durationSec = 3.1) {
+          const rate = audioCtx.sampleRate;
+          const len = Math.floor(rate * durationSec);
+          const ir = audioCtx.createBuffer(2, len, rate);
+          const preDelay = Math.floor(rate * 0.022);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = ir.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < len; i++) {
+              if (i < preDelay) { d[i] = 0; continue; }
+              const u = (i - preDelay) / Math.max(1, len - preDelay);
+              const env = Math.pow(1 - u, 2.75) * (1 - Math.exp(-(i - preDelay) / (rate * 0.035)));
+              const white = (Math.random() * 2 - 1);
+              // Gentle low-pass smoothing mimics warm wood concert hall absorption
+              const damp = 0.24 - 0.14 * u;
+              lp = lp + (white - lp) * damp;
+              d[i] = lp * env * 0.68;
+            }
+          }
+          const conv = audioCtx.createConvolver();
+          conv.buffer = ir;
+          return conv;
+        }
 
         function ensure() {
           if (ctx) return true;
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return false;
-          ctx = new AC();
-          master = ctx.createGain();
-          master.gain.value = muted ? 0 : 0.22;
+          try {
+            ctx = new AC();
+            comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -16;
+            comp.knee.value = 18;
+            comp.ratio.value = 3.2;
+            comp.attack.value = 0.02;
+            comp.release.value = 0.28;
 
-          const delay = ctx.createDelay(0.6);
-          delay.delayTime.value = 0.30;
-          const fb = ctx.createGain();
-          fb.gain.value = 0.30;
-          const lp = ctx.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.value = 1900;
+            master = ctx.createGain();
+            master.gain.value = 0.0001;
 
-          master.connect(ctx.destination);
-          master.connect(delay);
-          delay.connect(lp);
-          lp.connect(fb);
-          fb.connect(delay);
-          lp.connect(ctx.destination);
-          return true;
+            const lowWarm = ctx.createBiquadFilter();
+            lowWarm.type = 'lowshelf';
+            lowWarm.frequency.value = 180;
+            lowWarm.gain.value = 2.6;
+
+            dryBus = ctx.createGain();
+            dryBus.gain.value = 0.54;
+            wetBus = ctx.createGain();
+            wetBus.gain.value = 0.48;
+
+            const reverb = createHallReverb(ctx, 3.1);
+            dryBus.connect(lowWarm);
+            wetBus.connect(reverb);
+            reverb.connect(lowWarm);
+            lowWarm.connect(comp);
+            comp.connect(master);
+            master.connect(ctx.destination);
+            return true;
+          } catch (_) {
+            ctx = null;
+            return false;
+          }
         }
 
         function unlock() {
           if (!ensure()) return;
           if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          unlocked = true;
+          if (!unlocked) {
+            unlocked = true;
+            if (!muted) {
+              master.gain.cancelScheduledValues(ctx.currentTime);
+              master.gain.setTargetAtTime(0.42, ctx.currentTime, 0.55);
+            }
+            scoreTimer = 0;
+          }
         }
 
         function setMuted(flag) {
           muted = flag;
           if (master && ctx) {
-            master.gain.setTargetAtTime(muted ? 0 : 0.22, ctx.currentTime, 0.06);
+            master.gain.cancelScheduledValues(ctx.currentTime);
+            master.gain.setTargetAtTime(muted ? 0.0001 : 0.42, ctx.currentTime, 0.12);
           }
           if (!muted && !unlocked) unlock();
         }
 
-        function tone(freq, vol, dur, delaySec = 0) {
+        function setActMode(mode) {
+          activeActMode = mode;
+        }
+
+        function playFeltPiano(midi, vel = 0.72, dur = 3.6, delaySec = 0) {
           if (!ctx || muted || ctx.state !== 'running') return;
-          const now = ctx.currentTime + delaySec;
-          const osc1 = ctx.createOscillator();
-          const osc2 = ctx.createOscillator();
+          const jitter = (Math.random() - 0.5) * 0.022;
+          const t0 = Math.max(ctx.currentTime, ctx.currentTime + delaySec + jitter);
+          const freq = MIDI_HZ(midi);
+          const v = clamp(vel, 0.05, 1.0) * 0.145;
+
+          const voiceGain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.Q.value = 0.7;
+          filter.frequency.setValueAtTime(Math.min(2600, 620 + vel * 1150 + freq * 0.65), t0);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(240, 320 + freq * 0.25), t0 + dur * 0.82);
+
+          const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+          if (panner) panner.pan.value = clamp((midi - 62) / 36, -0.58, 0.58);
+
+          // Soft felt hammer fundamental + warm unison + gentle overtones
+          const oscA = ctx.createOscillator();
+          const oscB = ctx.createOscillator();
+          const oscH = ctx.createOscillator();
+          const gH = ctx.createGain();
+
+          oscA.type = 'triangle';
+          oscB.type = 'sine';
+          oscH.type = 'sine';
+          oscA.frequency.setValueAtTime(freq, t0);
+          oscB.frequency.setValueAtTime(freq * 1.0018, t0);
+          oscH.frequency.setValueAtTime(freq * 2.0, t0);
+          gH.gain.setValueAtTime(0.22 * vel, t0);
+          gH.gain.exponentialRampToValueAtTime(0.001, t0 + Math.min(1.4, dur * 0.4));
+
+          oscA.connect(filter);
+          oscB.connect(filter);
+          oscH.connect(gH);
+          gH.connect(filter);
+
+          filter.connect(voiceGain);
+          if (panner) {
+            voiceGain.connect(panner);
+            panner.connect(dryBus);
+            panner.connect(wetBus);
+          } else {
+            voiceGain.connect(dryBus);
+            voiceGain.connect(wetBus);
+          }
+
+          voiceGain.gain.setValueAtTime(0.0001, t0);
+          voiceGain.gain.linearRampToValueAtTime(v, t0 + 0.024);
+          voiceGain.gain.exponentialRampToValueAtTime(v * 0.36, t0 + 0.65);
+          voiceGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+          oscA.start(t0); oscB.start(t0); oscH.start(t0);
+          oscA.stop(t0 + dur + 0.08);
+          oscB.stop(t0 + dur + 0.08);
+          oscH.stop(t0 + dur + 0.08);
+        }
+
+        function playPadChord(midis, vol = 0.042, dur = 5.4, delaySec = 0) {
+          if (!ctx || muted || ctx.state !== 'running') return;
+          const t0 = ctx.currentTime + delaySec;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.Q.value = 1.1;
+          filter.frequency.setValueAtTime(320, t0);
+          filter.frequency.linearRampToValueAtTime(660, t0 + dur * 0.44);
+          filter.frequency.linearRampToValueAtTime(340, t0 + dur);
+
           const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol, t0 + 1.85);
+          g.gain.setValueAtTime(vol * 0.88, t0 + dur * 0.62);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 0.9);
+
+          filter.connect(g);
+          g.connect(dryBus);
+          g.connect(wetBus);
+
+          midis.forEach((m, idx) => {
+            const hz = MIDI_HZ(m);
+            const o1 = ctx.createOscillator();
+            const o2 = ctx.createOscillator();
+            o1.type = 'sawtooth';
+            o2.type = 'triangle';
+            o1.frequency.setValueAtTime(hz * (1 - 0.0022), t0);
+            o2.frequency.setValueAtTime(hz * (1 + 0.0024), t0);
+            const vg = ctx.createGain();
+            vg.gain.value = (idx === 0 ? 0.42 : 0.24) / Math.sqrt(midis.length);
+            o1.connect(vg); o2.connect(vg); vg.connect(filter);
+            o1.start(t0); o2.start(t0);
+            o1.stop(t0 + dur + 1.0);
+            o2.stop(t0 + dur + 1.0);
+          });
+        }
+
+        function playFrostBell(midi, vol = 0.032, delaySec = 0) {
+          if (!ctx || muted || ctx.state !== 'running') return;
+          const t0 = ctx.currentTime + delaySec;
+          const hz = MIDI_HZ(midi);
+          const o1 = ctx.createOscillator();
+          const o2 = ctx.createOscillator();
+          const g1 = ctx.createGain();
           const g2 = ctx.createGain();
-          osc1.type = 'sine';
-          osc2.type = 'triangle';
-          osc1.frequency.setValueAtTime(freq, now);
-          osc2.frequency.setValueAtTime(freq * 2, now);
-          g2.gain.value = 0.09;
-          osc1.connect(g);
-          osc2.connect(g2);
-          g2.connect(g);
-          g.connect(master);
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          osc1.start(now);
-          osc2.start(now);
-          osc1.stop(now + dur + 0.05);
-          osc2.stop(now + dur + 0.05);
+          o1.type = 'sine';
+          o2.type = 'sine';
+          o1.frequency.setValueAtTime(hz, t0);
+          o2.frequency.setValueAtTime(hz * 2.002, t0);
+          g1.gain.setValueAtTime(0.0001, t0);
+          g1.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+          g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.8);
+          g2.gain.setValueAtTime(0.0001, t0);
+          g2.gain.linearRampToValueAtTime(vol * 0.28, t0 + 0.008);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.3);
+          o1.connect(g1); g1.connect(wetBus);
+          o2.connect(g2); g2.connect(wetBus);
+          o1.start(t0); o2.start(t0);
+          o1.stop(t0 + 2.9); o2.stop(t0 + 1.5);
+        }
+
+        function scheduleBar(barData, mode) {
+          const isHeart = mode === 'heart';
+          const isBouquet = mode === 'bouquet';
+          const padVol = isBouquet ? 0.056 : isHeart ? 0.028 : 0.036;
+          playPadChord([barData.bass, ...barData.pad.slice(0, isHeart ? 3 : 5)], padVol, 4.3, 0);
+
+          // Left-hand gentle broken felt-piano accompaniment
+          playFeltPiano(barData.bass, isBouquet ? 0.62 : 0.44, 4.4, 0.0);
+          playFeltPiano(barData.pad[0], isBouquet ? 0.50 : 0.36, 3.6, 0.46);
+          if (!isHeart) {
+            playFeltPiano(barData.pad[1], isBouquet ? 0.46 : 0.34, 3.2, 0.96);
+            playFeltPiano(barData.pad[2], isBouquet ? 0.44 : 0.32, 3.2, 1.52);
+            if (isBouquet) playFeltPiano(barData.pad[3], 0.42, 3.1, 2.38);
+          }
+
+          // Expressive right-hand singing melody (alternates phrase A/B)
+          const mel = scorePhrasePass % 2 === 0 ? barData.mel : barData.melB;
+          if (!isHeart) {
+            for (const [d, m, v] of mel) {
+              playFeltPiano(m, v * (isBouquet ? 0.72 : 0.56), 3.4, d + 0.12);
+            }
+          } else {
+            playFeltPiano(barData.mel[0][1] - 12, 0.42, 4.0, 0.25);
+          }
+
+          // Delicate frost celesta glints for winter snow shimmer
+          if (mode === 'tree' || mode === 'bouquet') {
+            playFrostBell(barData.pad[barData.pad.length - 1] + 12, isBouquet ? 0.030 : 0.026, 0.65);
+            if (scoreBar % 2 === 1) {
+              playFrostBell(barData.pad[2] + 24, 0.020, 2.15);
+            }
+          }
+        }
+
+        function tickScore(dt, mode) {
+          activeActMode = mode;
+          if (!ctx || muted || ctx.state !== 'running') return;
+          scoreTimer -= dt;
+          if (scoreTimer <= 0) {
+            const barData = PROG[scoreBar % PROG.length];
+            scheduleBar(barData, mode);
+            scoreBar++;
+            if (scoreBar % PROG.length === 0) scorePhrasePass++;
+            scoreTimer = mode === 'heart' ? 4.4 : 3.75;
+          }
         }
 
         function thump(freqStart, freqEnd, vol, dur) {
@@ -524,85 +764,92 @@
           osc.frequency.setValueAtTime(freqStart, now);
           osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
           lp.type = 'lowpass';
-          lp.frequency.value = 145;
+          lp.frequency.value = 128;
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.022);
+          g.gain.linearRampToValueAtTime(vol, now + 0.024);
           g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           osc.connect(lp);
           lp.connect(g);
-          g.connect(ctx.destination);
+          g.connect(dryBus || ctx.destination);
           osc.start(now);
-          osc.stop(now + dur + 0.03);
+          osc.stop(now + dur + 0.04);
         }
 
         function playPlungeSweep() {
           if (!ctx || muted || ctx.state !== 'running') return;
           const now = ctx.currentTime;
-          const len = Math.floor(ctx.sampleRate * 2.6);
+          const len = Math.floor(ctx.sampleRate * 3.1);
           const buf = ctx.createBuffer(1, len, ctx.sampleRate);
           const data = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.6;
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.52;
           const src = ctx.createBufferSource();
           src.buffer = buf;
           const bp = ctx.createBiquadFilter();
           bp.type = 'bandpass';
-          bp.Q.value = 2.4;
-          bp.frequency.setValueAtTime(180, now);
-          bp.frequency.exponentialRampToValueAtTime(1600, now + 1.1);
-          bp.frequency.exponentialRampToValueAtTime(240, now + 2.5);
+          bp.Q.value = 2.0;
+          bp.frequency.setValueAtTime(160, now);
+          bp.frequency.exponentialRampToValueAtTime(1450, now + 1.3);
+          bp.frequency.exponentialRampToValueAtTime(220, now + 3.0);
           const g = ctx.createGain();
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.16, now + 0.65);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.55);
-          src.connect(bp);
-          bp.connect(g);
-          g.connect(ctx.destination);
-          src.start(now);
-          src.stop(now + 2.6);
-          tone(293.66, 0.09, 2.8, 0.0);
-          tone(440.0, 0.07, 2.6, 0.15);
-          tone(587.33, 0.055, 2.4, 0.35);
-        }
-
-        function playBloomNote(idx) {
-          tone(SCALE[(idx * 2 + 1) % SCALE.length], 0.095, 2.1, 0);
-          if (idx % 3 === 0) tone(SCALE[(idx * 2 + 3) % SCALE.length] * 0.5, 0.045, 2.0, 0.09);
+          g.gain.linearRampToValueAtTime(0.14, now + 0.85);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
+          src.connect(bp); bp.connect(g); g.connect(wetBus || ctx.destination);
+          src.start(now); src.stop(now + 3.05);
+          playPadChord([38, 50, 57, 62, 66, 73], 0.068, 3.8, 0.1);
+          playFrostBell(78, 0.042, 0.45);
+          playFrostBell(85, 0.036, 0.95);
         }
 
         function playTransitionChime() {
-          tone(523.25, 0.08, 2.2, 0);
-          tone(659.25, 0.07, 2.1, 0.07);
-          tone(783.99, 0.06, 2.3, 0.14);
+          playFeltPiano(74, 0.52, 2.8, 0.0);
+          playFrostBell(81, 0.032, 0.12);
+          playFrostBell(86, 0.026, 0.28);
+        }
+
+        function playBloomNote(idx) {
+          const notes = [62, 64, 66, 69, 71, 73, 74, 78, 81];
+          playFeltPiano(notes[idx % notes.length], 0.48, 2.6, 0);
+          if (idx % 3 === 0) playFrostBell(notes[(idx + 3) % notes.length] + 12, 0.022, 0.08);
+        }
+
+        function playTapChord() {
+          const ch = PROG[scoreBar % PROG.length];
+          playFeltPiano(ch.pad[1] + 12, 0.56, 3.0, 0.0);
+          playFeltPiano(ch.pad[2] + 12, 0.48, 3.0, 0.07);
+          playFrostBell(ch.pad[ch.pad.length - 1] + 12, 0.036, 0.14);
         }
 
         function tickHeartbeat(cycle) {
           if (!ctx || muted || ctx.state !== 'running') return;
           if (lastBeatCycle < 0) { lastBeatCycle = cycle; return; }
-          if (lastBeatCycle < 0.10 && cycle >= 0.10) thump(76, 36, 0.24, 0.18);
-          if (lastBeatCycle < 0.31 && cycle >= 0.31) thump(64, 34, 0.15, 0.16);
+          if (lastBeatCycle < 0.10 && cycle >= 0.10) thump(74, 34, 0.26, 0.20);
+          if (lastBeatCycle < 0.31 && cycle >= 0.31) thump(62, 32, 0.16, 0.18);
           lastBeatCycle = cycle;
         }
 
         function tickBouquetAmbient(nowMs) {
-          if (!ctx || muted || ctx.state !== 'running') return;
-          if (nowMs - lastAmbientAt > 2500) {
-            lastAmbientAt = nowMs;
-            const ch = CHORDS[Math.floor(ambientStep / 2) % CHORDS.length];
-            tone(ch[ambientStep % ch.length], 0.055, 3.2, 0);
-            tone(SCALE[(ambientStep * 3) % SCALE.length], 0.048, 2.5, 0.45);
-            ambientStep++;
-          }
+          // Handled smoothly inside tickScore(dt, 'bouquet')
+        }
+
+        function resetScoreForBouquet() {
+          scoreBar = 0;
+          scoreTimer = 0.05;
         }
 
         return {
           unlock,
           setMuted,
+          setActMode,
           isMuted: () => muted,
           playBloomNote,
+          playTapChord,
           playPlungeSweep,
           playTransitionChime,
           tickHeartbeat,
-          tickBouquetAmbient
+          tickScore,
+          tickBouquetAmbient,
+          resetScoreForBouquet
         };
       })();
 
@@ -2390,908 +2637,888 @@
       //    for "Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum"
       // =====================================================================
       const BouquetScene = (() => {
-        const WAIST_Y = -0.46;
-        const BOTTOM_Y = -1.12;
-        const DOME_X = 0.0, DOME_Y = 0.28, DOME_Z = 0.02;
-        const DOME_TILT = 12 * DEG;
-        const COS_DT = Math.cos(DOME_TILT), SIN_DT = Math.sin(DOME_TILT);
+        const WORDS = ['tulip', 'leaf', 'stem', 'paper', 'bow', 'wax'];
+        const WAIST_Y = -0.34;
+        const SLANT = 0.255; // Leans gracefully right just like @ascthitics tulips.py
+        const COS_SL = Math.cos(SLANT), SIN_SL = Math.sin(SLANT);
 
-        const ROSE_STEPS = 34;
-        const ROSE_NU = 15;
-        const ROSE_NT = 172;
-        const ROSE_THETA_MAX = 10.6 * PI;
-        const ROSE_VERT_COUNT = ROSE_NU * ROSE_NT;
-        const N_FULL = 19, N_BUDS = 6, N_TOTAL = 25;
+        let mCols = 0, mRows = 0, mSize = 0, mCellW = 8, mCellH = 9.5, mOffX = 0, mOffY = 0;
+        let mzBuf, mrBuf, mgBuf, mbBuf, mWordBuf, mChBuf, mOcc;
+        const mBucketHead = new Int32Array(32768).fill(-1);
+        const mActiveBuckets = new Int32Array(32768);
+        let mBucketNext;
 
-        const T_GROW_END = 5.2;
-        const T_BLOOM_START = 4.6;
-        const T_BLOOM_END = 11.8;
-        const T_BLOOM_SINGLE = 1.95;
-        const T_FALL_START = 10.4;
+        function ensureMosaicGrid() {
+          const isPort = vw / Math.max(1, vh) < 0.78;
+          const targetCellW = isPort ? clamp(vw / 64, 5.2, 7.2) : clamp(vh / 106, 5.6, 8.0);
+          const cw = Math.round(targetCellW * 10) / 10;
+          const ch = Math.round(cw * 1.15 * 10) / 10;
+          const nc = Math.max(36, Math.ceil(vw / cw));
+          const nr = Math.max(40, Math.ceil(vh / ch));
+          if (nc === mCols && nr === mRows && Math.abs(cw - mCellW) < 0.05) return;
+          mCols = nc; mRows = nr; mCellW = cw; mCellH = ch;
+          mOffX = (vw - mCols * mCellW) * 0.5;
+          mOffY = (vh - mRows * mCellH) * 0.5;
+          mSize = mCols * mRows;
+          mzBuf = new Float32Array(mSize);
+          mrBuf = new Uint8Array(mSize);
+          mgBuf = new Uint8Array(mSize);
+          mbBuf = new Uint8Array(mSize);
+          mWordBuf = new Uint8Array(mSize);
+          mChBuf = new Uint8Array(mSize);
+          mOcc = new Uint8Array(mSize);
+          mBucketNext = new Int32Array(mSize);
+        }
 
-        // 5 Extraordinary Jewel-Garden Rose Cultivars (vivid, velvety, harmonious)
-        const CULTIVARS = [
-          // 0: Imperial Ruby Velvet
-          [[68, 3, 20], [208, 12, 58], [255, 32, 92], [255, 168, 198]],
-          // 1: Electric Orchid Magenta
-          [[52, 6, 84], [186, 8, 138], [255, 48, 196], [255, 192, 248]],
-          // 2: Sunlit Coral-Apricot Gold
-          [[86, 22, 6], [232, 64, 28], [255, 138, 74], [255, 236, 174]],
-          // 3: Starlight Sapphire-Amethyst (signature echo of the heart's blue crown!)
-          [[20, 18, 86], [82, 48, 234], [128, 134, 255], [188, 248, 255]],
-          // 4: Champagne Blush Pearl
-          [[88, 32, 54], [218, 144, 168], [255, 218, 232], [255, 252, 248]]
+        function clearMosaic() {
+          mzBuf.fill(9999);
+          mOcc.fill(0);
+        }
+
+        function slantPt(x, y, z) {
+          const dy = y - WAIST_Y;
+          return [x * COS_SL + dy * SIN_SL, WAIST_Y - x * SIN_SL + dy * COS_SL, z];
+        }
+        function slantDir(nx, ny, nz) {
+          return [nx * COS_SL + ny * SIN_SL, -nx * SIN_SL + ny * COS_SL, nz];
+        }
+
+        // Vivid pastel-jewel tulip palettes matching @ascthitics tulips.py
+        const TULIP_COLS = [
+          { base: [168, 108, 10],  mid: [238, 186, 48],  tip: [255, 228, 112], core: [96, 44, 6] },    // 0: Buttercup yellow
+          { base: [148, 32, 48],   mid: [232, 92, 96],   tip: [255, 166, 148], core: [84, 16, 24] },   // 1: Coral peach-salmon
+          { base: [120, 18, 68],   mid: [216, 78, 142],  tip: [252, 156, 198], core: [66, 10, 42] },   // 2: Velvet flamingo rose
+          { base: [74, 34, 138],   mid: [156, 98, 224],  tip: [216, 178, 252], core: [42, 16, 86] },   // 3: Soft royal lilac
+          { base: [158, 48, 14],   mid: [236, 116, 44],  tip: [255, 188, 108], core: [86, 24, 8] },    // 4: Warm tangerine-apricot
+          { base: [140, 108, 104], mid: [214, 192, 186], tip: [244, 232, 226], core: [108, 64, 46] },  // 5: Creamy blush pearl
+          { base: [96, 10, 38],    mid: [198, 38, 78],   tip: [244, 116, 142], core: [48, 6, 18] }     // 6: Deep berry-rose
         ];
 
-        const PAL = {
-          nebula: [148, 28, 96],
-          wrap: [[134, 122, 138], [222, 214, 224], [248, 242, 246], [255, 251, 254]],
-          lining: [[54, 8, 28], [134, 22, 64], [214, 48, 102], [246, 108, 148]],
-          sheetA: [[68, 62, 92], [128, 120, 162], [240, 228, 222]],
-          sheetB: [[82, 18, 48], [156, 46, 92], [248, 198, 194]],
-          ribbon: [[154, 10, 42], [244, 28, 72], [255, 108, 138]],
-          goldTrim: [252, 218, 142],
-          foliage: [[8, 64, 42], [20, 142, 94], [52, 212, 142], [136, 255, 206]],
-          rimTint: [1.10, 0.92, 1.08]
-        };
+        const rng = createRng(1506);
 
-        function tiltFwd(x, y, z) {
-          return [x, y * COS_DT - z * SIN_DT, y * SIN_DT + z * COS_DT];
-        }
-
-        function evalSkirtRadius(a, v) {
-          return 0.082 + 0.31 * Math.pow(v, 0.88) * (1 + 0.14 * Math.sin(7 * a) + 0.035 * Math.cos(14 * a));
-        }
-        function evalSkirtY(a, v) {
-          return WAIST_Y - (WAIST_Y - BOTTOM_Y) * v * (1 - 0.045 * (1 + Math.sin(5 * a)));
-        }
-        function evalUpperCone(a, v, scaleR, yBoost) {
-          const ff = 0.5 + 0.5 * Math.cos(a);
-          const topY = 0.14 + 0.46 * (1 - ff) + (yBoost || 0) * (0.35 + 0.65 * (1 - ff));
-          const y = WAIST_Y + (topY - WAIST_Y) * Math.pow(v, 0.96);
-          const baseR = 0.66 + 0.14 * (1 - ff);
-          const pleat = 1 + (0.068 * Math.sin(9 * a + 1.1 * v) + 0.028 * Math.cos(15 * a)) * Math.pow(v, 0.7);
-          const lip = v > 0.85 ? 0.042 * Math.pow((v - 0.85) / 0.15, 1.65) : 0;
-          const r = (0.084 + (baseR - 0.084) * Math.pow(v, 0.78)) * pleat * (scaleR || 1) + lip;
-          return [r * Math.sin(a), y, r * Math.cos(a), r];
-        }
-
-        function packCloud(list) {
-          const n = list.length;
-          const pos = new Float32Array(n * 3);
-          const norm = new Float32Array(n * 3);
-          const col = new Uint8Array(n * 3);
-          const appear = new Float32Array(n);
-          const spec = new Float32Array(n);
-          const sway = new Float32Array(n);
-          for (let i = 0; i < n; i++) {
-            const p = list[i], i3 = i * 3;
-            pos[i3] = p.x; pos[i3 + 1] = p.y; pos[i3 + 2] = p.z;
-            norm[i3] = p.nx; norm[i3 + 1] = p.ny; norm[i3 + 2] = p.nz;
-            col[i3] = clamp(Math.round(p.c[0]), 0, 255);
-            col[i3 + 1] = clamp(Math.round(p.c[1]), 0, 255);
-            col[i3 + 2] = clamp(Math.round(p.c[2]), 0, 255);
-            appear[i] = p.appear;
-            spec[i] = p.spec !== undefined ? p.spec : 0.22;
-            sway[i] = p.sway || 0;
-          }
-          return { count: n, pos, norm, col, appear, spec, sway };
-        }
-
-        function colWrap(a, b, e, g) {
-          let c = mixColor(PAL.wrap[0], PAL.wrap[1], a);
-          c = mixColor(c, PAL.wrap[2], b);
-          if (e > 0) c = mixColor(c, PAL.wrap[3], e);
-          if (g > 0) c = mixColor(c, PAL.goldTrim, g);
-          return c;
-        }
-        function colLining(a, b, r) {
-          let c = mixColor(PAL.lining[0], PAL.lining[1], a);
-          c = mixColor(c, PAL.lining[2], b);
-          if (r > 0) c = mixColor(c, PAL.lining[3], r);
-          return c;
-        }
-        function colSheet(plum, b, r, g) {
-          const arr = plum ? PAL.sheetB : PAL.sheetA;
-          let c = mixColor(arr[0], arr[1], b);
-          if (r > 0) c = mixColor(c, arr[2], r);
-          if (g > 0) c = mixColor(c, PAL.goldTrim, g);
-          return c;
-        }
-        function colRibbon(a, g) {
-          let c = a < 0.5 ? mixColor(PAL.ribbon[0], PAL.ribbon[1], a * 2) : mixColor(PAL.ribbon[1], PAL.ribbon[2], (a - 0.5) * 2);
-          if (g > 0) c = mixColor(c, PAL.goldTrim, g);
-          return c;
-        }
-        function colFoliage(a, v) {
-          let c = a < 0.5 ? mixColor(PAL.foliage[0], PAL.foliage[1], a * 2) : mixColor(PAL.foliage[1], PAL.foliage[2], (a - 0.5) * 2);
-          if (v > 0) c = mixColor(c, PAL.foliage[3], v);
-          return c;
-        }
-
-        // Stems
-        const stems = (() => {
-          const pts = [], rng = createRng(512);
-          for (let s = 0; s < 11; s++) {
-            const r0 = s === 0 ? 0 : (s < 5 ? 0.026 : 0.048);
-            const ang = s === 0 ? 0 : (s / 10) * TAU + rng() * 0.35;
-            const flare = r0 * 2.4 + 0.015 * rng();
-            const len = 0.60 + 0.07 * rng();
-            for (let iv = 0; iv < 20; iv++) {
-              const v = iv / 19, y = WAIST_Y + 0.02 - len * v, cr = lerp(r0, flare, Math.pow(v, 1.25));
-              const cx = cr * Math.sin(ang), cz = cr * Math.cos(ang);
-              for (let ia = 0; ia < 8; ia++) {
-                const a = (ia / 8) * TAU, nx = Math.sin(a), nz = Math.cos(a);
-                pts.push({ x: cx + 0.015 * nx, y, z: cz + 0.015 * nz, nx, ny: -0.1, nz, appear: 0.55 + 0.65 * v, spec: 0.25, c: colFoliage(0.14 + 0.28 * (1 - v), 0) });
-              }
-            }
-          }
-          return packCloud(pts);
-        })();
-
-        // Pleated couture skirt + inner velvet lining
-        const skirt = (() => {
-          const pts = [], NA = 216, NV = 62, eA = 0.012, eV = 0.012;
-          for (let ia = 0; ia < NA; ia++) {
-            const a = (ia / NA) * TAU, sa = Math.sin(a), ca = Math.cos(a), pc = 0.5 + 0.5 * Math.sin(7 * a);
-            for (let iv = 0; iv < NV; iv++) {
-              const v = iv / (NV - 1);
-              const r0 = evalSkirtRadius(a, v), y0 = evalSkirtY(a, v);
-              const x0 = r0 * sa, z0 = r0 * ca;
-              const rA = evalSkirtRadius(a + eA, v), yA = evalSkirtY(a + eA, v);
-              const xA = rA * Math.sin(a + eA), zA = rA * Math.cos(a + eA);
-              const v2 = v + eV <= 1 ? v + eV : v - eV, ds = v2 > v ? 1 : -1;
-              const rV = evalSkirtRadius(a, v2), yV = evalSkirtY(a, v2);
-              const n = normalize3(...cross3((rV * sa - x0) * ds, (yV - y0) * ds, (rV * ca - z0) * ds, xA - x0, yA - y0, zA - z0));
-              const gold = v > 0.968;
-              pts.push({ x: x0, y: y0, z: z0, nx: n[0], ny: n[1], nz: n[2], appear: 0.52 + 1.05 * v, spec: gold ? 0.95 : 0.22, sway: v * 0.008, c: colWrap(0.25 + 0.75 * pc, 0.25 + 0.52 * v + 0.23 * pc, v > 0.92 ? (v - 0.92) / 0.08 : 0, gold ? 0.85 : 0) });
-            }
-          }
-          for (let ia = 0; ia < 132; ia++) {
-            const a = (ia / 132) * TAU, sa = Math.sin(a), ca = Math.cos(a);
-            for (let iv = 0; iv < 22; iv++) {
-              const u = iv / 21, v = 0.62 + 0.38 * u, r = evalSkirtRadius(a, v) * 0.92, y = evalSkirtY(a, v) + 0.008;
-              pts.push({ x: r * sa, y, z: r * ca, nx: -sa * 0.85, ny: -0.52, nz: -ca * 0.85, appear: 0.85 + 0.65 * u, spec: 0.16, c: colLining(u, 0.18 * u, 0) });
-            }
-          }
-          return packCloud(pts);
-        })();
-
-        // Two-layer upper wrap cone + front crossing collar lapels
-        const upperWrap = (() => {
-          const pts = [], NA = 232, NV = 68, eA = 0.012, eV = 0.012;
-          for (let ia = 0; ia < NA; ia++) {
-            const a = (ia / NA) * TAU;
-            for (let iv = 0; iv < NV; iv++) {
-              const v = iv / (NV - 1);
-              const p0 = evalUpperCone(a, v, 1.0, 0.0);
-              const pA = evalUpperCone(a + eA, v, 1.0, 0.0);
-              const v2 = v + eV <= 1 ? v + eV : v - eV, ds = v2 > v ? 1 : -1;
-              const pV = evalUpperCone(a, v2, 1.0, 0.0);
-              const n = normalize3(...cross3(pA[0] - p0[0], pA[1] - p0[1], pA[2] - p0[2], (pV[0] - p0[0]) * ds, (pV[1] - p0[1]) * ds, (pV[2] - p0[2]) * ds));
-              const pt = 0.5 + 0.5 * Math.sin(9 * a + 1.1 * v);
-              const gold = v > 0.968;
-              pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 0.36 + 1.3 * v, spec: gold ? 0.96 : 0.22, sway: v * 0.008, c: colWrap(0.24 + 0.76 * pt, 0.26 + 0.52 * v + 0.22 * pt, v > 0.89 ? (v - 0.89) / 0.11 : 0, gold ? 0.86 : 0) });
-            }
-          }
-          for (let ia = 0; ia < 188; ia++) {
-            const a = (ia / 188) * TAU;
-            for (let iv = 0; iv < 50; iv++) {
-              const v = iv / 49;
-              const p0 = evalUpperCone(a, v, 0.96, 0.075);
-              const pA = evalUpperCone(a + eA, v, 0.96, 0.075);
-              const v2 = v + eV <= 1 ? v + eV : v - eV, ds = v2 > v ? 1 : -1;
-              const pV = evalUpperCone(a, v2, 0.96, 0.075);
-              const n = normalize3(...cross3((pV[0] - p0[0]) * ds, (pV[1] - p0[1]) * ds, (pV[2] - p0[2]) * ds, pA[0] - p0[0], pA[1] - p0[1], pA[2] - p0[2]));
-              const pt = 0.5 + 0.5 * Math.sin(9 * a + 1.1 * v);
-              pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 0.50 + 1.25 * v, spec: 0.28, sway: v * 0.007, c: colLining(0.28 + 0.72 * v, Math.pow(v, 1.35) * (0.62 + 0.38 * pt), v > 0.92 ? (v - 0.92) / 0.08 : 0) });
-            }
-          }
-          for (const side of [-1, 1]) {
-            const evalLapel = (u, v) => {
-              const a = lerp(-side * (0.28 * (1 - v) - 0.14 * v), side * (0.48 + 0.66 * Math.pow(v, 0.72)), u);
-              const topY = 0.08 + 0.14 * Math.pow(u, 0.85) + 0.025 * Math.sin(u * PI);
-              const y = WAIST_Y + 0.02 + (topY - (WAIST_Y + 0.02)) * Math.pow(v, 0.92);
-              const cr = evalUpperCone(a, clamp(v * 0.94, 0, 1), 1.0, 0.0)[3];
-              const r = cr + (side > 0 ? 0.026 : 0.014) + 0.032 * Math.sin(u * PI) * Math.pow(v, 0.85) + 0.018 * v * v;
-              return [r * Math.sin(a), y, r * Math.cos(a)];
-            };
-            for (let iu = 0; iu < 46; iu++) {
-              const u = iu / 45;
-              for (let iv = 0; iv < 34; iv++) {
-                const v = iv / 33;
-                const p0 = evalLapel(u, v), pU = evalLapel(Math.min(1, u + 0.025), v), pV = evalLapel(u, Math.min(1, v + 0.025));
-                const du = [pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2]];
-                const dv = [pV[0] - p0[0], pV[1] - p0[1], pV[2] - p0[2]];
-                const n = normalize3(...(side > 0 ? cross3(du[0], du[1], du[2], dv[0], dv[1], dv[2]) : cross3(dv[0], dv[1], dv[2], du[0], du[1], du[2])));
-                const gold = v > 0.955 || u < 0.045;
-                pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 0.78 + 0.95 * v, spec: gold ? 0.98 : 0.25, sway: v * 0.010, c: colWrap(0.92, 0.35 + 0.55 * v + 0.1 * Math.sin(u * PI), (v > 0.90 || u < 0.08) ? 0.72 : 0, gold ? 0.92 : 0) });
-              }
-            }
-          }
-          return packCloud(pts);
-        })();
-
-        // 7 layered architectural florist back sheets
-        const backSheets = (() => {
+        // 15 Plump tiered tulips (front row 5, mid row 5, back row 5)
+        const TULIPS = (() => {
           const specs = [
-            { azDeg: 185, tipY: 1.07, tipR: 0.95, width: 0.45, plum: false, start: 1.15 },
-            { azDeg: 158, tipY: 1.04, tipR: 0.94, width: 0.44, plum: true,  start: 1.42 },
-            { azDeg: 212, tipY: 1.04, tipR: 0.94, width: 0.44, plum: true,  start: 1.68 },
-            { azDeg: 128, tipY: 0.99, tipR: 0.92, width: 0.42, plum: false, start: 1.94 },
-            { azDeg: 242, tipY: 0.99, tipR: 0.92, width: 0.42, plum: false, start: 2.18 },
-            { azDeg:  95, tipY: 0.93, tipR: 0.89, width: 0.40, plum: true,  start: 2.42 },
-            { azDeg: 270, tipY: 0.93, tipR: 0.89, width: 0.40, plum: true,  start: 2.66 }
+            { x: -0.44, y: 0.24, z: 0.30, tx: -0.26, tz: 0.34, col: 0, sc: 0.225 },
+            { x: -0.20, y: 0.14, z: 0.39, tx: -0.10, tz: 0.42, col: 2, sc: 0.232 },
+            { x:  0.07, y: 0.16, z: 0.41, tx:  0.06, tz: 0.40, col: 1, sc: 0.238 },
+            { x:  0.34, y: 0.24, z: 0.33, tx:  0.22, tz: 0.36, col: 3, sc: 0.228 },
+            { x:  0.54, y: 0.38, z: 0.18, tx:  0.36, tz: 0.24, col: 4, sc: 0.214 },
+            { x: -0.52, y: 0.48, z: 0.08, tx: -0.34, tz: 0.16, col: 5, sc: 0.224 },
+            { x: -0.26, y: 0.42, z: 0.18, tx: -0.16, tz: 0.22, col: 3, sc: 0.236 },
+            { x:  0.02, y: 0.44, z: 0.20, tx:  0.02, tz: 0.22, col: 0, sc: 0.240 },
+            { x:  0.29, y: 0.48, z: 0.13, tx:  0.18, tz: 0.16, col: 6, sc: 0.232 },
+            { x:  0.50, y: 0.60, z: -0.02, tx: 0.32, tz: 0.04, col: 5, sc: 0.218 },
+            { x: -0.38, y: 0.68, z: -0.12, tx: -0.24, tz: -0.08, col: 1, sc: 0.228 },
+            { x: -0.13, y: 0.72, z: -0.14, tx: -0.08, tz: -0.08, col: 4, sc: 0.234 },
+            { x:  0.14, y: 0.74, z: -0.15, tx:  0.08, tz: -0.10, col: 3, sc: 0.234 },
+            { x:  0.37, y: 0.72, z: -0.14, tx:  0.24, tz: -0.08, col: 0, sc: 0.226 },
+            { x:  0.00, y: 0.58, z: -0.02, tx:  0.00, tz: 0.08, col: 2, sc: 0.232 }
           ];
-          const sheets = [];
-          for (let s = 0; s < specs.length; s++) {
-            const sp = specs[s], az = sp.azDeg * DEG;
-            const dx = Math.sin(az), dz = Math.cos(az), tx = Math.cos(az), tz = -Math.sin(az);
-            const pts = [];
-            const evalSh = (u, v) => {
-              const hw = sp.width * Math.sin(Math.pow(v, 0.72) * PI * 0.86) * (0.28 + 0.72 * Math.pow(v, 0.55));
-              const y = -0.14 + (sp.tipY + 0.14) * Math.pow(v, 0.90) * (1 - 0.22 * Math.abs(u) - 0.08 * u * u);
-              const r = 0.42 + (sp.tipR - 0.42) * Math.pow(v, 0.84) + 0.055 * (1 - Math.abs(u)) * v + 0.022 * Math.sin(u * PI * 2.5 + s) * v;
-              return [dx * r + tx * (u * hw), y, dz * r + tz * (u * hw) - 0.04 * u * u * v];
+          return specs.map((sp, i) => {
+            const d = normalize3(sp.tx, 1.0, sp.tz);
+            const basis = makeBasisFromUp(d[0], d[1], d[2], rng() * TAU);
+            return {
+              id: i,
+              ...sp,
+              dx: d[0], dy: d[1], dz: d[2],
+              basis,
+              pal: TULIP_COLS[sp.col],
+              delay: 1.05 + i * 0.11,
+              openDelay: 4.15 + (i % 5) * 0.22 + rng() * 0.25,
+              phase: rng() * TAU,
+              stemRad: 0.017 + rng() * 0.004,
+              footX: ((i % 5) - 2) * 0.036 + (rng() - 0.5) * 0.015,
+              footZ: (Math.floor(i / 5) - 1) * 0.028 + 0.04,
+              waistX: ((i % 5) - 2) * 0.018,
+              waistZ: (Math.floor(i / 5) - 1) * 0.014 + 0.055
             };
-            for (let iu = 0; iu < 42; iu++) {
-              const u = (iu / 41) * 2 - 1;
-              for (let iv = 0; iv < 44; iv++) {
-                const v = iv / 43;
-                const p0 = evalSh(u, v), pU = evalSh(Math.min(1, u + 0.03), v), pV = evalSh(u, Math.min(1, v + 0.025));
-                const n = normalize3(...cross3(pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2], pV[0] - p0[0], pV[1] - p0[1], pV[2] - p0[2]));
-                const gold = v > 0.96 || Math.abs(u) > 0.955;
-                pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: sp.start + 0.58 * v, spec: gold ? 0.96 : 0.25, sway: v * 0.016, c: colSheet(sp.plum, clamp(0.18 + 0.68 * Math.pow(v, 0.8) + 0.14 * (u > 0 ? 0.92 : 0.67), 0, 1), (v > 0.91 || Math.abs(u) > 0.91) ? 0.65 : 0, gold ? 0.88 : 0) });
-              }
-            }
-            sheets.push({ start: sp.start, baseY: -0.14, cloud: packCloud(pts) });
-          }
-          return sheets;
+          });
         })();
 
-        // Crimson-ruby satin ribbon band, knot, 2 bow loops & 2 swallowtail tails
-        const ribbon = (() => {
-          const pts = [];
-          for (let ia = 0; ia < 108; ia++) {
-            const a = (ia / 108) * TAU, sa = Math.sin(a), ca = Math.cos(a), rb = 0.098 + 0.004 * Math.sin(7 * a);
-            for (let iv = 0; iv < 14; iv++) {
-              const v = (iv / 13) * 2 - 1, cr = Math.sqrt(Math.max(0.08, 1 - v * v * 0.55)), r = rb + 0.007 * cr, g = Math.abs(v) > 0.86;
-              pts.push({ x: r * sa, y: WAIST_Y + v * 0.044, z: r * ca, nx: sa, ny: v * 0.35, nz: ca, appear: 0.86 + 0.28 * (ia / 108), spec: g ? 1 : 0.92, c: colRibbon(0.22 + 0.42 * cr, g ? 0.72 : 0) });
+        // Gathered green cylindrical stems converging cleanly through waist
+        const STEM_PTS = (() => {
+          const out = [];
+          for (const tl of TULIPS) {
+            const p0 = [tl.footX * 1.45, -0.98 + rng() * 0.06, tl.footZ * 1.25];
+            const p1 = [tl.waistX, WAIST_Y, tl.waistZ];
+            const p2 = [tl.x, tl.y - 0.06, tl.z];
+            const NS = 34;
+            for (let s = 0; s < NS; s++) {
+              const u = s / (NS - 1);
+              let cx, cy, cz;
+              if (u < 0.42) {
+                const k = u / 0.42;
+                cx = lerp(p0[0], p1[0], k);
+                cy = lerp(p0[1], p1[1], k);
+                cz = lerp(p0[2], p1[2], k);
+              } else {
+                const k = (u - 0.42) / 0.58;
+                cx = lerp(p1[0], p2[0], Math.pow(k, 1.12));
+                cy = lerp(p1[1], p2[1], k);
+                cz = lerp(p1[2], p2[2], Math.pow(k, 1.08));
+              }
+              const shade = clamp(0.45 + 0.55 * u, 0.35, 1.0);
+              for (let ia = 0; ia < 7; ia++) {
+                const a = (ia / 7) * TAU;
+                const nx = Math.cos(a), nz = Math.sin(a);
+                out.push({
+                  x: cx + nx * tl.stemRad, y: cy, z: cz + nz * tl.stemRad,
+                  nx, ny: 0.14, nz, u, shade, delay: 0.45 + tl.id * 0.04,
+                  c: mixColor([22, 68, 34], [78, 162, 78], shade)
+                });
+              }
             }
           }
-          for (let iu = 0; iu < 22; iu++) {
-            const u = (iu / 21) * PI - PI * 0.5;
-            for (let iv = 0; iv < 18; iv++) {
-              const v = (iv / 17) * PI - PI * 0.5;
-              const x = 0.048 * Math.sin(u) * Math.cos(v), y = WAIST_Y + 0.046 * Math.sin(v), z = 0.112 + 0.042 * Math.cos(u) * Math.cos(v);
-              const n = normalize3(x, y - WAIST_Y, z - 0.098);
-              pts.push({ x, y, z, nx: n[0], ny: n[1], nz: n[2], appear: 1.05, spec: 0.96, c: colRibbon(0.52 + Math.max(0, n[2]) * 0.42, 0) });
+          return out;
+        })();
+
+        // 15 Broad arching lanceolate tulip leaves wrapping organically between tulips
+        const LEAF_PTS = (() => {
+          const out = [];
+          const N_LEAVES = 15;
+          for (let i = 0; i < N_LEAVES; i++) {
+            const az = (i / N_LEAVES) * TAU + 0.25 + (rng() - 0.5) * 0.28;
+            const len = 0.72 + rng() * 0.34;
+            const maxW = 0.088 + rng() * 0.032;
+            const flare = 0.32 + rng() * 0.30;
+            const arch = 0.16 + rng() * 0.14;
+            const startY = WAIST_Y + 0.02 + rng() * 0.08;
+            const isFront = Math.cos(az) > 0.1;
+            const sa = Math.sin(az), ca = Math.cos(az);
+            const tx = ca, tz = -sa;
+            const NU = 26, NV = 9;
+            for (let iu = 0; iu < NU; iu++) {
+              const u = iu / (NU - 1);
+              const w = maxW * Math.sin(Math.pow(u, 0.68) * PI) * (1 - 0.14 * u);
+              const r = (isFront ? 0.08 : 0.11) + flare * Math.pow(u, 1.05) + arch * u * u;
+              const y = startY + len * Math.pow(u, 0.86) - 0.14 * u * u * u;
+              const bx = sa * r, bz = ca * r;
+              for (let iv = 0; iv < NV; iv++) {
+                const v = (iv / (NV - 1)) * 2 - 1;
+                const cup = 0.022 * (v * v) * Math.sin(u * PI);
+                const px = bx + tx * (v * w) - sa * cup;
+                const py = y;
+                const pz = bz + tz * (v * w) - ca * cup;
+                const n = normalize3(sa * 0.86 + tx * v * 0.38, 0.38 + (1 - u) * 0.18, ca * 0.86 + tz * v * 0.38);
+                const tone = clamp(0.22 + 0.62 * u + 0.16 * (1 - Math.abs(v)), 0, 1);
+                const c = mixColor([24, 72, 38], [116, 198, 92], tone);
+                out.push({ x: px, y: py, z: pz, nx: n[0], ny: n[1], nz: n[2], u, c, delay: 0.65 + i * 0.05 });
+              }
+            }
+          }
+          return out;
+        })();
+
+        // Asymmetric open-front folded frosted parchment paper sleeve (prominent left wing + open front)
+        const PAPER_PTS = (() => {
+          const out = [];
+          const sheets = [
+            { az0: 215 * DEG, az1: 278 * DEG, topY: 0.88, botY: WAIST_Y - 0.14, rTop: 0.72, rBot: 0.16, peak: 0.24, fold: 0.048, shade: [194, 184, 178], delay: 1.55 },
+            { az0: 158 * DEG, az1: 222 * DEG, topY: 0.96, botY: WAIST_Y - 0.16, rTop: 0.70, rBot: 0.15, peak: 0.18, fold: 0.040, shade: [172, 166, 168], delay: 1.70 },
+            { az0: 108 * DEG, az1: 168 * DEG, topY: 0.92, botY: WAIST_Y - 0.16, rTop: 0.70, rBot: 0.15, peak: 0.20, fold: 0.044, shade: [184, 176, 174], delay: 1.85 },
+            { az0: 54 * DEG, az1: 118 * DEG, topY: 0.78, botY: WAIST_Y - 0.12, rTop: 0.68, rBot: 0.15, peak: 0.16, fold: 0.042, shade: [164, 158, 162], delay: 2.00 },
+            { az0: 52 * DEG, az1: 308 * DEG, topY: WAIST_Y + 0.02, botY: -0.96, rTop: 0.125, rBot: 0.30, peak: 0.04, fold: 0.024, shade: [178, 170, 168], delay: 2.15 }
+          ];
+          for (let s = 0; s < sheets.length; s++) {
+            const sh = sheets[s];
+            const NU = s === 4 ? 54 : 34, NV = s === 4 ? 24 : 36;
+            for (let iu = 0; iu < NU; iu++) {
+              const u = iu / (NU - 1);
+              const az = lerp(sh.az0, sh.az1, u);
+              const sa = Math.sin(az), ca = Math.cos(az);
+              const peakEnv = Math.sin(u * PI);
+              const crease = Math.sin(u * PI * (s === 4 ? 5 : 2)) * sh.fold;
+              for (let iv = 0; iv < NV; iv++) {
+                const v = iv / (NV - 1);
+                const r = lerp(sh.rBot, sh.rTop, Math.pow(v, 0.88)) + crease * v;
+                const y = lerp(sh.botY, sh.topY + sh.peak * peakEnv, v);
+                const edgeLight = (v > 0.94 || Math.abs(u - 0.5) > 0.46) ? 1.12 : 1.0;
+                const creaseShade = 0.80 + 0.24 * (0.5 + 0.5 * Math.cos(u * PI * 2));
+                const n = normalize3(sa + Math.cos(az) * 0.25 * Math.cos(u * PI * 2), 0.26 * v, ca - Math.sin(az) * 0.25 * Math.cos(u * PI * 2));
+                out.push({
+                  x: sa * r, y, z: ca * r,
+                  nx: n[0], ny: n[1], nz: n[2],
+                  c: [sh.shade[0] * creaseShade * edgeLight, sh.shade[1] * creaseShade * edgeLight, sh.shade[2] * creaseShade * edgeLight],
+                  delay: sh.delay + v * 0.35
+                });
+              }
+            }
+          }
+          return out;
+        })();
+
+        // Dusty coral-rose satin ribbon band & sculpted two-loop bow at waist
+        const BOW_PTS = (() => {
+          const out = [];
+          const pal = [[142, 42, 66], [224, 108, 134], [255, 198, 206]];
+          for (let ia = 0; ia < 60; ia++) {
+            const a = (ia / 60) * TAU, sa = Math.sin(a), ca = Math.cos(a);
+            for (let iv = 0; iv < 8; iv++) {
+              const v = (iv / 7) * 2 - 1;
+              const r = 0.132 + 0.008 * Math.sqrt(Math.max(0.1, 1 - v * v * 0.5));
+              out.push({ x: sa * r, y: WAIST_Y + v * 0.042, z: ca * r + 0.025, nx: sa, ny: v * 0.3, nz: ca, c: mixColor(pal[0], pal[1], 0.5 + 0.5 * Math.cos(v * 1.4)), delay: 2.35 });
+            }
+          }
+          for (let iu = 0; iu < 14; iu++) {
+            const u = (iu / 13) * PI - PI * 0.5;
+            for (let iv = 0; iv < 12; iv++) {
+              const v = (iv / 11) * PI - PI * 0.5;
+              const x = 0.046 * Math.sin(u) * Math.cos(v);
+              const y = WAIST_Y + 0.044 * Math.sin(v);
+              const z = 0.155 + 0.040 * Math.cos(u) * Math.cos(v);
+              const n = normalize3(x, y - WAIST_Y, z - 0.12);
+              out.push({ x, y, z, nx: n[0], ny: n[1], nz: n[2], c: mixColor(pal[1], pal[2], Math.max(0, n[2]) * 0.8), delay: 2.50 });
             }
           }
           for (const side of [-1, 1]) {
-            const evalLoop = (u, w) => {
+            for (let iu = 0; iu < 48; iu++) {
+              const u = (iu / 48) * TAU;
               const lb = Math.sin(u * 0.5);
-              const reach = 0.245 * Math.pow(lb, 0.76);
-              const h = 0.098 * Math.sin(u) * Math.pow(lb, 0.58);
-              const d = 0.115 + 0.106 * Math.pow(lb, 0.85) + 0.025 * Math.cos(u);
-              const hw = 0.042 * (0.34 + 0.66 * lb), tw = 0.42 * Math.cos(u);
-              return [side * (0.022 + reach), WAIST_Y + h + w * hw * Math.cos(tw), d + w * hw * Math.sin(tw), lb];
-            };
-            for (let iu = 0; iu < 92; iu++) {
-              const u = (iu / 92) * TAU;
-              for (let iv = 0; iv < 14; iv++) {
-                const w = (iv / 13) * 2 - 1, p0 = evalLoop(u, w), pU = evalLoop(u + 0.018, w), pW = evalLoop(u, w + 0.04);
-                const n = normalize3(...cross3(pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2], pW[0] - p0[0], pW[1] - p0[1], pW[2] - p0[2]));
-                const g = Math.abs(w) > 0.88;
-                pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 1.12 + 0.4 * p0[3], spec: g ? 1 : 0.92, sway: p0[3] * 0.01, c: colRibbon(clamp(0.32 + 0.58 * p0[3] - 0.14 * w * w, 0, 1), g ? 0.75 : 0) });
-              }
-            }
-            const evalTail = (u, w) => {
-              const notch = u > 0.89 ? (1 - Math.abs(w)) * 0.052 * ((u - 0.89) / 0.11) : 0;
-              const ue = clamp(u - notch, 0, 1), tb = BOTTOM_Y + (side < 0 ? 0.06 : 0.03);
-              const y = lerp(WAIST_Y - 0.025, tb, ue), vs = clamp((WAIST_Y - y) / (WAIST_Y - BOTTOM_Y), 0, 1);
-              const ac = side * (0.14 + 0.34 * Math.pow(ue, 0.82)) + 0.075 * Math.sin(ue * 5.2 + (side > 0 ? 0.8 : 0)) * ue;
-              const hw = 0.026 + 0.018 * ue, rc = evalSkirtRadius(ac, vs) + 0.048 + 0.012 * Math.sin(ue * 4.5);
-              return [rc * Math.sin(ac) + w * hw * Math.cos(ac), y, rc * Math.cos(ac) - w * hw * Math.sin(ac) - 0.004 * w * w];
-            };
-            for (let iu = 0; iu < 68; iu++) {
-              const u = iu / 67;
-              for (let iv = 0; iv < 12; iv++) {
-                const w = (iv / 11) * 2 - 1, p0 = evalTail(u, w), pU = evalTail(Math.min(1, u + 0.015), w), pW = evalTail(u, Math.min(1, w + 0.05));
-                const n = normalize3(...cross3(pW[0] - p0[0], pW[1] - p0[1], pW[2] - p0[2], pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2]));
-                const g = Math.abs(w) > 0.88;
-                pts.push({ x: p0[0], y: p0[1], z: p0[2], nx: n[0], ny: n[1], nz: n[2], appear: 1.28 + 0.72 * u, spec: g ? 1 : 0.9, sway: Math.pow(u, 1.35) * 0.026, c: colRibbon(clamp(0.38 + 0.48 * (0.5 + 0.5 * Math.cos(u * 5.2)) - 0.14 * w * w, 0, 1), g ? 0.72 : 0) });
-              }
-            }
-          }
-          return packCloud(pts);
-        })();
-
-        // Luminous emerald-jade foliage dome + 34 cupped veined leaves
-        const foliage = (() => {
-          const rng = createRng(109), pts = [];
-          for (let ip = 0; ip < 36; ip++) {
-            const vp = ip / 35, polar = 0.06 + vp * 1.18, sp = Math.sin(polar), cp = Math.cos(polar);
-            for (let ia = 0; ia < 142; ia++) {
-              const az = (ia / 142) * TAU;
-              const ruf = 1 + 0.045 * Math.sin(7 * az + 4 * polar) * Math.cos(5 * az - 3 * polar);
-              const d = normalize3(...tiltFwd(sp * Math.sin(az), cp, sp * Math.cos(az)));
-              pts.push({ x: DOME_X + d[0] * 0.65 * ruf, y: 0.14 + (d[1] + 0.42) * 0.34 * ruf, z: DOME_Z + d[2] * 0.65 * ruf, nx: d[0], ny: d[1], nz: d[2], appear: 1.85 + 1.35 * (1 - vp * 0.65), spec: 0.28, c: colFoliage(clamp(0.2 + 0.55 * (1 - vp * 0.5) + 0.25 * Math.sin(9 * az + 6 * polar), 0, 1), 0) });
-            }
-          }
-          for (let i = 0; i < 34; i++) {
-            const isRim = i < 20;
-            const az = isRim ? (i / 20) * TAU + (rng() - 0.5) * 0.15 : ((i - 20) / 14) * TAU + 0.25 + (rng() - 0.5) * 0.22;
-            const polar = isRim ? 1.12 + (rng() - 0.5) * 0.1 : 0.66 + (rng() - 0.5) * 0.16;
-            const d = normalize3(...tiltFwd(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)));
-            const br = isRim ? 0.54 : 0.49;
-            const ox = DOME_X + d[0] * br, oy = DOME_Y + d[1] * (isRim ? 0.44 : 0.48) - (isRim ? 0.08 : 0.02), oz = DOME_Z + d[2] * br;
-            const gd = normalize3(d[0] * (isRim ? 1.26 : 1.06), d[1] * (isRim ? 0.54 : 0.94) - (isRim ? 0.15 : 0), d[2] * (isRim ? 1.26 : 1.06));
-            const basis = makeBasisFromUp(gd[0], gd[1], gd[2], (rng() - 0.5) * 0.68);
-            const len = (isRim ? 0.35 : 0.25) * (0.88 + 0.24 * rng());
-            const w = (isRim ? 0.106 : 0.082) * (0.9 + 0.22 * rng());
-            const arch = 0.095 + 0.042 * rng(), ab = 2.0 + (i / 33) * 1.6;
-            const evalL = (u, v) => {
-              const wp = Math.sin(Math.pow(u, 0.66) * PI) * (1 - 0.15 * u);
-              return [v * w * wp, u * len, -arch * u * u + 0.022 * Math.abs(v) * wp];
-            };
-            for (let iu = 0; iu < 16; iu++) {
-              const u = iu / 15;
+              const rx = side * (0.024 + 0.21 * Math.pow(lb, 0.78));
+              const ry = WAIST_Y + 0.088 * Math.sin(u) * Math.pow(lb, 0.6);
+              const rz = 0.145 + 0.085 * Math.pow(lb, 0.82);
               for (let iv = 0; iv < 9; iv++) {
-                const v = (iv / 8) * 2 - 1, p0 = evalL(u, v), pU = evalL(Math.min(1, u + 0.04), v), pV = evalL(u, Math.min(1, v + 0.08));
-                const ln = normalize3(...cross3(pV[0] - p0[0], pV[1] - p0[1], pV[2] - p0[2], pU[0] - p0[0], pU[1] - p0[1], pU[2] - p0[2]));
-                const vein = Math.abs(v) < 0.14 && u > 0.08 && u < 0.88;
-                pts.push({ x: ox + basis[0] * p0[0] + basis[3] * p0[1] + basis[6] * p0[2], y: oy + basis[1] * p0[0] + basis[4] * p0[1] + basis[7] * p0[2], z: oz + basis[2] * p0[0] + basis[5] * p0[1] + basis[8] * p0[2], nx: basis[0] * ln[0] + basis[3] * ln[1] + basis[6] * ln[2], ny: basis[1] * ln[0] + basis[4] * ln[1] + basis[7] * ln[2], nz: basis[2] * ln[0] + basis[5] * ln[1] + basis[8] * ln[2], appear: ab + 0.35 * u, spec: vein ? 0.56 : 0.38, sway: u * u * 0.015, c: colFoliage(clamp(0.18 + 0.64 * u + 0.18 * (1 - Math.abs(v)), 0, 1), vein ? 0.65 : 0) });
+                const w = (iv / 8) * 2 - 1;
+                const hw = 0.036 * (0.35 + 0.65 * lb);
+                out.push({ x: rx, y: ry + w * hw, z: rz + w * hw * 0.25, nx: side * 0.35, ny: 0.35 + w * 0.4, nz: 0.84, c: mixColor(pal[0], pal[2], clamp(0.28 + 0.62 * lb, 0, 1)), delay: 2.55 + lb * 0.18 });
               }
             }
-          }
-          return packCloud(pts);
-        })();
-
-        // Precomputed Paul Nylander 3D Spiral Rose Library (34 keyframes, 5 vivid jewel-garden color tables!)
-        const roseLib = (() => {
-          const steps = new Array(ROSE_STEPS);
-          const colorSets = CULTIVARS.map(() => new Uint8Array(ROSE_VERT_COUNT * 3));
-          let pi = 0;
-          for (let it = 0; it < ROSE_NT; it++) {
-            const theta = (it / (ROSE_NT - 1)) * ROSE_THETA_MAX;
-            const outer = 1 - theta / ROSE_THETA_MAX;
-            for (let iu = 0; iu < ROSE_NU; iu++) {
-              const u = 0.06 + (iu / (ROSE_NU - 1)) * 0.94;
-              const rNorm = clamp(0.10 + 0.44 * outer + 0.46 * Math.pow(u, 1.32) * (0.55 + 0.45 * outer), 0, 1);
-              const lip = u > 0.83 ? ((u - 0.83) / 0.17) * (0.45 + 0.45 * outer) : 0;
-              for (let cIdx = 0; cIdx < CULTIVARS.length; cIdx++) {
-                const G = CULTIVARS[cIdx];
-                let col = sampleGrad4(G[0], G[1], G[2], G[3], rNorm);
-                if (lip > 0) col = mixColor(col, G[3], Math.min(1, lip * 1.12));
-                const dst = colorSets[cIdx];
-                dst[pi * 3] = clamp(Math.round(col[0]), 0, 255);
-                dst[pi * 3 + 1] = clamp(Math.round(col[1]), 0, 255);
-                dst[pi * 3 + 2] = clamp(Math.round(col[2]), 0, 255);
+            for (let iu = 0; iu < 32; iu++) {
+              const u = iu / 31;
+              const y = lerp(WAIST_Y - 0.02, WAIST_Y - 0.44, u);
+              const x = side * (0.055 + 0.16 * Math.pow(u, 0.85) + 0.035 * Math.sin(u * 4.5));
+              const z = 0.16 + 0.06 * u + 0.015 * Math.cos(u * 4.2);
+              for (let iv = 0; iv < 7; iv++) {
+                const w = (iv / 6) * 2 - 1;
+                out.push({ x: x + w * (0.022 + 0.014 * u), y, z, nx: side * 0.2, ny: 0.15, nz: 0.96, c: mixColor(pal[0], pal[1], 0.45 + 0.45 * Math.cos(u * 4.2)), delay: 2.68 + u * 0.22 });
               }
-              pi++;
-            }
-          }
-          function evalRose(u, theta, spread, leanBase, key, radScale, yScale, out) {
-            const lean = leanBase * Math.exp(-theta / (spread * PI));
-            const m = posMod(3.6 * theta, TAU) / PI;
-            const t1 = 1.25 * (1 - m) * (1 - m) - 0.25;
-            const w = 1 - 0.5 * t1 * t1;
-            const sL = Math.sin(lean), cL = Math.cos(lean);
-            const cT = 1.2769 * u - 1;
-            const cup = 1.9565 * u * u * cT * cT * sL;
-            const lip = u > 0.74 ? (u - 0.74) / 0.26 : 0;
-            const curl = lip * lip * 0.165 * key * sL;
-            const r = w * (u * sL + (cup + curl * 0.35) * cL);
-            const yR = w * (u * cL - (cup + curl) * sL);
-            out[0] = r * Math.sin(theta) * radScale;
-            out[1] = (yR + 0.16) * yScale;
-            out[2] = r * Math.cos(theta) * radScale;
-          }
-          const p0 = new Float32Array(3), pU = new Float32Array(3), pT = new Float32Array(3);
-          for (let s = 0; s < ROSE_STEPS; s++) {
-            const key = s / (ROSE_STEPS - 1);
-            const spread = 1.42 + 4.55 * key;
-            const leanBase = (PI * 0.54) * (0.24 + 0.76 * smoothstep(0, 1, key));
-            const budEase = smoothstep(0, 0.75, key);
-            const radScale = 0.52 + 0.48 * budEase;
-            const yScale = 0.68 + 0.32 * budEase;
-            const pos = new Float32Array(ROSE_VERT_COUNT * 3);
-            const norm = new Float32Array(ROSE_VERT_COUNT * 3);
-            let idx = 0;
-            for (let it = 0; it < ROSE_NT; it++) {
-              const theta = (it / (ROSE_NT - 1)) * ROSE_THETA_MAX;
-              const dT = Math.floor((3.6 * (theta + 0.015)) / TAU) === Math.floor((3.6 * theta) / TAU) ? 0.015 : -0.015;
-              for (let iu = 0; iu < ROSE_NU; iu++) {
-                const u = 0.06 + (iu / (ROSE_NU - 1)) * 0.94;
-                const dU = u + 0.008 <= 1 ? 0.008 : -0.008;
-                evalRose(u, theta, spread, leanBase, key, radScale, yScale, p0);
-                evalRose(u + dU, theta, spread, leanBase, key, radScale, yScale, pU);
-                evalRose(u, theta + dT, spread, leanBase, key, radScale, yScale, pT);
-                const dux = (pU[0] - p0[0]) / dU, duy = (pU[1] - p0[1]) / dU, duz = (pU[2] - p0[2]) / dU;
-                const dtx = (pT[0] - p0[0]) / dT, dty = (pT[1] - p0[1]) / dT, dtz = (pT[2] - p0[2]) / dT;
-                let nx = duy * dtz - duz * dty, ny = duz * dtx - dux * dtz, nz = dux * dty - duy * dtx;
-                const len = Math.hypot(nx, ny, nz);
-                if (len > 1e-6) { nx /= len; ny /= len; nz /= len; }
-                else { const fn = normalize3(Math.sin(theta), 0.55, Math.cos(theta)); nx = fn[0]; ny = fn[1]; nz = fn[2]; }
-                pos[idx] = p0[0]; pos[idx + 1] = p0[1]; pos[idx + 2] = p0[2];
-                norm[idx] = nx; norm[idx + 1] = ny; norm[idx + 2] = nz;
-                idx += 3;
-              }
-            }
-            steps[s] = { pos, norm };
-          }
-          return { steps, colorSets };
-        })();
-
-        // 25-bloom dome layout with curated jewel-garden cultivar distribution
-        const roses = (() => {
-          const rng = createRng(42), raw = [], scales = [], isBudList = [];
-          raw.push([0, 1, 0]); scales.push(0.264); isBudList.push(false);
-          for (let k = 0; k < 6; k++) {
-            const az = k * (TAU / 6) + TAU / 12;
-            raw.push([Math.sin(0.45) * Math.sin(az), Math.cos(0.45), Math.sin(0.45) * Math.cos(az)]);
-            scales.push(0.240 + 0.015 * (k % 2)); isBudList.push(false);
-          }
-          for (let k = 0; k < 12; k++) {
-            const az = k * (TAU / 12);
-            raw.push([Math.sin(0.90) * Math.sin(az), Math.cos(0.90), Math.sin(0.90) * Math.cos(az)]);
-            scales.push(0.220 + 0.020 * ((k % 3) / 2)); isBudList.push(false);
-          }
-          for (let k = 0; k < N_BUDS; k++) {
-            const az = k * (TAU / N_BUDS) + TAU / 24;
-            raw.push([Math.sin(1.07) * Math.sin(az), Math.cos(1.07), Math.sin(1.07) * Math.cos(az)]);
-            scales.push(0.158 + 0.016 * (k % 2)); isBudList.push(true);
-          }
-          // Harmoniously balanced jewel garden (0=Ruby, 1=Orchid, 2=CoralGold, 3=SapphireAmethyst, 4=ChampagnePearl)
-          const CULT_MAP = [
-            0,
-            4, 1, 3, 2, 0, 4,
-            0, 2, 1, 4, 3, 0,
-            1, 4, 2, 0, 3, 1,
-            0, 3, 4, 1, 2, 0
-          ];
-          const tDirs = raw.map(d => normalize3(...tiltFwd(d[0], d[1], d[2])));
-          const order = Array.from({ length: N_TOTAL }, (_, i) => i).sort((a, b) => (tDirs[a][1] + (a % 3) * 0.014) - (tDirs[b][1] + (b % 3) * 0.014));
-          const growS = new Float32Array(N_TOTAL), bloomS = new Float32Array(N_TOTAL);
-          const span = T_BLOOM_END - T_BLOOM_START - T_BLOOM_SINGLE;
-          for (let r = 0; r < N_TOTAL; r++) {
-            const idx = order[r], f = r / (N_TOTAL - 1);
-            growS[idx] = 2.6 + f * 1.6;
-            bloomS[idx] = T_BLOOM_START + f * span;
-          }
-          const sparkChars = [42, 43, 183, 10022, 9825];
-          const list = [];
-          for (let i = 0; i < N_TOTAL; i++) {
-            const d = tDirs[i], isBud = isBudList[i];
-            const rad = 0.54 * (i === 0 ? 1.03 : i < 7 ? 1.0 : isBud ? 1.04 : 0.99);
-            const basis = makeBasisFromUp(d[0], d[1], d[2], rng() * TAU);
-            const cult = CULT_MAP[i];
-            const spCol = CULTIVARS[cult][3];
-            const sparkles = [];
-            for (let s = 0; s < (isBud ? 8 : 14); s++) {
-              const ang = (s / (isBud ? 8 : 14)) * TAU + rng() * 0.4;
-              const spd = 0.34 + 0.44 * rng(), spr = 0.25 + 0.56 * rng();
-              const sc = s % 3 === 0 ? PAL.goldTrim : spCol;
-              sparkles.push({ vx: (d[0] * 0.72 + (basis[0] * Math.cos(ang) + basis[6] * Math.sin(ang)) * spr) * spd, vy: (d[1] * 0.72 + (basis[1] * Math.cos(ang) + basis[7] * Math.sin(ang)) * spr + 0.34) * spd, vz: (d[2] * 0.72 + (basis[2] * Math.cos(ang) + basis[8] * Math.sin(ang)) * spr) * spd, r: sc[0], g: sc[1], b: sc[2], ch: sparkChars[s % 5], life: 1.2 + 0.35 * rng() });
-            }
-            list.push({ id: i, x: DOME_X + d[0] * rad, y: DOME_Y + d[1] * rad * 0.92, z: DOME_Z + d[2] * rad, dx: d[0], dy: d[1], dz: d[2], basis, scale: scales[i], cult, isBud, maxBloom: isBud ? 0.38 : 1.0, growStart: growS[i], bloomStart: bloomS[i], popTime: bloomS[i] + T_BLOOM_SINGLE * 0.85, soundPlayed: false, sparkles });
-          }
-          return list;
-        })();
-
-        // Baby's breath, fairy lights, ignition swirl, falling petals, floating hearts, flare stars
-        const florets = (() => {
-          const rng = createRng(77), clusters = [];
-          let att = 0;
-          while (clusters.length < 56 && att < 22000) {
-            att++;
-            const polar = Math.acos(lerp(Math.cos(1.18), 1.0, rng())), az = rng() * TAU;
-            const d = normalize3(...tiltFwd(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)));
-            let close = false;
-            for (let i = 0; i < N_FULL; i++) if (dot3(d[0], d[1], d[2], roses[i].dx, roses[i].dy, roses[i].dz) > 0.96) { close = true; break; }
-            if (close) continue;
-            for (let j = 0; j < clusters.length; j++) if (dot3(d[0], d[1], d[2], clusters[j].dx, clusters[j].dy, clusters[j].dz) > 0.988) { close = true; break; }
-            if (close) continue;
-            clusters.push({ dx: d[0], dy: d[1], dz: d[2], airy: clusters.length % 5 === 0 });
-          }
-          clusters.sort((a, b) => a.dy - b.dy);
-          const out = [], chars = [183, 176, 42, 43];
-          for (let c = 0; c < clusters.length; c++) {
-            const cl = clusters[c], rad = (cl.airy ? 0.72 : 0.65) + 0.055 * rng();
-            const cx = DOME_X + cl.dx * rad, cy = DOME_Y + cl.dy * rad * 0.92, cz = DOME_Z + cl.dz * rad;
-            const ap = 3.5 + (c / Math.max(1, clusters.length - 1)) * 1.4;
-            for (let k = 0; k < 5; k++) {
-              const blush = rng() < 0.35;
-              out.push({ x: cx + (rng() - 0.5) * 0.095, y: cy + (rng() - 0.5) * 0.095, z: cz + (rng() - 0.5) * 0.095, r: blush ? 248 : 255, g: blush ? 226 : 252, b: blush ? 255 : 246, ch: chars[(c + k) % 4], appear: ap + rng() * 0.22, phase: rng() * TAU });
             }
           }
           return out;
         })();
 
-        const fairyLights = (() => {
-          const rng = createRng(2026), out = [];
-          for (let i = 0; i < 20; i++) {
-            const polar = 0.24 + 0.88 * rng(), az = (i / 20) * TAU + (rng() - 0.5) * 0.3;
-            const d = normalize3(...tiltFwd(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)));
-            const rad = 0.64 + 0.08 * rng();
-            out.push({ x: DOME_X + d[0] * rad, y: DOME_Y + d[1] * rad * 0.92, z: DOME_Z + d[2] * rad, appear: 2.8 + rng() * 2.0, phase: rng() * TAU, speed: 1.8 + rng() * 1.8 });
-          }
-          return out;
-        })();
-
-        const ignitionMotes = (() => {
-          const rng = createRng(888), out = [], chars = [10022, 42, 183, 9825];
-          for (let i = 0; i < 76; i++) {
-            const cPick = i % 3;
-            const col = cPick === 0 ? PAL.goldTrim : cPick === 1 ? [126, 224, 255] : [255, 118, 174];
-            out.push({ ang: rng() * TAU, rad: 0.72 + 1.2 * rng(), y0: WAIST_Y + (rng() - 0.5) * 1.4, speed: 2.4 + 2.0 * rng(), ch: chars[i % 4], col });
-          }
-          return out;
-        })();
-
-        const fallingPetals = (() => {
-          const rng = createRng(314), outer = roses.slice(7, 19);
-          const shapes = ['~', '(', ')', 'c', ',', '^', "'", '-'].map(s => s.charCodeAt(0));
+        // Crisp 5-petal white & soft-blush waxflower sprigs
+        const WAXFLOWERS = (() => {
           const out = [];
-          for (let i = 0; i < 36; i++) {
-            const r = outer[i % outer.length];
-            const col = CULTIVARS[r.cult][2];
-            out.push({ delay: i * 0.32 + rng() * 0.25, period: 4.8 + 2.8 * rng(), sx: r.x + (rng() - 0.5) * 0.18, sy: r.y - 0.08, sz: r.z + 0.08, swayX: 0.24 + 0.22 * rng(), swayZ: 0.16 + 0.16 * rng(), swayFreq: 1.5 + 1.2 * rng(), driftX: (rng() - 0.5) * 0.2, fallSpeed: 0.34 + 0.14 * rng(), phase: rng() * TAU, tumble: 2.6 + 2.2 * rng(), col, shapes });
+          for (let i = 0; i < 32; i++) {
+            const az = (i / 32) * TAU + (rng() - 0.5) * 0.25;
+            const ring = i % 3;
+            const r = ring === 0 ? 0.60 + rng() * 0.16 : ring === 1 ? 0.44 + rng() * 0.14 : 0.24 + rng() * 0.16;
+            const y = ring === 0 ? 0.34 + rng() * 0.50 : ring === 1 ? 0.52 + rng() * 0.38 : 0.68 + rng() * 0.24;
+            out.push({
+              x: Math.sin(az) * r * 1.08,
+              y,
+              z: Math.cos(az) * r * 0.72 + (ring === 1 ? 0.10 : -0.02),
+              blush: rng() < 0.35,
+              delay: 2.30 + rng() * 1.15,
+              phase: rng() * TAU
+            });
           }
           return out;
         })();
 
-        const stars = (() => {
-          const rng = createRng(909), pal = [[255, 174, 220], [164, 224, 255], [255, 228, 166], [255, 255, 255]], out = [];
-          for (let i = 0; i < 156; i++) {
-            const isFlare = i < 10;
-            let x = (rng() - 0.5) * 5.8, y = (rng() - 0.5) * 4.4, z = (rng() - 0.5) * 3.8 - 0.4;
-            if (isFlare) {
-              const ang = (i / 10) * TAU + 0.32, rad = 1.48 + 0.62 * rng();
-              x = Math.cos(ang) * rad * 1.12; y = Math.sin(ang) * rad * 0.92; z = -0.35 + (rng() - 0.5) * 0.9;
-            }
-            const c = pal[i % pal.length];
-            out.push({ x, y, z, isFlare, rise: 0.04 + 0.05 * rng(), swayA: 0.04 + 0.065 * rng(), swayF: 0.34 + 0.5 * rng(), period: isFlare ? (2.4 + 1.4 * rng()) : (2.1 + 2.7 * rng()), phase: rng(), r: c[0], g: c[1], b: c[2] });
+        // Early rain/frost streaks & splashes (t = 0..2.2s, echoing tulips.py)
+        const DROPS = (() => {
+          const out = [];
+          for (let i = 0; i < 42; i++) {
+            out.push({ x: (rng() - 0.5) * 0.88 + 0.5, t0: rng() * 1.25, spd: 0.78 + rng() * 0.42, ground: 0.78 + rng() * 0.14 });
           }
           return out;
         })();
 
-        const burstParticles = [];
-        let m00, m01, m02, m10, m11, m12, m20, m21, m22;
-        let l1x, l1y, l1z, l2x, l2y, l2z, h1x, h1y, h1z;
-        let camDist = 3.6, camYCenter = 0.24, projScalePx = 700, invCellW = 0.1, invCellH = 0.08;
+        // Continuous layered 3D falling snowflakes behind AND right over the tulip bouquet!
+        const SNOW = (() => {
+          const out = [];
+          for (let i = 0; i < 155; i++) {
+            const isFront = i >= 68;
+            out.push({
+              x: rng(),
+              y: rng(),
+              spd: isFront ? (0.048 + rng() * 0.068) : (0.028 + rng() * 0.036),
+              swayAmp: isFront ? (0.018 + rng() * 0.026) : (0.008 + rng() * 0.014),
+              swayFreq: 0.55 + rng() * 0.95,
+              phase: rng() * TAU,
+              size: isFront ? (1.8 + rng() * 3.1) : (1.0 + rng() * 1.5),
+              star: isFront && i % 4 === 0,
+              isFront,
+              warm: rng() < 0.30,
+              alpha: isFront ? (0.58 + rng() * 0.40) : (0.28 + rng() * 0.34)
+            });
+          }
+          return out;
+        })();
+
+        const SPARKLES = (() => {
+          const out = [];
+          const cols = [[255, 224, 152], [255, 198, 226], [192, 232, 255], [255, 255, 255]];
+          for (let i = 0; i < 48; i++) {
+            out.push({ x: (rng() - 0.5) * 1.15 + 0.5, y: (rng() - 0.5) * 0.85 + 0.44, spd: 1.4 + rng() * 2.4, phase: rng() * TAU, col: cols[i % cols.length], sz: 3.5 + rng() * 5.0 });
+          }
+          return out;
+        })();
+
+        const FALLING_PETALS = [];
+        const TAP_BURSTS = [];
+        let sunPulse = 0;
+        let windX = 0, windTargetX = 0;
+        let camDist = 3.25, projScale = 680, camYCenter = 0.08;
+        let m00 = 1, m01 = 0, m02 = 0, m10 = 0, m11 = 1, m12 = 0, m20 = 0, m21 = 0, m22 = 1;
+        const l1 = normalize3(-0.62, 0.72, 0.62);
+        const l2 = normalize3(0.68, 0.25, -0.45);
+        let lastPlacardScreen = { x: 640, y: 580, rot: -2.2 };
 
         function resetAudioFlags() {
-          for (let i = 0; i < roses.length; i++) roses[i].soundPlayed = false;
+          FALLING_PETALS.length = 0;
+          TAP_BURSTS.length = 0;
+          sunPulse = 0;
+        }
+
+        function setWind(nx) {
+          windTargetX = clamp(nx, -1, 1);
         }
 
         function spawnBurst(cx, cy) {
-          const ndcX = (cx - vw * 0.5) / (vw * 0.5);
-          const ndcY = (vh * 0.5 - cy) / (vh * 0.5);
-          const wx = ndcX * 0.85, wy = ndcY * 0.85 + 0.15, wz = 0.55;
-          const chars = [10022, 9825, 42, 183, 126];
+          sunPulse = 1.0;
           for (let i = 0; i < 24; i++) {
-            const ang = (i / 24) * TAU + Math.random() * 0.3;
-            const spd = 0.45 + Math.random() * 0.72;
-            const col = i % 2 === 0 ? PAL.goldTrim : CULTIVARS[i % CULTIVARS.length][2];
-            burstParticles.push({ x: wx, y: wy, z: wz, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd + 0.35, vz: (Math.random() - 0.5) * 0.45, age: 0, life: 1.4 + Math.random() * 0.9, grav: 0.48, sway: Math.random() * TAU, ch: chars[i % 5], r: col[0], g: col[1], b: col[2] });
+            const ang = (i / 24) * TAU + (Math.random() - 0.5) * 0.3;
+            const spd = 48 + Math.random() * 110;
+            const isSnow = i % 3 === 0;
+            const col = isSnow ? [232, 246, 255] : TULIP_COLS[i % TULIP_COLS.length].tip;
+            TAP_BURSTS.push({
+              x: cx, y: cy,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 36,
+              age: 0, life: 1.5 + Math.random() * 1.1,
+              size: isSnow ? 2.5 + Math.random() * 2.5 : 4.2 + Math.random() * 3.8,
+              rot: Math.random() * TAU, vRot: (Math.random() - 0.5) * 5,
+              isSnow, col
+            });
           }
-          AudioEngine.playBloomNote(Math.floor(Math.random() * 9));
+          AudioEngine.playTapChord();
         }
 
-        function plotShaded(wx, wy, wz, wnx, wny, wnz, br, bg, bb, specW) {
-          const vx = m00 * wx + m01 * wy + m02 * wz;
-          const vy = m10 * wx + m11 * wy + m12 * wz - camYCenter;
-          const vz = m20 * wx + m21 * wy + m22 * wz;
+        function plotMosaic(wx, wy, wz, wnx, wny, wnz, br, bg, bb, wordIdx, sunAmt) {
+          const sp = slantPt(wx, wy, wz);
+          const vx = m00 * sp[0] + m01 * sp[1] + m02 * sp[2];
+          const vy = m10 * sp[0] + m11 * sp[1] + m12 * sp[2] - camYCenter;
+          const vz = m20 * sp[0] + m21 * sp[1] + m22 * sp[2];
           const depth = camDist - vz;
-          if (depth <= 0.45) return;
-          const inv = projScalePx / depth;
-          const col = (halfCols + vx * inv * invCellW + 0.5) | 0;
-          const row = (halfRows - vy * inv * invCellH + 0.5) | 0;
-          if (col < 0 || col >= cols || row < 0 || row >= rows) return;
-          const idx = row * cols + col;
-          if (depth >= zBuf[idx]) return;
-          zBuf[idx] = depth;
+          if (depth <= 0.4) return;
+          const inv = projScale / depth;
+          const col = ((vw * 0.5 + vx * inv - mOffX) / mCellW) | 0;
+          const row = ((vh * 0.5 - vy * inv - mOffY) / mCellH) | 0;
+          if (col < 0 || col >= mCols || row < 0 || row >= mRows) return;
+          const idx = row * mCols + col;
+          if (depth >= mzBuf[idx]) return;
+          mzBuf[idx] = depth;
 
-          let nx = m00 * wnx + m01 * wny + m02 * wnz;
-          let ny = m10 * wnx + m11 * wny + m12 * wnz;
-          let nz = m20 * wnx + m21 * wny + m22 * wnz;
+          const sn = slantDir(wnx, wny, wnz);
+          let nx = m00 * sn[0] + m01 * sn[1] + m02 * sn[2];
+          let ny = m10 * sn[0] + m11 * sn[1] + m12 * sn[2];
+          let nz = m20 * sn[0] + m21 * sn[1] + m22 * sn[2];
           if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
 
-          const rd1 = nx * l1x + ny * l1y + nz * l1z;
-          const d1 = rd1 > -0.28 ? Math.pow((rd1 + 0.28) / 1.28, 1.38) : 0;
-          const rd2 = nx * l2x + ny * l2y + nz * l2z;
-          const d2 = rd2 > -0.18 ? (rd2 + 0.18) / 1.18 : 0;
-          const invNz = 1 - nz;
-          const rim = invNz * invNz * (0.28 + 0.36 * d2);
-          let ndh = nx * h1x + ny * h1y + nz * h1z;
-          let spec = 0;
-          if (ndh > 0) { const s2 = ndh * ndh, s4 = s2 * s2, s8 = s4 * s4; spec = s8 * s4 * s2 * specW; }
+          const d1 = Math.max(0, Math.pow(Math.max(0, (nx * l1[0] + ny * l1[1] + nz * l1[2] + 0.24) / 1.24), 1.32));
+          const d2 = Math.max(0, (nx * l2[0] + ny * l2[1] + nz * l2[2] + 0.10) / 1.10);
+          const rim = Math.pow(1 - nz, 2.8) * (0.12 + 0.14 * sunAmt);
+          const warm = 1.0 + sunAmt * 0.12 * d1 + sunPulse * 0.14;
+          const litR = 0.24 + 0.64 * d1 * warm + 0.10 * d2;
+          const litG = 0.24 + 0.61 * d1 * warm + 0.11 * d2;
+          const litB = 0.26 + 0.58 * d1 + 0.13 * d2;
 
-          const hemi = 0.17 + 0.08 * (ny * 0.5 + 0.5) + nz * 0.14;
-          const lum = clamp(hemi + 0.64 * d1 + 0.18 * d2 + rim * 0.34 + spec * 0.42, 0.05, 0.98);
-          charBuf[idx] = RAMP_CODES[Math.min(RAMP_LEN - 1, (lum * (RAMP_LEN - 1) + 0.5) | 0)];
+          mrBuf[idx] = clamp((br * litR + rim * 145) | 0, 0, 255);
+          mgBuf[idx] = clamp((bg * litG + rim * 124) | 0, 0, 255);
+          mbBuf[idx] = clamp((bb * litB + rim * 104) | 0, 0, 255);
 
-          const rt = PAL.rimTint;
-          const sR = hemi * 0.92 + 0.78 * d1 * 1.04 + 0.22 * d2 * rt[0] + rim * 0.42 * rt[0];
-          const sG = hemi * 0.88 + 0.78 * d1 * 1.00 + 0.22 * d2 * rt[1] + rim * 0.34 * rt[1];
-          const sB = hemi * 0.94 + 0.78 * d1 * 0.96 + 0.22 * d2 * rt[2] + rim * 0.42 * rt[2];
-          const sAdd = spec * 86;
-
-          rBuf[idx] = clamp((br * sR + sAdd) | 0, 0, 255);
-          gBuf[idx] = clamp((bg * sG + sAdd * 0.95) | 0, 0, 255);
-          bBuf[idx] = clamp((bb * sB + sAdd * 0.92) | 0, 0, 255);
+          mOcc[idx] = 1;
+          const word = WORDS[wordIdx];
+          mWordBuf[idx] = wordIdx;
+          mChBuf[idx] = word.charCodeAt((col + row * 3) % word.length);
         }
 
-        function plotEmissive(wx, wy, wz, ch, r, g, b, zBias) {
-          const vx = m00 * wx + m01 * wy + m02 * wz;
-          const vy = m10 * wx + m11 * wy + m12 * wz - camYCenter;
-          const vz = m20 * wx + m21 * wy + m22 * wz;
-          const depth = camDist - vz - (zBias || 0);
-          if (depth <= 0.45) return;
-          const inv = projScalePx / depth;
-          const col = (halfCols + vx * inv * invCellW + 0.5) | 0;
-          const row = (halfRows - vy * inv * invCellH + 0.5) | 0;
-          if (col < 0 || col >= cols || row < 0 || row >= rows) return;
-          const idx = row * cols + col;
-          if (depth >= zBuf[idx]) return;
-          zBuf[idx] = depth;
-          charBuf[idx] = ch;
-          rBuf[idx] = clamp(r | 0, 0, 255);
-          gBuf[idx] = clamp(g | 0, 0, 255);
-          bBuf[idx] = clamp(b | 0, 0, 255);
+        function drawFaintRainbow(sunAmt, t) {
+          if (sunAmt < 0.02) return;
+          const cx = vw * 0.50;
+          const cy = vh * (vw < 640 ? 0.56 : 0.72);
+          const outerR = Math.min(vw * 0.62, vh * 0.66);
+          const innerR = outerR * 0.68;
+          const breathe = (0.88 + 0.12 * Math.sin(t * 0.85)) * sunAmt;
+          aCtx.save();
+          aCtx.globalCompositeOperation = 'screen';
+          const grad = aCtx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
+          grad.addColorStop(0.00, 'rgba(130, 88, 255, 0)');
+          grad.addColorStop(0.14, `rgba(148, 108, 255, ${(0.095 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.30, `rgba(82, 178, 255, ${(0.115 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.47, `rgba(104, 224, 162, ${(0.105 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.64, `rgba(255, 224, 96, ${(0.115 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.80, `rgba(255, 148, 72, ${(0.110 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.92, `rgba(255, 84, 114, ${(0.092 * breathe).toFixed(3)})`);
+          grad.addColorStop(1.00, 'rgba(255, 84, 114, 0)');
+          aCtx.fillStyle = grad;
+          aCtx.beginPath();
+          aCtx.arc(cx, cy, outerR, PI, TAU);
+          aCtx.arc(cx, cy, innerR, TAU, PI, true);
+          aCtx.closePath();
+          aCtx.fill();
+          // Soft bottom fade mask so the rainbow ends dissolve seamlessly into night sky
+          const mask = aCtx.createLinearGradient(0, cy - outerR * 0.28, 0, cy + 10);
+          mask.addColorStop(0, 'rgba(5, 6, 13, 0)');
+          mask.addColorStop(1, 'rgba(5, 6, 13, 1)');
+          aCtx.globalCompositeOperation = 'source-over';
+          aCtx.fillStyle = mask;
+          aCtx.fillRect(0, cy - outerR * 0.28, vw, outerR * 0.35);
+          aCtx.restore();
         }
 
-        function renderCloud(cloud, t, pivotY, growSpan, windSin) {
-          const { count, pos, norm, col, appear, spec, sway } = cloud;
-          for (let i = 0; i < count; i++) {
-            const ap = appear[i];
-            if (t < ap) continue;
-            const i3 = i * 3;
-            let wx = pos[i3], wy = pos[i3 + 1], wz = pos[i3 + 2];
-            const dt = t - ap;
-            if (dt < growSpan) {
-              const k = easeOutCubic(dt / growSpan);
-              wx *= k; wz *= k; wy = pivotY + (wy - pivotY) * k;
+        function drawSnowLayer(isFrontLayer, t, dt, sunAmt) {
+          aCtx.save();
+          for (let i = 0; i < SNOW.length; i++) {
+            const s = SNOW[i];
+            if (s.isFront !== isFrontLayer) continue;
+            s.y = posMod(s.y + s.spd * dt, 1.06);
+            const sway = Math.sin(t * s.swayFreq + s.phase) * s.swayAmp;
+            const driftX = posMod(s.x + windX * 0.014 * t * (isFrontLayer ? 1.4 : 0.7), 1.0);
+            const px = (driftX + sway) * vw;
+            const py = (s.y - 0.03) * vh;
+            const fadeEdge = smoothstep(-0.02, 0.08, s.y) * smoothstep(1.04, 0.92, s.y);
+            const al = s.alpha * fadeEdge * (0.82 + 0.18 * Math.sin(t * 2.2 + s.phase));
+            if (al < 0.03) continue;
+
+            const c = s.warm && sunAmt > 0.2
+              ? mixColor([228, 240, 255], [255, 238, 198], sunAmt * 0.55)
+              : [232, 242, 255];
+
+            if (s.star) {
+              const r = s.size * 1.45;
+              aCtx.strokeStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al.toFixed(3)})`;
+              aCtx.lineWidth = 1.05;
+              aCtx.beginPath();
+              aCtx.moveTo(px - r, py); aCtx.lineTo(px + r, py);
+              aCtx.moveTo(px, py - r); aCtx.lineTo(px, py + r);
+              const d = r * 0.65;
+              aCtx.moveTo(px - d, py - d); aCtx.lineTo(px + d, py + d);
+              aCtx.moveTo(px - d, py + d); aCtx.lineTo(px + d, py - d);
+              aCtx.stroke();
+            } else {
+              const grad = aCtx.createRadialGradient(px, py, 0, px, py, s.size * 1.35);
+              grad.addColorStop(0, `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al.toFixed(3)})`);
+              grad.addColorStop(0.55, `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${(al * 0.45).toFixed(3)})`);
+              grad.addColorStop(1, 'rgba(232,242,255,0)');
+              aCtx.fillStyle = grad;
+              aCtx.beginPath();
+              aCtx.arc(px, py, s.size * 1.35, 0, TAU);
+              aCtx.fill();
             }
-            const sw = sway[i];
-            if (sw > 0) { const sh = sw * windSin; wx += sh; wz += sh * 0.4; }
-            plotShaded(wx, wy, wz, norm[i3], norm[i3 + 1], norm[i3 + 2], col[i3], col[i3 + 1], col[i3 + 2], spec[i]);
           }
+          aCtx.restore();
         }
 
-        function render(t, dt, yaw, pitch) {
-          clearAsciiBuffers();
-          invCellW = 1 / Math.max(1, cellW);
-          invCellH = 1 / Math.max(1, cellH);
+        function render(t, dt, userYaw, userPitch) {
+          ensureMosaicGrid();
+          clearMosaic();
+          windX = lerp(windX, windTargetX, dt * 1.8);
+          sunPulse = Math.max(0, sunPulse - dt * 0.85);
 
-          // Calibrated vertical headroom so the dedication above NEVER touches the crown rose on desktop OR mobile!
-          const aspect = vw / Math.max(1, vh);
-          if (aspect < 0.72) {
-            camDist = 3.92;
-            camYCenter = 0.36;
-            projScalePx = Math.min(vw * 0.94, vh * 0.64) * 1.58;
-          } else {
-            camDist = 4.22;
-            camYCenter = 0.08;
-            projScalePx = Math.min(vw * 0.72, vh * 0.72) * 1.48;
-          }
+          const isPort = vw / Math.max(1, vh) < 0.78;
+          camDist = isPort ? 4.05 : 3.55;
+          camYCenter = isPort ? -0.04 : -0.02;
+          projScale = isPort ? Math.min(vw * 0.88, vh * 0.56) * 1.58 : Math.min(vw * 0.64, vh * 0.78) * 1.52;
 
+          const yaw = userYaw + Math.sin(t * 0.36) * 0.12 + windX * 0.05;
+          const pitch = clamp(userPitch, -0.28, 0.42);
           const cy = Math.cos(yaw), sy = Math.sin(yaw);
           const cp = Math.cos(pitch), sp = Math.sin(pitch);
           m00 = cy;      m01 = 0;   m02 = -sy;
           m10 = sy * sp; m11 = cp;  m12 = cy * sp;
           m20 = sy * cp; m21 = -sp; m22 = cy * cp;
 
-          const l1 = normalize3(0.46, 0.72, 0.66);
-          const l2 = normalize3(-0.74, 0.25, -0.42);
-          const h1 = normalize3(l1[0], l1[1], l1[2] + 1);
-          l1x = l1[0]; l1y = l1[1]; l1z = l1[2];
-          l2x = l2[0]; l2y = l2[1]; l2z = l2[2];
-          h1x = h1[0]; h1y = h1[1]; h1z = h1[2];
+          const sunAmt = smoothstep(4.0, 7.2, t);
+          const openBase = smoothstep(4.1, 7.4, t);
 
-          const windSin = Math.sin(t * 1.28);
+          aCtx.fillStyle = '#05060d';
+          aCtx.fillRect(0, 0, vw, vh);
 
-          // 1) Stars background
-          for (let i = 0; i < stars.length; i++) {
-            const st = stars[i];
-            const y = posMod(st.y + st.rise * t + 2.2, 4.4) - 2.2;
-            const x = st.x + Math.sin(t * st.swayF + st.phase * TAU) * st.swayA;
-            const cycle = (t / st.period + st.phase) % 1;
-            const peak = clamp(1 - Math.abs(cycle - 0.5) / 0.24, 0, 1);
-            const p2 = peak * peak;
-            const glow = 0.24 + 0.76 * p2;
-            const depth = camDist - st.z;
-            if (depth <= 0.5) continue;
-            const inv = projScalePx / depth;
-            const col = (halfCols + x * inv * invCellW + 0.5) | 0;
-            const row = (halfRows - (y - camYCenter) * inv * invCellH + 0.5) | 0;
-            if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
-            const idx = row * cols + col;
-            if (depth >= zBuf[idx]) continue;
-            zBuf[idx] = depth;
-            charBuf[idx] = st.isFlare ? (p2 > 0.45 ? 10022 : p2 > 0.16 ? 43 : 42) : (p2 > 0.78 ? 10022 : p2 > 0.50 ? 43 : p2 > 0.25 ? 42 : 183);
-            rBuf[idx] = clamp((st.r * glow) | 0, 0, 255);
-            gBuf[idx] = clamp((st.g * glow) | 0, 0, 255);
-            bBuf[idx] = clamp((st.b * glow) | 0, 0, 255);
+          const glowRad = Math.min(vw, vh) * 0.64;
+          const nb = aCtx.createRadialGradient(vw * 0.36, vh * 0.24, glowRad * 0.04, vw * 0.5, vh * 0.46, glowRad);
+          const sA = 0.09 + 0.15 * sunAmt + 0.08 * sunPulse;
+          nb.addColorStop(0, `rgba(255, 206, 134, ${sA.toFixed(3)})`);
+          nb.addColorStop(0.45, `rgba(116, 72, 136, ${(0.08 + 0.06 * sunAmt).toFixed(3)})`);
+          nb.addColorStop(1, 'rgba(5, 6, 13, 0)');
+          aCtx.fillStyle = nb;
+          aCtx.fillRect(0, 0, vw, vh);
+
+          drawFaintRainbow(sunAmt, t);
+
+          aCtx.save();
+          for (let i = 0; i < SPARKLES.length; i++) {
+            const sk = SPARKLES[i];
+            const tw = Math.pow(Math.max(0, Math.sin(t * sk.spd + sk.phase)), 4);
+            if (tw < 0.08) continue;
+            const sx = sk.x * vw, sy = sk.y * vh;
+            const sr = sk.sz * 0.75 * tw;
+            aCtx.strokeStyle = `rgba(${sk.col[0]},${sk.col[1]},${sk.col[2]},${(tw * (0.45 + 0.35 * sunAmt)).toFixed(3)})`;
+            aCtx.lineWidth = 1.2;
+            aCtx.beginPath();
+            aCtx.moveTo(sx - sr, sy); aCtx.lineTo(sx + sr, sy);
+            aCtx.moveTo(sx, sy - sr); aCtx.lineTo(sx, sy + sr);
+            aCtx.stroke();
           }
+          aCtx.restore();
 
-          // 2) Ignition stardust swirl (0..1.85s)
-          if (t < 1.85) {
-            const env = 1 - smoothstep(0.65, 1.85, t);
-            for (let i = 0; i < ignitionMotes.length; i++) {
-              const m = ignitionMotes[i];
-              const pr = easeOutCubic(clamp(t / 1.35, 0, 1));
-              const rad = m.rad * (1 - pr * 0.94);
-              const ang = m.ang + t * m.speed;
-              const k = env * (0.48 + 0.52 * pr);
-              plotEmissive(Math.cos(ang) * rad, lerp(m.y0, WAIST_Y + 0.04, pr), Math.sin(ang) * rad, m.ch, m.col[0] * k, m.col[1] * k, m.col[2] * k, 0.12);
+          drawSnowLayer(false, t, dt, sunAmt);
+
+          if (t < 2.4) {
+            const env = 1 - smoothstep(1.3, 2.4, t);
+            aCtx.save();
+            for (let i = 0; i < DROPS.length; i++) {
+              const d = DROPS[i];
+              const age = t - d.t0;
+              if (age < 0) continue;
+              const yNorm = age * d.spd;
+              if (yNorm < d.ground) {
+                const px = d.x * vw, py = yNorm * vh;
+                aCtx.strokeStyle = `rgba(176, 212, 255, ${(0.55 * env).toFixed(3)})`;
+                aCtx.lineWidth = 1.5;
+                aCtx.beginPath();
+                aCtx.moveTo(px, py - 24);
+                aCtx.lineTo(px, py);
+                aCtx.stroke();
+              } else if (age - d.ground / d.spd < 0.35) {
+                const spT = (age - d.ground / d.spd) / 0.35;
+                const px = d.x * vw, py = d.ground * vh;
+                aCtx.strokeStyle = `rgba(210, 232, 255, ${(0.45 * (1 - spT) * env).toFixed(3)})`;
+                aCtx.beginPath();
+                aCtx.ellipse(px, py, 6 + spT * 18, 2 + spT * 5, 0, 0, TAU);
+                aCtx.stroke();
+              }
             }
+            aCtx.restore();
           }
 
-          // 3) Structural bouquet clouds
-          renderCloud(stems, t, WAIST_Y, 0.5, windSin);
-          renderCloud(skirt, t, WAIST_Y, 0.65, windSin);
-          renderCloud(upperWrap, t, WAIST_Y, 0.7, windSin);
-          renderCloud(ribbon, t, WAIST_Y, 0.45, windSin);
-          renderCloud(foliage, t, DOME_Y - 0.1, 0.62, windSin);
-
-          // 4) Back florist sheets unfurling
-          for (let s = 0; s < backSheets.length; s++) {
-            const sh = backSheets[s];
-            if (t < sh.start) continue;
-            const uf = easeOutCubic((t - sh.start) / 1.0);
-            const rK = 0.36 + 0.64 * uf, yK = 0.16 + 0.84 * uf;
-            const { count, pos, norm, col, appear, spec, sway } = sh.cloud;
-            for (let i = 0; i < count; i++) {
-              if (t < appear[i]) continue;
-              const i3 = i * 3, sw = sway[i] * windSin;
-              plotShaded(pos[i3] * rK + sw, sh.baseY + (pos[i3 + 1] - sh.baseY) * yK, pos[i3 + 2] * rK + sw * 0.5, norm[i3], norm[i3 + 1], norm[i3 + 2], col[i3], col[i3 + 1], col[i3 + 2], spec[i]);
-            }
+          for (let i = 0; i < STEM_PTS.length; i++) {
+            const s = STEM_PTS[i];
+            if (t < s.delay) continue;
+            const g = easeOutCubic(clamp((t - s.delay) / 0.72, 0, 1));
+            if (s.u > g) continue;
+            plotMosaic(s.x, s.y, s.z, s.nx, s.ny, s.nz, s.c[0], s.c[1], s.c[2], 2, sunAmt);
           }
 
-          // 5) 25 Vivid Jewel-Garden Paul Nylander 3D Spiral Roses
+          for (let i = 0; i < LEAF_PTS.length; i++) {
+            const lf = LEAF_PTS[i];
+            if (t < lf.delay) continue;
+            const g = easeOutCubic(clamp((t - lf.delay) / 0.85, 0, 1));
+            if (lf.u > g) continue;
+            const sway = Math.sin(t * 1.4 + lf.u * 2.5) * 0.012 * lf.u;
+            plotMosaic(lf.x + sway, lf.y, lf.z, lf.nx, lf.ny, lf.nz, lf.c[0], lf.c[1], lf.c[2], 1, sunAmt);
+          }
+
+          for (let i = 0; i < PAPER_PTS.length; i++) {
+            const pp = PAPER_PTS[i];
+            if (t < pp.delay) continue;
+            const g = easeOutCubic(clamp((t - pp.delay) / 0.75, 0, 1));
+            const px = pp.x * (0.45 + 0.55 * g);
+            const py = WAIST_Y + (pp.y - WAIST_Y) * (0.3 + 0.7 * g);
+            const pz = pp.z * (0.45 + 0.55 * g);
+            plotMosaic(px, py, pz, pp.nx, pp.ny, pp.nz, pp.c[0], pp.c[1], pp.c[2], 3, sunAmt);
+          }
+
+          for (let i = 0; i < BOW_PTS.length; i++) {
+            const bp = BOW_PTS[i];
+            if (t < bp.delay) continue;
+            const g = easeOutCubic(clamp((t - bp.delay) / 0.55, 0, 1));
+            const sw = Math.sin(t * 1.6 + bp.y * 2) * 0.008 * Math.max(0, WAIST_Y - bp.y);
+            plotMosaic(bp.x * g + sw, bp.y, bp.z, bp.nx, bp.ny, bp.nz, bp.c[0], bp.c[1], bp.c[2], 4, sunAmt);
+          }
+
           let openCount = 0;
-          for (let rIdx = 0; rIdx < N_TOTAL; rIdx++) {
-            const r = roses[rIdx];
-            if (t < r.growStart) continue;
-            const bGrow = easeOutCubic((t - r.growStart) / 0.60);
-            const bRaw = clamp((t - r.bloomStart) / T_BLOOM_SINGLE, 0, 1);
-            const bEase = smoothstep(0, 1, bRaw) * r.maxBloom;
-            if (!r.isBud && bRaw >= 0.80) {
-              openCount++;
-              if (!r.soundPlayed) { r.soundPlayed = true; AudioEngine.playBloomNote(rIdx); }
+          for (let ti = 0; ti < TULIPS.length; ti++) {
+            const tl = TULIPS[ti];
+            if (t < tl.delay) continue;
+            const budGrow = easeOutCubic(clamp((t - tl.delay) / 0.85, 0, 1));
+            const breath = 0.08 * Math.sin(t * 0.95 + tl.phase);
+            const open = clamp(0.06 + smoothstep(tl.openDelay, tl.openDelay + 2.8, t) * 0.50 + breath * 0.6 * openBase + sunPulse * 0.10, 0.05, 0.64);
+            if (open > 0.38) openCount++;
+
+            const sc = tl.sc * 1.12 * budGrow;
+            const b = tl.basis;
+            const sway = Math.sin(t * 1.15 + tl.phase) * 0.012;
+            const ox = tl.x + sway, oy = tl.y, oz = tl.z;
+
+            // Solid shaded inner cup base so petals never leave dark holes
+            for (let rI = 0; rI <= 4; rI++) {
+              const frac = rI / 4;
+              const radC = 0.22 * sc * Math.sin(frac * PI * 0.65);
+              const yC = (-0.12 + 0.36 * frac) * sc;
+              for (let aI = 0; aI < 12; aI++) {
+                const a = (aI / 12) * TAU;
+                const cBase = rI >= 3 && open > 0.28
+                  ? [tl.pal.core[0] + 100, tl.pal.core[1] + 72, tl.pal.core[2] + 14]
+                  : [tl.pal.base[0] * 0.85, tl.pal.base[1] * 0.85, tl.pal.base[2] * 0.85];
+                plotMosaic(
+                  ox + b[0] * Math.cos(a) * radC + b[3] * yC + b[6] * Math.sin(a) * radC,
+                  oy + b[1] * Math.cos(a) * radC + b[4] * yC + b[7] * Math.sin(a) * radC,
+                  oz + b[2] * Math.cos(a) * radC + b[5] * yC + b[8] * Math.sin(a) * radC,
+                  tl.dx * 0.5 + b[0] * Math.cos(a) * 0.5, tl.dy, tl.dz * 0.5 + b[6] * Math.sin(a) * 0.5,
+                  cBase[0], cBase[1], cBase[2], 0, sunAmt
+                );
+              }
             }
-            const geo = roseLib.steps[Math.min(ROSE_STEPS - 1, Math.round(bEase * (ROSE_STEPS - 1)))];
-            const pArr = geo.pos, nArr = geo.norm, cArr = roseLib.colorSets[r.cult];
-            const sc = r.scale * bGrow, b = r.basis;
-            const sw = 0.008 * windSin * (0.5 + 0.5 * Math.sin(rIdx * 1.7));
-            const rx = r.x + sw, ry = r.y, rz = r.z + sw * 0.5;
-            const specW = r.cult === 4 ? 0.38 : 0.52;
-            for (let v = 0; v < ROSE_VERT_COUNT; v++) {
-              const i3 = v * 3;
-              const lx = pArr[i3] * sc, ly = pArr[i3 + 1] * sc, lz = pArr[i3 + 2] * sc;
-              const lnx = nArr[i3], lny = nArr[i3 + 1], lnz = nArr[i3 + 2];
-              plotShaded(
-                rx + b[0] * lx + b[3] * ly + b[6] * lz,
-                ry + b[1] * lx + b[4] * ly + b[7] * lz,
-                rz + b[2] * lx + b[5] * ly + b[8] * lz,
-                b[0] * lnx + b[3] * lny + b[6] * lnz,
-                b[1] * lnx + b[4] * lny + b[7] * lnz,
-                b[2] * lnx + b[5] * lny + b[8] * lnz,
-                cArr[i3], cArr[i3 + 1], cArr[i3 + 2], specW
-              );
-            }
-            const age = t - r.popTime;
-            if (age > 0 && age < 1.55) {
-              for (let s = 0; s < r.sparkles.length; s++) {
-                const sp = r.sparkles[s];
-                if (age > sp.life) continue;
-                const u = age / sp.life, fade = (1 - u) * (1 - u);
-                plotEmissive(rx + r.dx * 0.14 + sp.vx * age, ry + r.dy * 0.14 + sp.vy * age - 0.12 * age * age, rz + r.dz * 0.14 + sp.vz * age, u > 0.72 ? 183 : sp.ch, sp.r * fade, sp.g * fade, sp.b * fade, 0.14);
+
+            for (let p = 0; p < 6; p++) {
+              const isOuter = p >= 3;
+              const ang = (p % 3) * (TAU / 3) + (isOuter ? PI / 3 : 0);
+              const ca = Math.cos(ang), sa = Math.sin(ang);
+              const tilt = (isOuter ? 0.28 : 0.14) + open * (isOuter ? 0.54 : 0.38);
+              const cTilt = Math.cos(tilt), sTilt = Math.sin(tilt);
+              const rOff = (isOuter ? 0.12 : 0.07) * sc;
+              const NU = 18, NV = 12;
+              for (let iu = 0; iu < NU; iu++) {
+                const u = iu / (NU - 1);
+                const widthP = Math.sin(Math.pow(u, 0.76) * PI * 0.96) * (0.58 + 0.08 * (1 - u));
+                const cupR = (0.14 + 0.36 * Math.sin(u * PI * 0.88)) * (isOuter ? 1.08 : 0.94);
+                const lipCurve = u > 0.78 ? (u - 0.78) * 0.35 * open : 0;
+                const rad = (rOff / sc + cupR * cTilt + u * sTilt * 0.72 + lipCurve) * sc;
+                const ly = (u * (0.94 - open * 0.18) - 0.18 * (1 - u) * (1 - u)) * sc;
+                const col = u < 0.45
+                  ? mixColor(tl.pal.base, tl.pal.mid, u / 0.45)
+                  : mixColor(tl.pal.mid, tl.pal.tip, (u - 0.45) / 0.55);
+
+                for (let iv = 0; iv < NV; iv++) {
+                  const v = (iv / (NV - 1)) * 2 - 1;
+                  const arc = v * widthP * sc;
+                  const bowlIn = v * v * 0.14 * sc * (1 - open * 0.35);
+                  const lr = rad - bowlIn;
+                  const lx = ca * lr - sa * arc;
+                  const lz = sa * lr + ca * arc;
+                  const lnx = ca * (0.85 - 0.25 * u) - sa * v * 0.48;
+                  const lny = 0.28 + 0.42 * open + 0.25 * u;
+                  const lnz = sa * (0.85 - 0.25 * u) + ca * v * 0.48;
+                  plotMosaic(
+                    ox + b[0] * lx + b[3] * ly + b[6] * lz,
+                    oy + b[1] * lx + b[4] * ly + b[7] * lz,
+                    oz + b[2] * lx + b[5] * ly + b[8] * lz,
+                    b[0] * lnx + b[3] * lny + b[6] * lnz,
+                    b[1] * lnx + b[4] * lny + b[7] * lnz,
+                    b[2] * lnx + b[5] * lny + b[8] * lnz,
+                    col[0], col[1], col[2], 0, sunAmt
+                  );
+                }
               }
             }
           }
 
-          // 6) Pearlescent baby's breath & warm golden fairy lights
-          for (let i = 0; i < florets.length; i++) {
-            const f = florets[i];
-            if (t < f.appear) continue;
-            const k = smoothstep(0, 0.36, t - f.appear) * (0.74 + 0.26 * Math.sin(t * 3.1 + f.phase));
-            plotEmissive(f.x, f.y, f.z, f.ch, f.r * k, f.g * k, f.b * k, 0.035);
-          }
-          for (let i = 0; i < fairyLights.length; i++) {
-            const fl = fairyLights[i];
-            if (t < fl.appear) continue;
-            const br = 0.44 + 0.56 * (0.5 + 0.5 * Math.sin(t * fl.speed + fl.phase));
-            const k = smoothstep(0, 0.65, t - fl.appear) * br;
-            plotEmissive(fl.x, fl.y, fl.z, br > 0.82 ? 10022 : br > 0.60 ? 42 : 183, PAL.goldTrim[0] * k, PAL.goldTrim[1] * k, PAL.goldTrim[2] * k, 0.06);
-          }
-
-          // 7) Falling jewel petals
-          if (t >= T_FALL_START) {
-            for (let i = 0; i < fallingPetals.length; i++) {
-              const p = fallingPetals[i];
-              const since = t - T_FALL_START - p.delay;
-              if (since < 0) continue;
-              const age = since % p.period;
-              if (age > p.period * 0.96) continue;
-              const al = smoothstep(0, 0.34, age) * smoothstep(0, 0.92, p.period - age) * (0.76 + 0.24 * Math.sin(age * 4.2 + p.phase));
-              plotEmissive(p.sx + p.swayX * Math.sin(age * p.swayFreq + p.phase) + p.driftX * age, p.sy - p.fallSpeed * age - 0.018 * age * age, p.sz + p.swayZ * Math.cos(age * p.swayFreq * 0.85 + p.phase), p.shapes[Math.floor(age * p.tumble + i) % p.shapes.length], p.col[0] * al, p.col[1] * al, p.col[2] * al, 0.05);
+          for (let i = 0; i < WAXFLOWERS.length; i++) {
+            const wf = WAXFLOWERS[i];
+            if (t < wf.delay) continue;
+            const g = easeOutCubic(clamp((t - wf.delay) / 0.45, 0, 1));
+            const rPet = 0.042 * g;
+            const pCol = wf.blush ? [255, 224, 234] : [255, 252, 248];
+            plotMosaic(wf.x, wf.y, wf.z, 0, 0.4, 0.9, 236, 206, 112, 5, sunAmt);
+            for (let k = 0; k < 5; k++) {
+              const a = (k / 5) * TAU + wf.phase;
+              for (let s = 1; s <= 2; s++) {
+                const rr = rPet * (s / 2);
+                plotMosaic(wf.x + Math.cos(a) * rr, wf.y + Math.sin(a) * rr, wf.z + 0.008, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.92, pCol[0], pCol[1], pCol[2], 5, sunAmt);
+              }
             }
           }
 
-          // 8) Tap burst sparkles
-          for (let i = burstParticles.length - 1; i >= 0; i--) {
-            const bp = burstParticles[i];
-            bp.age += dt;
-            if (bp.age >= bp.life) { burstParticles.splice(i, 1); continue; }
-            bp.x += (bp.vx + 0.14 * Math.sin(bp.age * 4.2 + bp.sway)) * dt;
-            bp.y += bp.vy * dt;
-            bp.z += (bp.vz + 0.10 * Math.cos(bp.age * 3.6 + bp.sway)) * dt;
-            bp.vy -= bp.grav * dt;
-            bp.vx *= Math.exp(-dt * 1.1);
-            bp.vz *= Math.exp(-dt * 1.1);
-            const u = bp.age / bp.life, f = smoothstep(0, 0.08, u) * (1 - u) * (1 - u);
-            plotEmissive(bp.x, bp.y, bp.z, bp.ch, bp.r * f, bp.g * f, bp.b * f, 0.16);
+          let activeCnt = 0;
+          for (let i = 0; i < mSize; i++) {
+            if (!mOcc[i]) continue;
+            const key = ((mrBuf[i] >> 3) << 10) | ((mgBuf[i] >> 3) << 5) | (mbBuf[i] >> 3);
+            const prev = mBucketHead[key];
+            if (prev === -1) mActiveBuckets[activeCnt++] = key;
+            mBucketNext[i] = prev;
+            mBucketHead[key] = i;
           }
 
-          const aura = (0.14 + 0.04 * Math.sin(t * 1.1)) * smoothstep(0.0, 2.2, t);
-          flushAscii('#03040a', PAL.nebula, aura, 0.56, 0.24, 0.28);
+          const fPx = Math.max(5.5, mCellH * 0.72);
+          aCtx.font = `600 ${fPx.toFixed(1)}px 'JetBrains Mono', 'SF Mono', Consolas, monospace`;
+          aCtx.textAlign = 'center';
+          aCtx.textBaseline = 'middle';
+
+          for (let b = 0; b < activeCnt; b++) {
+            const key = mActiveBuckets[b];
+            const cr = ((key >> 10) & 31) * 8 + 4;
+            const cg = ((key >> 5) & 31) * 8 + 4;
+            const cb = (key & 31) * 8 + 4;
+            aCtx.fillStyle = `rgb(${cr},${cg},${cb})`;
+            let idx = mBucketHead[key];
+            while (idx !== -1) {
+              const row = (idx / mCols) | 0;
+              const col = idx - row * mCols;
+              aCtx.fillRect(mOffX + col * mCellW, mOffY + row * mCellH, mCellW + 0.6, mCellH + 0.6);
+              idx = mBucketNext[idx];
+            }
+          }
+
+          for (let b = 0; b < activeCnt; b++) {
+            const key = mActiveBuckets[b];
+            const cr = ((key >> 10) & 31) * 8 + 4;
+            const cg = ((key >> 5) & 31) * 8 + 4;
+            const cb = (key & 31) * 8 + 4;
+            const lum = cr * 0.299 + cg * 0.587 + cb * 0.114;
+            const tr = lum > 140 ? (cr * 0.76) | 0 : Math.min(255, (cr * 1.24 + 18) | 0);
+            const tg = lum > 140 ? (cg * 0.76) | 0 : Math.min(255, (cg * 1.24 + 18) | 0);
+            const tb = lum > 140 ? (cb * 0.76) | 0 : Math.min(255, (cb * 1.24 + 18) | 0);
+            aCtx.fillStyle = `rgba(${tr},${tg},${tb},0.52)`;
+            let idx = mBucketHead[key];
+            mBucketHead[key] = -1;
+            while (idx !== -1) {
+              const row = (idx / mCols) | 0;
+              const col = idx - row * mCols;
+              aCtx.fillText(
+                CHAR_STR[mChBuf[idx]] || cacheChar(mChBuf[idx]),
+                mOffX + (col + 0.5) * mCellW,
+                mOffY + (row + 0.52) * mCellH
+              );
+              idx = mBucketNext[idx];
+            }
+          }
+          aCtx.textAlign = 'left';
+          aCtx.textBaseline = 'top';
+
+          if (t > 6.5 && FALLING_PETALS.length < 10 && Math.random() < dt * 0.85) {
+            const tl = TULIPS[Math.floor(Math.random() * TULIPS.length)];
+            FALLING_PETALS.push({
+              x: vw * (0.34 + Math.random() * 0.34),
+              y: vh * (0.18 + Math.random() * 0.24),
+              vx: (Math.random() - 0.5) * 26,
+              vy: 28 + Math.random() * 30,
+              age: 0, life: 5.5 + Math.random() * 2.5,
+              rot: Math.random() * TAU, vRot: (Math.random() - 0.5) * 2.4,
+              size: 4.5 + Math.random() * 3.5,
+              col: tl.pal.tip
+            });
+          }
+
+          for (let i = FALLING_PETALS.length - 1; i >= 0; i--) {
+            const fp = FALLING_PETALS[i];
+            fp.age += dt;
+            if (fp.age >= fp.life || fp.y > vh + 24) { FALLING_PETALS.splice(i, 1); continue; }
+            fp.x += (fp.vx + Math.sin(fp.age * 2.2 + i) * 18 + windX * 22) * dt;
+            fp.y += fp.vy * dt;
+            fp.rot += fp.vRot * dt;
+            const al = smoothstep(0, 0.5, fp.age) * (1 - smoothstep(fp.life - 1.2, fp.life, fp.age));
+            aCtx.save();
+            aCtx.translate(fp.x, fp.y);
+            aCtx.rotate(fp.rot);
+            aCtx.fillStyle = `rgba(${fp.col[0]},${fp.col[1]},${fp.col[2]},${(al * 0.88).toFixed(3)})`;
+            aCtx.beginPath();
+            aCtx.ellipse(0, 0, fp.size, fp.size * 0.55, 0, 0, TAU);
+            aCtx.fill();
+            aCtx.restore();
+          }
+
+          for (let i = TAP_BURSTS.length - 1; i >= 0; i--) {
+            const bp = TAP_BURSTS[i];
+            bp.age += dt;
+            if (bp.age >= bp.life) { TAP_BURSTS.splice(i, 1); continue; }
+            bp.x += (bp.vx + windX * 18) * dt;
+            bp.y += bp.vy * dt;
+            bp.vy += 65 * dt;
+            bp.vx *= Math.exp(-dt * 1.4);
+            bp.rot += bp.vRot * dt;
+            const al = 1 - bp.age / bp.life;
+            aCtx.save();
+            aCtx.translate(bp.x, bp.y);
+            aCtx.rotate(bp.rot);
+            aCtx.fillStyle = `rgba(${bp.col[0]},${bp.col[1]},${bp.col[2]},${(al * 0.9).toFixed(3)})`;
+            if (bp.isSnow) aCtx.fillRect(-bp.size * 0.5, -bp.size * 0.5, bp.size, bp.size);
+            else { aCtx.beginPath(); aCtx.ellipse(0, 0, bp.size, bp.size * 0.55, 0, 0, TAU); aCtx.fill(); }
+            aCtx.restore();
+          }
+
+          bloomCtx1.globalCompositeOperation = 'copy';
+          bloomCtx1.imageSmoothingEnabled = true;
+          bloomCtx1.drawImage(asciiCanvas, 0, 0, bloomC1.width, bloomC1.height);
+          bloomCtx2.globalCompositeOperation = 'copy';
+          bloomCtx2.imageSmoothingEnabled = true;
+          bloomCtx2.drawImage(bloomC1, 0, 0, bloomC2.width, bloomC2.height);
+          aCtx.save();
+          aCtx.globalCompositeOperation = 'lighter';
+          aCtx.imageSmoothingEnabled = true;
+          aCtx.globalAlpha = 0.07 + 0.04 * sunAmt;
+          aCtx.drawImage(bloomC1, 0, 0, vw, vh);
+          aCtx.globalAlpha = 0.08 + 0.04 * sunAmt;
+          aCtx.drawImage(bloomC2, 0, 0, vw, vh);
+          aCtx.restore();
+
+          // Luminous snow drifting right OVER the tulip petals & leaves!
+          drawSnowLayer(true, t, dt, sunAmt);
+
+          // Live projected lower-front anchor for the small handcrafted florist placard
+          const anc = slantPt(0.0, -0.78, 0.30);
+          const ax = m00 * anc[0] + m01 * anc[1] + m02 * anc[2];
+          const ay = m10 * anc[0] + m11 * anc[1] + m12 * anc[2] - camYCenter;
+          const az = m20 * anc[0] + m21 * anc[1] + m22 * anc[2];
+          const aInv = projScale / Math.max(0.8, camDist - az);
+          lastPlacardScreen = {
+            x: clamp(vw * 0.5 + ax * aInv, vw * 0.25, vw * 0.75),
+            y: clamp(vh * 0.5 - ay * aInv, vh * 0.69, vh * 0.89),
+            rot: -2.2 + Math.sin(t * 1.1) * 1.05 + windX * 1.4
+          };
+
           return openCount;
         }
 
-        return { render, spawnBurst, resetAudioFlags };
+        return { render, spawnBurst, resetAudioFlags, setWind, getPlacardAnchor: () => lastPlacardScreen };
       })();
 
       // =====================================================================
-      // 7. Dedication Word-by-Word Reveal Helper
+      // 7. Handcrafted Front Florist Placard Word Reveal & Positioning
       // =====================================================================
-      const dedicationEl = document.getElementById('dedication');
-      const dedicationTextEl = document.getElementById('dedication-text');
+      const placardEl = document.getElementById('placard');
+      const placardTextEl = document.getElementById('placard-text');
       const cueEl = document.getElementById('cue');
       const replayBtn = document.getElementById('replay-btn');
       const audioBtn = document.getElementById('audio-btn');
       const audioIconOff = document.getElementById('audio-icon-off');
       const audioIconOn = document.getElementById('audio-icon-on');
 
-      const messageRaw = dedicationTextEl.textContent.trim();
+      const messageRaw = placardTextEl.textContent.trim();
       const wordSpans = [];
-      dedicationTextEl.textContent = '';
+      placardTextEl.textContent = '';
       messageRaw.split(/\s+/).forEach((word, idx, arr) => {
         const span = document.createElement('span');
         span.className = 'w';
         span.textContent = word;
-        dedicationTextEl.appendChild(span);
-        if (idx < arr.length - 1) dedicationTextEl.appendChild(document.createTextNode(' '));
+        placardTextEl.appendChild(span);
+        if (idx < arr.length - 1) placardTextEl.appendChild(document.createTextNode(' '));
         wordSpans.push(span);
       });
 
-      let dedicationShown = false;
+      let placardShown = false;
       let wordTimers = [];
-      function showDedication() {
-        if (dedicationShown) return;
-        dedicationShown = true;
-        dedicationEl.classList.add('active');
+      function showPlacard(instant = false) {
+        if (placardShown) return;
+        placardShown = true;
+        placardEl.classList.add('active');
         wordSpans.forEach((sp, i) => {
-          const id = setTimeout(() => sp.classList.add('in'), 140 + i * 165);
-          wordTimers.push(id);
+          if (instant) sp.classList.add('in');
+          else wordTimers.push(setTimeout(() => sp.classList.add('in'), 120 + i * 135));
         });
       }
-      function resetDedication() {
-        dedicationShown = false;
+      function resetPlacard() {
+        placardShown = false;
         wordTimers.forEach(clearTimeout);
         wordTimers = [];
-        dedicationEl.classList.remove('active');
+        placardEl.classList.remove('active');
         wordSpans.forEach(sp => sp.classList.remove('in'));
+      }
+      function updatePlacardTransform() {
+        const a = BouquetScene.getPlacardAnchor();
+        const rise = placardShown ? 0 : 18;
+        const pw = placardEl.offsetWidth || 280;
+        const ph = placardEl.offsetHeight || 96;
+        const tx = clamp(a.x - pw * 0.5, 16, Math.max(16, vw - pw - 16));
+        const ty = clamp(a.y - ph * 0.48 + rise, vh * 0.64, Math.max(vh * 0.64, vh - ph - 12));
+        placardEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${a.rot.toFixed(2)}deg)`;
       }
 
       function setCue(text) {
-        if (!text) {
-          cueEl.classList.remove('show');
-          return;
-        }
+        if (!text) { cueEl.classList.remove('show'); return; }
         if (cueEl.textContent !== text) cueEl.textContent = text;
         cueEl.classList.add('show');
       }
@@ -3310,12 +3537,10 @@
       let totalTime = 0;
       let lastFrameMs = performance.now();
 
-      // Orbit state shared cleanly across acts
       let treeYaw = 0.0, treeVel = 0.0;
       let heartYaw = 0.14, heartPitch = 0.08, heartVelY = 0.0, heartVelP = 0.0;
-      let bqYaw = 0.0, bqPitch = 0.08, bqVelY = 0.0;
+      let bqYaw = 0.0, bqPitch = 0.04, bqVelY = 0.0;
 
-      // Seamless Act I -> II handoff cache
       let chosenHeart = null;
       let zoomStartPos = [0, 0, 0];
       let zoomStartScale = 0.09;
@@ -3325,17 +3550,11 @@
       let hoveredHeartIdx = -1;
       const stageEl = document.getElementById('stage');
 
-      // Deep starry backdrop renderer for Acts II & III underneath the WebGL2 bloom heart
       const heartBgStars = (() => {
         const rng = createRng(707);
         const arr = [];
         for (let i = 0; i < 110; i++) {
-          arr.push({
-            x: rng(), y: rng(),
-            spd: 1.2 + rng() * 2.2,
-            phase: rng() * TAU,
-            col: i % 3 === 0 ? [184, 224, 255] : i % 3 === 1 ? [255, 198, 226] : [255, 255, 255]
-          });
+          arr.push({ x: rng(), y: rng(), spd: 1.2 + rng() * 2.2, phase: rng() * TAU, col: i % 3 === 0 ? [184, 224, 255] : i % 3 === 1 ? [255, 198, 226] : [255, 255, 255] });
         }
         return arr;
       })();
@@ -3363,109 +3582,92 @@
         actTime = 0;
         hoveredHeartIdx = -1;
         stageEl.classList.remove('interactive');
+        AudioEngine.setActMode(nextAct === ACT_BOUQUET ? 'bouquet' : nextAct === ACT_HEART ? 'heart' : 'tree');
 
         if (nextAct === ACT_TREE) {
-          resetDedication();
+          resetPlacard();
           setCue('');
           replayBtn.classList.add('hidden');
-          treeYaw = 0;
-          treeVel = 0;
+          treeYaw = 0; treeVel = 0;
           BouquetScene.resetAudioFlags();
         } else if (nextAct === ACT_ZOOM_HEART) {
-          setCue('');
+          resetPlacard(); setCue('');
           replayBtn.classList.remove('hidden');
           AudioEngine.playTransitionChime();
         } else if (nextAct === ACT_HEART) {
-          setCue('');
-          heartYaw = 0.14;
-          heartPitch = 0.08;
-          heartVelY = 0;
-          heartVelP = 0;
+          resetPlacard(); setCue('');
+          heartYaw = 0.14; heartPitch = 0.08; heartVelY = 0; heartVelP = 0;
         } else if (nextAct === ACT_PLUNGE) {
-          setCue('');
-          plungeStartYaw = heartYaw;
-          plungeStartPitch = heartPitch;
+          resetPlacard(); setCue('');
+          plungeStartYaw = heartYaw; plungeStartPitch = heartPitch;
           AudioEngine.playPlungeSweep();
         } else if (nextAct === ACT_BOUQUET) {
-          setCue('');
-          bqYaw = 0;
-          bqPitch = 0.07;
-          bqVelY = 0;
+          resetPlacard(); setCue('');
+          replayBtn.classList.remove('hidden');
+          bqYaw = 0; bqPitch = 0.04; bqVelY = 0;
           BouquetScene.resetAudioFlags();
+          AudioEngine.resetScoreForBouquet();
           HeartWebGL.clear();
         }
       }
 
       function pickBranchHeart(clientX, clientY) {
         const list = TreeScene.getProjectedHearts();
-        let best = null;
-        let bestDist = Infinity;
+        let best = null, bestDist = Infinity;
         for (let i = 0; i < list.length; i++) {
           const hs = list[i];
           if (hs.alpha < 0.14) continue;
           const d = Math.hypot(clientX - hs.sx, clientY - hs.sy);
-          if (d <= hs.hitRadius && d < bestDist) {
-            best = hs;
-            bestDist = d;
-          }
+          if (d <= hs.hitRadius && d < bestDist) { best = hs; bestDist = d; }
         }
         return best;
       }
 
-      // Unified pointer input (mouse + touch)
       let dragging = false, dragDist = 0, ptrId = null, lastX = 0, lastY = 0;
 
       stageEl.addEventListener('pointerdown', (e) => {
         AudioEngine.unlock();
-        dragging = true;
-        dragDist = 0;
-        ptrId = e.pointerId;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        dragging = true; dragDist = 0; ptrId = e.pointerId;
+        lastX = e.clientX; lastY = e.clientY;
         stageEl.classList.add('dragging');
         if (stageEl.setPointerCapture) stageEl.setPointerCapture(e.pointerId);
       });
 
       stageEl.addEventListener('pointermove', (e) => {
+        if (act === ACT_BOUQUET) BouquetScene.setWind((e.clientX / Math.max(1, vw) - 0.5) * 2);
         if (!dragging) {
           if (act === ACT_TREE) {
             const hit = pickBranchHeart(e.clientX, e.clientY);
             hoveredHeartIdx = hit ? hit.idx : -1;
             stageEl.classList.toggle('interactive', Boolean(hit));
           } else if (act === ACT_HEART) {
-            const centerDist = Math.hypot(e.clientX - vw * 0.5, e.clientY - vh * 0.5);
-            stageEl.classList.toggle('interactive', centerDist < Math.min(vw, vh) * 0.36);
+            stageEl.classList.toggle('interactive', Math.hypot(e.clientX - vw * 0.5, e.clientY - vh * 0.5) < Math.min(vw, vh) * 0.36);
           } else {
             stageEl.classList.remove('interactive');
           }
           return;
         }
         if (e.pointerId !== ptrId) return;
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
         dragDist += Math.hypot(dx, dy);
 
         if (act === ACT_TREE) {
-          treeYaw += dx * 0.0065;
-          treeVel = dx * 0.0022;
+          treeYaw += dx * 0.0065; treeVel = dx * 0.0022;
         } else if (act === ACT_HEART) {
           heartYaw += dx * 0.0075;
           heartPitch = clamp(heartPitch + dy * 0.0055, -0.45, 0.72);
-          heartVelY = dx * 0.0026;
-          heartVelP = dy * 0.0014;
+          heartVelY = dx * 0.0026; heartVelP = dy * 0.0014;
         } else if (act === ACT_BOUQUET) {
-          bqYaw += dx * 0.007;
-          bqPitch = clamp(bqPitch + dy * 0.004, -0.35, 0.65);
-          bqVelY = dx * 0.0022;
+          bqYaw = clamp(bqYaw + dx * 0.0062, -0.85, 0.85);
+          bqPitch = clamp(bqPitch + dy * 0.004, -0.25, 0.42);
+          bqVelY = dx * 0.0018;
         }
       });
 
       function onPointerEnd(e) {
         if (!dragging || e.pointerId !== ptrId) return;
-        dragging = false;
-        ptrId = null;
+        dragging = false; ptrId = null;
         stageEl.classList.remove('dragging');
         if (dragDist < 10) {
           if (act === ACT_TREE) {
@@ -3478,10 +3680,7 @@
               enterAct(ACT_ZOOM_HEART);
             }
           } else if (act === ACT_HEART && actTime > 0.35) {
-            const dCenter = Math.hypot(e.clientX - vw * 0.5, e.clientY - vh * 0.5);
-            if (dCenter < Math.min(vw, vh) * 0.42) {
-              enterAct(ACT_PLUNGE);
-            }
+            if (Math.hypot(e.clientX - vw * 0.5, e.clientY - vh * 0.5) < Math.min(vw, vh) * 0.42) enterAct(ACT_PLUNGE);
           } else if (act === ACT_BOUQUET) {
             BouquetScene.spawnBurst(e.clientX, e.clientY);
           }
@@ -3491,9 +3690,7 @@
       stageEl.addEventListener('pointercancel', onPointerEnd);
 
       replayBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        AudioEngine.unlock();
-        enterAct(ACT_TREE);
+        e.stopPropagation(); AudioEngine.unlock(); enterAct(ACT_TREE);
       });
 
       audioBtn.addEventListener('click', (e) => {
@@ -3503,7 +3700,6 @@
         audioIconOff.style.display = nextMuted ? '' : 'none';
         audioIconOn.style.display = nextMuted ? 'none' : '';
       });
-      // Default to unmuted once user taps anywhere (clean visual state matches)
       audioIconOff.style.display = 'none';
       audioIconOn.style.display = '';
 
@@ -3514,28 +3710,19 @@
       window.addEventListener('resize', handleResize);
       handleResize();
 
-      // Clean read-only + act helper for verification
       window.__sceneDebug = {
         getState: () => ({
-          act,
-          actTime: +actTime.toFixed(2),
-          totalTime: +totalTime.toFixed(2),
-          vw, vh,
-          dedicationActive: dedicationEl.classList.contains('active'),
-          glOk: HeartWebGL.ok,
-          hearts: TreeScene.getProjectedHearts().map(h => ({
-            idx: h.idx, x: Math.round(h.sx), y: Math.round(h.sy),
-            alpha: +h.alpha.toFixed(2), r: Math.round(h.hitRadius)
-          }))
+          act, actTime: +actTime.toFixed(2), totalTime: +totalTime.toFixed(2),
+          vw, vh, placardActive: placardEl.classList.contains('active'), glOk: HeartWebGL.ok,
+          hearts: TreeScene.getProjectedHearts().map(h => ({ idx: h.idx, x: Math.round(h.sx), y: Math.round(h.sy), alpha: +h.alpha.toFixed(2), r: Math.round(h.hitRadius) }))
         }),
         getBestHeartPos: () => {
           const vis = TreeScene.getProjectedHearts().filter(h => h.alpha > 0.35).sort((a, b) => b.alpha - a.alpha);
           return vis.length ? { x: Math.round(vis[0].sx), y: Math.round(vis[0].sy), idx: vis[0].idx } : null;
         },
         jumpToAct: (name, t = 0) => {
-          enterAct(name);
-          actTime = t;
-          if (name === ACT_BOUQUET && t >= 3.2) showDedication();
+          enterAct(name); actTime = t;
+          if (name === ACT_BOUQUET && t >= 4.2) showPlacard(true);
         }
       };
 
@@ -3551,69 +3738,39 @@
         actTime += (act === ACT_ZOOM_HEART || act === ACT_PLUNGE) ? realDt : dt;
 
         if (act === ACT_TREE) {
-          if (!dragging) {
-            treeYaw += dt * 0.24 + treeVel;
-            treeVel *= Math.exp(-dt * 4.5);
-          }
+          if (!dragging) { treeYaw += dt * 0.24 + treeVel; treeVel *= Math.exp(-dt * 4.5); }
           const info = TreeScene.render(actTime, treeYaw, 1.0, 1.0);
           HeartWebGL.renderTreeHearts(info.heartStates, info.camDist, info.camY, info.fov, totalTime, hoveredHeartIdx);
           if (actTime > 4.2) setCue('daldaki kalplerden birine dokun');
+          AudioEngine.tickScore(dt, 'tree');
         } else if (act === ACT_ZOOM_HEART) {
-          const dur = 1.48;
-          const p = clamp(actTime / dur, 0, 1);
-          const ease = easeInOutCubic(p);
-
+          const p = clamp(actTime / 1.48, 0, 1), ease = easeInOutCubic(p);
           const treeAlpha = 1 - smoothstep(0.0, 0.72, p);
-          const treeZoom = 1 + ease * 1.65;
-          if (treeAlpha > 0.02) {
-            TreeScene.render(Math.max(4.5, totalTime), zoomStartTreeYaw + ease * 0.45, treeAlpha, treeZoom);
-          } else {
-            paintHeartBackdrop(totalTime, [112, 18, 56], 0.16 * smoothstep(0.55, 1.0, p));
-          }
-
-          // Smoothly fly chosen anatomical heart from branch into hero center scale
-          const offX = lerp(zoomStartPos[0] * 0.65, 0, ease);
-          const offY = lerp(zoomStartPos[1] * 0.65, 0, ease);
-          const offZ = lerp(zoomStartPos[2] * 0.65, 0, ease);
+          if (treeAlpha > 0.02) TreeScene.render(Math.max(4.5, totalTime), zoomStartTreeYaw + ease * 0.45, treeAlpha, 1 + ease * 1.65);
+          else paintHeartBackdrop(totalTime, [112, 18, 56], 0.16 * smoothstep(0.55, 1.0, p));
+          const offX = lerp(zoomStartPos[0] * 0.65, 0, ease), offY = lerp(zoomStartPos[1] * 0.65, 0, ease), offZ = lerp(zoomStartPos[2] * 0.65, 0, ease);
           const mScale = lerp(zoomStartScale * 2.2, 1.0, ease);
-          const miniBlend = 1 - smoothstep(0.14, 0.56, p);
-          HeartWebGL.renderHeroHeart(
-            totalTime, lerp(0.0, 0.14, ease), lerp(0.04, 0.08, ease),
-            lerp(1.25, 1.0, ease), 1.0, lerp(0.86, 0.74, ease),
-            [offX, offY, offZ], mScale, miniBlend, [offX, offY, offZ], mScale
-          );
-
+          HeartWebGL.renderHeroHeart(totalTime, lerp(0, 0.14, ease), lerp(0.04, 0.08, ease), lerp(1.25, 1.0, ease), 1.0, lerp(0.86, 0.74, ease), [offX, offY, offZ], mScale, 1 - smoothstep(0.14, 0.56, p), [offX, offY, offZ], mScale);
           if (p >= 1) enterAct(ACT_HEART);
         } else if (act === ACT_HEART) {
-          if (!dragging) {
-            heartYaw += dt * 0.28 + heartVelY;
-            heartPitch += heartVelP;
-            heartPitch = lerp(heartPitch, 0.08, dt * 0.6);
-            heartVelY *= Math.exp(-dt * 4.0);
-            heartVelP *= Math.exp(-dt * 4.0);
-          }
+          if (!dragging) { heartYaw += dt * 0.28 + heartVelY; heartPitch += heartVelP; heartPitch = lerp(heartPitch, 0.08, dt * 0.6); heartVelY *= Math.exp(-dt * 4.0); heartVelP *= Math.exp(-dt * 4.0); }
           const beatPreview = evalHeartbeat(totalTime, 0);
           paintHeartBackdrop(totalTime, [132, 16, 52], 0.16 + 0.07 * beatPreview.lub);
           const beat = HeartWebGL.renderHeroHeart(totalTime, heartYaw, heartPitch, 1.0, 1.0, 0.74);
           if (beat) AudioEngine.tickHeartbeat(beat.cycle);
           if (actTime > 1.8) setCue('kalbe dokun');
+          AudioEngine.tickScore(dt, 'heart');
         } else if (act === ACT_PLUNGE) {
-          const dur = 3.55;
-          const p = clamp(actTime / dur, 0, 1);
-          const bgCol = p < 0.45 ? [24, 62, 148] : [132, 16, 72];
-          paintHeartBackdrop(totalTime, bgCol, 0.18 * (1 - smoothstep(0.82, 1.0, p)));
+          const p = clamp(actTime / 3.55, 0, 1);
+          paintHeartBackdrop(totalTime, p < 0.45 ? [24, 62, 148] : [132, 16, 72], 0.18 * (1 - smoothstep(0.82, 1.0, p)));
           HeartWebGL.renderPlunge(p, plungeStartYaw, plungeStartPitch, totalTime);
           if (p >= 1) enterAct(ACT_BOUQUET);
         } else if (act === ACT_BOUQUET) {
-          if (!dragging) {
-            bqYaw += bqVelY;
-            bqPitch = lerp(bqPitch, 0.08, dt * 0.8);
-            bqVelY *= Math.exp(-dt * 4.0);
-          }
-          const showcaseYaw = bqYaw + Math.sin(actTime * 0.34) * 0.44;
-          const openCount = BouquetScene.render(actTime, dt, showcaseYaw, bqPitch);
-          if (actTime > 3.2 || openCount >= 1) showDedication();
-          AudioEngine.tickBouquetAmbient(nowMs);
+          if (!dragging) { bqYaw = clamp(bqYaw + bqVelY, -0.85, 0.85); bqPitch = lerp(bqPitch, 0.04, dt * 0.8); bqVelY *= Math.exp(-dt * 4.0); }
+          BouquetScene.render(actTime, dt, bqYaw, bqPitch);
+          if (actTime > 4.2) showPlacard(false);
+          updatePlacardTransform();
+          AudioEngine.tickScore(dt, 'bouquet');
         }
 
         requestAnimationFrame(frame);
@@ -3626,7 +3783,7 @@
       if (initAct && [ACT_TREE, ACT_HEART, ACT_PLUNGE, ACT_BOUQUET].includes(initAct)) {
         enterAct(initAct);
         actTime = initT;
-        if (initAct === ACT_BOUQUET && initT >= 3.2) showDedication();
+        if (initAct === ACT_BOUQUET && initT >= 4.2) showPlacard(true);
         if (initAct === ACT_TREE && initT > 0) totalTime = initT;
       }
 
