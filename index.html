@@ -1526,6 +1526,7 @@
         // Offscreen RGBA8 bloom FBOs (universal compatibility on Windows/iOS/Android)
         let fboW = 1280, fboH = 800, bW = 320, bH = 200;
         let sceneFBO = null, sceneTex = null, sceneDepth = null;
+        let mosaicFBO = null, mosaicTex = null;
         let bloomFBOs = [null, null], bloomTexs = [null, null];
 
         function makeColorTex(w, h) {
@@ -1548,6 +1549,8 @@
           if (sceneFBO) gl.deleteFramebuffer(sceneFBO);
           if (sceneTex) gl.deleteTexture(sceneTex);
           if (sceneDepth) gl.deleteRenderbuffer(sceneDepth);
+          if (mosaicFBO) gl.deleteFramebuffer(mosaicFBO);
+          if (mosaicTex) gl.deleteTexture(mosaicTex);
           for (let i = 0; i < 2; i++) {
             if (bloomFBOs[i]) gl.deleteFramebuffer(bloomFBOs[i]);
             if (bloomTexs[i]) gl.deleteTexture(bloomTexs[i]);
@@ -1561,6 +1564,11 @@
           gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
           gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneTex, 0);
           gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, sceneDepth);
+
+          mosaicFBO = gl.createFramebuffer();
+          mosaicTex = makeColorTex(fboW, fboH);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, mosaicFBO);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mosaicTex, 0);
 
           for (let i = 0; i < 2; i++) {
             bloomTexs[i] = makeColorTex(bW, bH);
@@ -2628,7 +2636,867 @@
           runBloomComposite(lerp(0.76, 0.96, Math.sin(p * PI)), 1.0);
         }
 
-        return { ok: true, resize, clear, renderTreeHearts, renderHeroHeart, renderPlunge };
+
+        // =================================================================
+        // 5B. GPU 3D Micro-Pixel Mosaic Tulip Bouquet + 3D Snow Crystals
+        //     Shares this single WebGL2 context for rock-solid mobile 60fps
+        // =================================================================
+        const TULIP_VS = `#version 300 es
+          layout(location=0) in vec3 aPos;
+          layout(location=1) in vec3 aNorm;
+          layout(location=2) in vec3 aColor;
+          layout(location=3) in vec3 aPivot;
+          layout(location=4) in vec4 aMeta1; // x=delay, y=growthU, z=openMax, w=kind (0=tulip,1=leaf,2=stem,3=paper,4=bow,5=wax)
+          layout(location=5) in vec3 aMeta2; // openAxis (normalized tangent for hinge opening)
+
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          uniform mat4 uModel;
+          uniform float uTime;
+          uniform float uSunAmt;
+          uniform float uSunPulse;
+          uniform float uWindX;
+
+          out vec3 vColor;
+          out vec3 vNorm;
+          out vec3 vWorldPos;
+          out float vKind;
+          out float vAlpha;
+
+          vec3 rotAxis(vec3 v, vec3 k, float ang) {
+            float c = cos(ang), s = sin(ang);
+            return v * c + cross(k, v) * s + k * dot(k, v) * (1.0 - c);
+          }
+
+          float easeOut3(float x) {
+            float c = clamp(x, 0.0, 1.0);
+            float i = 1.0 - c;
+            return 1.0 - i * i * i;
+          }
+
+          void main() {
+            float delay = aMeta1.x;
+            float uG = aMeta1.y;
+            float openMax = aMeta1.z;
+            float kind = aMeta1.w;
+
+            float age = uTime - delay;
+            float grow = easeOut3(age / (kind > 1.5 && kind < 2.5 ? 0.72 : (kind < 0.5 ? 0.85 : 0.75)));
+            if (age <= 0.001) {
+              gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+              vAlpha = 0.0; vColor = aColor; vNorm = aNorm; vWorldPos = aPos; vKind = kind;
+              return;
+            }
+
+            vec3 pos = aPos;
+            vec3 nrm = aNorm;
+            float vis = clamp(grow * 1.4, 0.0, 1.0);
+
+            if (kind < 0.5) {
+              // Tulip petals hinge gracefully open around their base tangent as sun rises
+              float breath = 0.065 * sin(uTime * 0.92 + delay * 5.7) * uSunAmt;
+              float openAng = (0.04 + uSunAmt * 0.56 + breath + uSunPulse * 0.14) * openMax;
+              if (openMax > 0.01) {
+                vec3 rel = pos - aPivot;
+                pos = aPivot + rotAxis(rel, normalize(aMeta2), openAng);
+                nrm = rotAxis(nrm, normalize(aMeta2), openAng);
+              }
+              // Bud swell from tulip cup center
+              pos = aPivot + (pos - aPivot) * (0.28 + 0.72 * grow);
+              pos.x += sin(uTime * 1.1 + delay * 4.2) * 0.010 + uWindX * 0.014;
+            } else if (kind < 1.5) {
+              // Arching tulip leaves sprout upward along growthU
+              float gScale = clamp((grow - uG * 0.55) / 0.45, 0.0, 1.0);
+              pos = mix(aPivot, pos, easeOut3(grow));
+              pos.x += (sin(uTime * 1.3 + uG * 2.6 + delay * 3.1) * 0.014 + uWindX * 0.022) * uG;
+              vis = smoothstep(0.0, 0.25, gScale + 0.15);
+            } else if (kind < 2.5) {
+              // Stems shoot straight upward cleanly
+              float cut = smoothstep(uG - 0.08, uG + 0.04, grow * 1.06);
+              if (uG > grow * 1.06 + 0.02) vis = 0.0;
+              else vis = cut;
+              pos.x += uWindX * 0.010 * uG;
+            } else if (kind < 3.5) {
+              // Folded parchment wings unfold gracefully outward from waist
+              pos = mix(aPivot, pos, 0.35 + 0.65 * grow);
+              pos.x += uWindX * 0.009 * uG;
+            } else if (kind < 4.5) {
+              // Satin ribbon & bow tighten + gentle tail breeze
+              pos = mix(aPivot, pos, 0.55 + 0.45 * grow);
+              pos.x += (sin(uTime * 1.7 + aPos.y * 2.4) * 0.010 + uWindX * 0.016) * uG;
+            } else {
+              // Waxflower mini blossoms pop brightly out
+              pos = mix(aPivot, pos, 0.22 + 0.78 * grow);
+              pos.x += sin(uTime * 1.4 + delay * 6.0) * 0.008 + uWindX * 0.016;
+            }
+
+            vec4 wp = uModel * vec4(pos, 1.0);
+            vWorldPos = wp.xyz;
+            vNorm = normalize(mat3(uModel) * nrm);
+            vColor = aColor;
+            vKind = kind;
+            vAlpha = vis;
+            gl_Position = uProj * uView * wp;
+          }`;
+
+        const TULIP_FS = `#version 300 es
+          precision highp float;
+          in vec3 vColor;
+          in vec3 vNorm;
+          in vec3 vWorldPos;
+          in float vKind;
+          in float vAlpha;
+
+          uniform float uSunAmt;
+          uniform float uSunPulse;
+          uniform vec3 uCamPos;
+
+          out vec4 fragColor;
+
+          void main() {
+            if (vAlpha < 0.08) discard;
+            vec3 N = normalize(vNorm);
+            vec3 V = normalize(uCamPos - vWorldPos);
+            if (dot(N, V) < 0.0) N = -N;
+
+            vec3 L1 = normalize(vec3(-0.56, 0.72, 0.62));
+            vec3 L2 = normalize(vec3(0.68, 0.24, -0.44));
+            float raw1 = max(0.0, (dot(N, L1) + 0.28) / 1.28);
+            float d1 = pow(raw1, 1.28);
+            float d2 = max(0.0, (dot(N, L2) + 0.16) / 1.16);
+            float fres = pow(1.0 - max(0.0, dot(N, V)), 2.5);
+
+            // Subtle silk specular sheen on satin bow & tulip petal curve
+            vec3 H1 = normalize(L1 + V);
+            float ndh = max(0.0, dot(N, H1));
+            float spec = (vKind > 3.5 && vKind < 4.5) ? pow(ndh, 22.0) * 0.34 : (vKind < 0.5 ? pow(ndh, 14.0) * 0.14 : 0.06 * pow(ndh, 10.0));
+
+            float warm = 1.0 + uSunAmt * 0.16 * d1 + uSunPulse * 0.16;
+            float rimAmt = (vKind < 0.5 || (vKind > 4.5)) ? 0.20 : 0.10;
+            vec3 rimTint = mix(vec3(0.76, 0.86, 1.0), vec3(1.0, 0.86, 0.62), uSunAmt);
+
+            vec3 lit = vColor * vec3(
+              0.24 + 0.66 * d1 * warm + 0.11 * d2,
+              0.24 + 0.63 * d1 * warm + 0.12 * d2,
+              0.27 + 0.59 * d1 + 0.14 * d2
+            ) + rimTint * fres * rimAmt * (0.55 + 0.65 * uSunAmt) + vec3(spec * (0.9 + 0.2 * uSunAmt));
+
+            // Keep highlights velvety & saturated, never blown-out flat white
+            lit = lit / (1.0 + lit * 0.14);
+            fragColor = vec4(lit * vAlpha, vAlpha);
+          }`;
+
+        // Ultra-fine micro-pixel mosaic + embedded procedural 3x5 bitmap typography shader!
+        const MOSAIC_TYPO_FS = `#version 300 es
+          precision highp float;
+          in vec2 vUv;
+          uniform sampler2D uTex;
+          uniform vec2 uRes;
+          uniform float uCellPx;
+          out vec4 fragColor;
+
+          // 15-bit 3x5 crisp pixel font bitmasks (row 0 = top MSB)
+          int glyphMask(int idx) {
+            if (idx == 0) return 29842; // t
+            if (idx == 1) return 23407; // u
+            if (idx == 2) return 18727; // l
+            if (idx == 3) return 18722; // i (compact)
+            if (idx == 4) return 27508; // p
+            if (idx == 5) return 31207; // e
+            if (idx == 6) return 11245; // a
+            if (idx == 7) return 31140; // f
+            if (idx == 8) return 15814; // s
+            if (idx == 9) return 24557; // m
+            if (idx == 10) return 27501; // r
+            if (idx == 11) return 23549; // w
+            return 23213;                // x
+          }
+
+          int pickWordChar(vec3 rgb, ivec2 cell) {
+            float mx = max(rgb.r, max(rgb.g, rgb.b));
+            float mn = min(rgb.r, min(rgb.g, rgb.b));
+            float sat = mx > 0.001 ? (mx - mn) / mx : 0.0;
+            int step = int(mod(float(cell.x + cell.y * 3), 5.0));
+            if (rgb.g > rgb.r * 1.12 && rgb.g > rgb.b * 1.08 && sat > 0.18) {
+              // leaf / stem
+              if (step == 0) return 2;
+              if (step == 1) return 5;
+              if (step == 2) return 6;
+              if (step == 3) return 7;
+              return 8;
+            }
+            if (sat < 0.16) {
+              // paper / wax
+              if (step == 0) return 4;
+              if (step == 1) return 6;
+              if (step == 2) return 4;
+              if (step == 3) return 5;
+              return 10;
+            }
+            // tulip / bow
+            if (step == 0) return 0;
+            if (step == 1) return 1;
+            if (step == 2) return 2;
+            if (step == 3) return 3;
+            return 4;
+          }
+
+          void main() {
+            vec2 px = vUv * uRes;
+            vec2 cell = floor(px / uCellPx);
+            vec2 f = fract(px / uCellPx);
+            vec2 baseUv = (cell * uCellPx) / uRes;
+            vec2 stepUv = (uCellPx * 0.25) / uRes;
+
+            // 4-tap supersampled box average inside every micro-pixel cell
+            vec4 c = texture(uTex, baseUv + stepUv * vec2(1.0, 1.0))
+                   + texture(uTex, baseUv + stepUv * vec2(3.0, 1.0))
+                   + texture(uTex, baseUv + stepUv * vec2(1.0, 3.0))
+                   + texture(uTex, baseUv + stepUv * vec2(3.0, 3.0));
+            c *= 0.25;
+
+            if (c.a < 0.06) { fragColor = vec4(0.0); return; }
+
+            // Un-premultiply color cleanly so shading & glyph contrast stay crisp
+            vec3 col = clamp(c.rgb / max(0.001, c.a), 0.0, 1.0);
+
+            // Subtle crisp micro-tile woven bevel edge
+            float edge = step(0.11, f.x) * step(f.x, 0.89) * step(0.11, f.y) * step(f.y, 0.89);
+            col *= mix(0.91, 1.0, edge);
+
+            // Embedded crisp 3x5 micro-typography glyph inside each tile
+            vec2 gUv = (f - vec2(0.20, 0.16)) / vec2(0.60, 0.68);
+            if (gUv.x >= 0.0 && gUv.x < 1.0 && gUv.y >= 0.0 && gUv.y < 1.0) {
+              int gx = int(floor(gUv.x * 3.0));
+              int gy = 4 - int(floor(gUv.y * 5.0));
+              int bit = (4 - gy) * 3 + (2 - gx);
+              int mask = glyphMask(pickWordChar(col, ivec2(cell)));
+              if (((mask >> bit) & 1) == 1) {
+                float lum = dot(col, vec3(0.299, 0.587, 0.114));
+                col = lum > 0.56 ? col * 0.82 : min(vec3(1.0), col * 1.18 + vec3(0.04));
+              }
+            }
+
+            float a = smoothstep(0.06, 0.42, c.a);
+            fragColor = vec4(col * a, a);
+          }`;
+
+        // Native Retina-crisp 3D 6-fold crystalline snowflake & bokeh shader
+        const SNOW3D_VS = `#version 300 es
+          layout(location=0) in vec3 aSeed; // x=x0, y=y0, z=z0
+          layout(location=1) in vec3 aAttr; // x=size, y=speed, z=phase
+          layout(location=2) in float aKind; // 0=soft bokeh, 1=6-fold crystal, 2=golden sparkle
+
+          uniform float uTime;
+          uniform float uWindX;
+          uniform float uLayer; // 0=back, 1=front
+          uniform float uDpr;
+          uniform vec2 uCssRes;
+
+          out float vKind;
+          out float vAlpha;
+          out float vSpin;
+          out float vWarm;
+
+          void main() {
+            float isFront = aSeed.z >= 0.0 ? 1.0 : 0.0;
+            if (abs(isFront - uLayer) > 0.25) {
+              gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+              gl_PointSize = 0.0;
+              return;
+            }
+
+            float y = fract(aSeed.y - uTime * aAttr.y * 0.055);
+            float sway = sin(uTime * (0.55 + aAttr.y * 0.4) + aAttr.z) * (isFront > 0.5 ? 0.035 : 0.018);
+            float x = fract(aSeed.x + sway + uWindX * (isFront > 0.5 ? 0.022 : 0.008) * uTime * 0.14);
+            // Soft edge fade top & bottom
+            float edge = smoothstep(0.0, 0.08, y) * smoothstep(1.0, 0.90, y);
+
+            float ndcX = x * 2.0 - 1.0;
+            float ndcY = y * 2.0 - 1.0;
+            float baseSz = aAttr.x * (uCssRes.x < 640.0 ? 0.88 : 1.0);
+            float tw = 0.72 + 0.28 * sin(uTime * (aKind > 1.5 ? 3.8 : 2.1) + aAttr.z * 3.0);
+
+            gl_Position = vec4(ndcX, ndcY, 0.0, 1.0);
+            gl_PointSize = clamp(baseSz * uDpr, 1.5, 42.0);
+            vKind = aKind;
+            vAlpha = (isFront > 0.5 ? 0.88 : 0.48) * edge * tw;
+            vSpin = uTime * (0.35 + aAttr.y * 0.25) + aAttr.z;
+            vWarm = smoothstep(0.55, 1.0, y) * smoothstep(0.2, 0.7, 1.0 - x);
+          }`;
+
+        const SNOW3D_FS = `#version 300 es
+          precision highp float;
+          in float vKind;
+          in float vAlpha;
+          in float vSpin;
+          in float vWarm;
+
+          uniform float uSunAmt;
+          out vec4 fragColor;
+
+          void main() {
+            vec2 p = gl_PointCoord * 2.0 - 1.0;
+            float r = length(p);
+            if (r > 1.0) discard;
+
+            vec3 tint = mix(vec3(0.90, 0.95, 1.0), vec3(1.0, 0.92, 0.76), vWarm * uSunAmt * 0.6);
+
+            if (vKind > 1.5) {
+              // Delicate 4-point star sparkle
+              float d = abs(p.x) * abs(p.y);
+              float star = exp(-r * r * 14.0) + max(0.0, 1.0 - d * 90.0) * max(0.0, 1.0 - r);
+              float a = clamp(star * vAlpha, 0.0, 1.0);
+              fragColor = vec4(tint * a, a);
+            } else if (vKind > 0.5) {
+              // Crisp 6-fold dendritic winter snowflake crystal
+              float cs = cos(vSpin), sn = sin(vSpin);
+              vec2 q = vec2(p.x * cs - p.y * sn, p.x * sn + p.y * cs);
+              float ang = atan(q.y, q.x);
+              float sym = abs(cos(ang * 3.0));
+              float mainRay = smoothstep(0.18, 0.02, abs(sin(ang * 3.0)) * r) * (1.0 - smoothstep(0.75, 0.98, r));
+              float branch = smoothstep(0.14, 0.02, abs(fract(r * 3.4 - 0.1) - 0.5) * 0.45 + abs(sin(ang * 3.0)) * 0.32) * (1.0 - r);
+              float core = exp(-r * r * 16.0);
+              float shape = clamp(max(mainRay, branch * sym * 0.85) + core * 0.9, 0.0, 1.0);
+              float a = shape * vAlpha;
+              fragColor = vec4(tint * a, a);
+            } else {
+              // Soft luminous winter bokeh flake
+              float fall = pow(1.0 - r * r, 2.2);
+              float a = fall * vAlpha * 0.82;
+              fragColor = vec4(tint * a, a);
+            }
+          }`;
+
+        const tulipProg = linkProgram(TULIP_VS, TULIP_FS);
+        const mosaicProg = linkProgram(POST_VS, MOSAIC_TYPO_FS);
+        const snowProg = linkProgram(SNOW3D_VS, SNOW3D_FS);
+
+        function buildTulipBouquetGeometry() {
+          const rng = createRng(1506);
+          const WAIST_Y = -0.34;
+          const SLANT = 0.255;
+          const COS_SL = Math.cos(SLANT), SIN_SL = Math.sin(SLANT);
+
+          const slPt = (x, y, z) => {
+            const dy = y - WAIST_Y;
+            return [x * COS_SL + dy * SIN_SL, WAIST_Y - x * SIN_SL + dy * COS_SL, z];
+          };
+          const slDir = (nx, ny, nz) => normalize3(nx * COS_SL + ny * SIN_SL, -nx * SIN_SL + ny * COS_SL, nz);
+
+          const pos = [], nrm = [], col = [], piv = [], m1 = [], m2 = [];
+
+          const pushVert = (p, n, c, pv, meta1, ax) => {
+            const sp = slPt(p[0], p[1], p[2]);
+            const sn = slDir(n[0], n[1], n[2]);
+            const spv = slPt(pv[0], pv[1], pv[2]);
+            const sax = slDir(ax[0], ax[1], ax[2]);
+            pos.push(sp[0], sp[1], sp[2]);
+            nrm.push(sn[0], sn[1], sn[2]);
+            col.push(c[0] / 255, c[1] / 255, c[2] / 255);
+            piv.push(spv[0], spv[1], spv[2]);
+            m1.push(meta1[0], meta1[1], meta1[2], meta1[3]);
+            m2.push(sax[0], sax[1], sax[2]);
+          };
+
+          const pushQuad = (p00, p10, p11, p01, n00, n10, n11, n01, c00, c10, c11, c01, pv, meta1, ax) => {
+            pushVert(p00, n00, c00, pv, meta1, ax);
+            pushVert(p10, n10, c10, pv, meta1, ax);
+            pushVert(p11, n11, c11, pv, meta1, ax);
+            pushVert(p00, n00, c00, pv, meta1, ax);
+            pushVert(p11, n11, c11, pv, meta1, ax);
+            pushVert(p01, n01, c01, pv, meta1, ax);
+          };
+
+          const TULIP_COLS = [
+            { base: [176, 114, 14],  mid: [244, 196, 52],  tip: [255, 238, 134], core: [120, 62, 10] },
+            { base: [152, 34, 52],   mid: [238, 96, 98],   tip: [255, 178, 162], core: [96, 20, 32] },
+            { base: [126, 20, 72],   mid: [224, 82, 148],  tip: [255, 172, 210], core: [72, 12, 46] },
+            { base: [78, 36, 144],   mid: [164, 106, 232], tip: [224, 188, 255], core: [48, 20, 92] },
+            { base: [164, 52, 16],   mid: [244, 124, 48],  tip: [255, 198, 122], core: [96, 30, 10] },
+            { base: [148, 118, 112], mid: [222, 202, 196], tip: [250, 240, 234], core: [118, 72, 52] },
+            { base: [104, 12, 42],   mid: [204, 42, 84],   tip: [248, 128, 152], core: [56, 8, 22] }
+          ];
+
+          const specs = [
+            { x: -0.44, y: 0.24, z: 0.30, tx: -0.26, tz: 0.34, col: 0, sc: 0.245 },
+            { x: -0.20, y: 0.14, z: 0.39, tx: -0.10, tz: 0.42, col: 2, sc: 0.252 },
+            { x:  0.07, y: 0.16, z: 0.41, tx:  0.06, tz: 0.40, col: 1, sc: 0.258 },
+            { x:  0.34, y: 0.24, z: 0.33, tx:  0.22, tz: 0.36, col: 3, sc: 0.248 },
+            { x:  0.54, y: 0.38, z: 0.18, tx:  0.36, tz: 0.24, col: 4, sc: 0.236 },
+            { x: -0.52, y: 0.48, z: 0.08, tx: -0.34, tz: 0.16, col: 5, sc: 0.244 },
+            { x: -0.26, y: 0.42, z: 0.18, tx: -0.16, tz: 0.22, col: 3, sc: 0.256 },
+            { x:  0.02, y: 0.44, z: 0.20, tx:  0.02, tz: 0.22, col: 0, sc: 0.262 },
+            { x:  0.29, y: 0.48, z: 0.13, tx:  0.18, tz: 0.16, col: 6, sc: 0.252 },
+            { x:  0.50, y: 0.60, z: -0.02, tx: 0.32, tz: 0.04, col: 5, sc: 0.240 },
+            { x: -0.38, y: 0.68, z: -0.12, tx: -0.24, tz: -0.08, col: 1, sc: 0.248 },
+            { x: -0.13, y: 0.72, z: -0.14, tx: -0.08, tz: -0.08, col: 4, sc: 0.254 },
+            { x:  0.14, y: 0.74, z: -0.15, tx:  0.08, tz: -0.10, col: 3, sc: 0.254 },
+            { x:  0.37, y: 0.72, z: -0.14, tx:  0.24, tz: -0.08, col: 0, sc: 0.246 },
+            { x:  0.00, y: 0.58, z: -0.02, tx:  0.00, tz: 0.08, col: 2, sc: 0.252 }
+          ];
+
+          // 1) 15 Sculptural 3D Cupped Tulips + Inner Stamens + Stems
+          specs.forEach((sp, i) => {
+            const d = normalize3(sp.tx, 1.0, sp.tz);
+            const b = makeBasisFromUp(d[0], d[1], d[2], rng() * TAU);
+            const pal = TULIP_COLS[sp.col];
+            const delay = 0.95 + i * 0.10;
+            const sc = sp.sc;
+            const origin = [sp.x, sp.y, sp.z];
+            const loc = (lx, ly, lz) => [
+              origin[0] + b[0] * lx + b[3] * ly + b[6] * lz,
+              origin[1] + b[1] * lx + b[4] * ly + b[7] * lz,
+              origin[2] + b[2] * lx + b[5] * ly + b[8] * lz
+            ];
+            const locD = (lx, ly, lz) => normalize3(
+              b[0] * lx + b[3] * ly + b[6] * lz,
+              b[1] * lx + b[4] * ly + b[7] * lz,
+              b[2] * lx + b[5] * ly + b[8] * lz
+            );
+
+            // Solid shaded inner cup base cap (prevents dark gaps)
+            const cRad = 0.20 * sc;
+            for (let s = 0; s < 10; s++) {
+              const a0 = (s / 10) * TAU, a1 = ((s + 1) / 10) * TAU;
+              const p0 = loc(0, -0.04 * sc, 0);
+              const p1 = loc(Math.cos(a0) * cRad, 0.24 * sc, Math.sin(a0) * cRad);
+              const p2 = loc(Math.cos(a1) * cRad, 0.24 * sc, Math.sin(a1) * cRad);
+              const nn = locD(0, 1, 0);
+              const dark = [pal.core[0] * 0.9, pal.core[1] * 0.9, pal.core[2] * 0.9];
+              const m = [delay, 0.5, 0.0, 0.0];
+              pushVert(p0, nn, dark, origin, m, [1, 0, 0]);
+              pushVert(p1, nn, pal.base, origin, m, [1, 0, 0]);
+              pushVert(p2, nn, pal.base, origin, m, [1, 0, 0]);
+            }
+
+            // 6 Golden stamen anthers inside each tulip heart
+            for (let st = 0; st < 6; st++) {
+              const a = (st / 6) * TAU + 0.25;
+              const sr = 0.075 * sc;
+              const bx = Math.cos(a) * sr, bz = Math.sin(a) * sr;
+              const p0 = loc(bx - 0.014 * sc, 0.08 * sc, bz);
+              const p1 = loc(bx + 0.014 * sc, 0.08 * sc, bz);
+              const p2 = loc(bx + 0.018 * sc, 0.42 * sc, bz);
+              const p3 = loc(bx - 0.018 * sc, 0.42 * sc, bz);
+              const nn = locD(Math.cos(a), 0.3, Math.sin(a));
+              pushQuad(p0, p1, p2, p3, nn, nn, nn, nn, [186, 128, 22], [186, 128, 22], [255, 222, 86], [255, 222, 86], origin, [delay + 0.2, 0.5, 0.0, 0.0], [1, 0, 0]);
+            }
+
+            // 6 Spoon-curved true 3D overlapping oval petals (12 x 7 quads each!)
+            for (let p = 0; p < 6; p++) {
+              const isOuter = p >= 3;
+              const ang = (p % 3) * (TAU / 3) + (isOuter ? PI / 3 : 0);
+              const ca = Math.cos(ang), sa = Math.sin(ang);
+              const tx = -sa, tz = ca;
+              const hingeAxis = locD(tx, 0, tz);
+              const pBase = loc(ca * (isOuter ? 0.11 : 0.065) * sc, -0.04 * sc, sa * (isOuter ? 0.11 : 0.065) * sc);
+              const baseTilt = isOuter ? 0.26 : 0.13;
+              const openMax = isOuter ? 1.05 : 0.72;
+              const NU = 12, NV = 7;
+
+              const evalP = (u, v) => {
+                const wProf = Math.sin(Math.pow(u, 0.74) * PI * 0.96) * (0.56 + 0.08 * (1 - u));
+                const cupR = (0.14 + 0.36 * Math.sin(u * PI * 0.88)) * (isOuter ? 1.08 : 0.94);
+                const rad = (isOuter ? 0.11 : 0.065) + cupR * Math.cos(baseTilt) + u * Math.sin(baseTilt) * 0.58 - (u > 0.78 ? (u - 0.78) * 0.14 : 0);
+                const arc = v * wProf;
+                const bowlIn = v * v * 0.15;
+                const rEff = (rad - bowlIn) * sc;
+                const yEff = (u * 0.98 - 0.16 * (1 - u) * (1 - u)) * sc;
+                const lx = ca * rEff + tx * arc * sc;
+                const lz = sa * rEff + tz * arc * sc;
+                const vein = 1.0 + 0.055 * Math.sin(v * PI * 5.0) * Math.sin(u * PI);
+                const baseCol = u < 0.42
+                  ? mixColor(pal.base, pal.mid, u / 0.42)
+                  : mixColor(pal.mid, pal.tip, (u - 0.42) / 0.58);
+                return {
+                  p: loc(lx, yEff, lz),
+                  n: locD(ca * (0.88 - 0.2 * u) + tx * v * 0.46, 0.22 + 0.28 * u, sa * (0.88 - 0.2 * u) + tz * v * 0.46),
+                  c: [baseCol[0] * vein, baseCol[1] * vein, baseCol[2] * vein]
+                };
+              };
+
+              for (let iu = 0; iu < NU; iu++) {
+                const u0 = iu / NU, u1 = (iu + 1) / NU;
+                for (let iv = 0; iv < NV; iv++) {
+                  const v0 = (iv / NV) * 2 - 1, v1 = ((iv + 1) / NV) * 2 - 1;
+                  const a00 = evalP(u0, v0), a10 = evalP(u1, v0), a11 = evalP(u1, v1), a01 = evalP(u0, v1);
+                  pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pBase, [delay, u0, openMax, 0.0], hingeAxis);
+                }
+              }
+            }
+
+            // Smooth curved 3D cylindrical stem (8 x 16 quads)
+            const footX = ((i % 5) - 2) * 0.052 + (rng() - 0.5) * 0.016;
+            const footZ = (Math.floor(i / 5) - 1) * 0.036 + 0.04;
+            const waistX = ((i % 5) - 2) * 0.019;
+            const waistZ = (Math.floor(i / 5) - 1) * 0.014 + 0.055;
+            const sRad = 0.0185;
+            const stCenter = (u) => {
+              if (u < 0.42) {
+                const k = u / 0.42;
+                return [lerp(footX, waistX, k), lerp(-1.02, WAIST_Y, k), lerp(footZ, waistZ, k)];
+              }
+              const k = (u - 0.42) / 0.58;
+              return [lerp(waistX, sp.x, Math.pow(k, 1.12)), lerp(WAIST_Y, sp.y - 0.04, k), lerp(waistZ, sp.z, Math.pow(k, 1.08))];
+            };
+            const stDelay = 0.35 + i * 0.04;
+            const NS = 16, NA = 8;
+            for (let is = 0; is < NS; is++) {
+              const u0 = is / NS, u1 = (is + 1) / NS;
+              const c0 = stCenter(u0), c1 = stCenter(u1);
+              const col0 = mixColor([22, 68, 34], [78, 166, 78], 0.35 + 0.65 * u0);
+              const col1 = mixColor([22, 68, 34], [78, 166, 78], 0.35 + 0.65 * u1);
+              for (let ia = 0; ia < NA; ia++) {
+                const a0 = (ia / NA) * TAU, a1 = ((ia + 1) / NA) * TAU;
+                const n0 = [Math.cos(a0), 0.12, Math.sin(a0)], n1 = [Math.cos(a1), 0.12, Math.sin(a1)];
+                pushQuad(
+                  [c0[0] + n0[0] * sRad, c0[1], c0[2] + n0[2] * sRad],
+                  [c1[0] + n0[0] * sRad, c1[1], c1[2] + n0[2] * sRad],
+                  [c1[0] + n1[0] * sRad, c1[1], c1[2] + n1[2] * sRad],
+                  [c0[0] + n1[0] * sRad, c0[1], c0[2] + n1[2] * sRad],
+                  n0, n0, n1, n1, col0, col1, col1, col0,
+                  [footX, -1.0, footZ], [stDelay, u0, 0.0, 2.0], [1, 0, 0]
+                );
+              }
+            }
+          });
+
+          // 2) 18 Broad Arching 3D Lanceolate Tulip Leaves
+          for (let i = 0; i < 18; i++) {
+            const az = (i / 18) * TAU + 0.18 + (rng() - 0.5) * 0.24;
+            const len = 0.72 + rng() * 0.38;
+            const maxW = 0.088 + rng() * 0.036;
+            const flare = 0.30 + rng() * 0.32;
+            const arch = 0.15 + rng() * 0.16;
+            const startY = WAIST_Y + 0.02 + rng() * 0.08;
+            const sa = Math.sin(az), ca = Math.cos(az);
+            const tx = ca, tz = -sa;
+            const pv = [sa * 0.08, startY, ca * 0.08];
+            const delay = 0.55 + i * 0.045;
+            const NU = 14, NV = 5;
+            const evalL = (u, v) => {
+              const w = maxW * Math.sin(Math.pow(u, 0.68) * PI) * (1 - 0.12 * u);
+              const r = 0.09 + flare * Math.pow(u, 1.04) + arch * u * u;
+              const y = startY + len * Math.pow(u, 0.86) - 0.16 * u * u * u;
+              const keel = 0.028 * Math.abs(v) * Math.sin(u * PI);
+              return {
+                p: [sa * r + tx * (v * w) - sa * keel, y, ca * r + tz * (v * w) - ca * keel],
+                n: normalize3(sa * 0.82 + tx * v * 0.42, 0.38 + (1 - u) * 0.18, ca * 0.82 + tz * v * 0.42),
+                c: mixColor([22, 74, 38], [122, 206, 98], clamp(0.20 + 0.64 * u + 0.16 * (1 - Math.abs(v)), 0, 1))
+              };
+            };
+            for (let iu = 0; iu < NU; iu++) {
+              const u0 = iu / NU, u1 = (iu + 1) / NU;
+              for (let iv = 0; iv < NV; iv++) {
+                const v0 = (iv / NV) * 2 - 1, v1 = ((iv + 1) / NV) * 2 - 1;
+                const a00 = evalL(u0, v0), a10 = evalL(u1, v0), a11 = evalL(u1, v1), a01 = evalL(u0, v1);
+                pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pv, [delay, u0, 0.0, 1.0], [1, 0, 0]);
+              }
+            }
+          }
+
+          // 3) 5 Real 3D Origami Folded Frosted-Parchment Florist Sheets (Open Front!)
+          const sheets = [
+            { az0: 214 * DEG, az1: 278 * DEG, topY: 0.90, botY: WAIST_Y - 0.14, rTop: 0.74, rBot: 0.16, peak: 0.25, fold: 0.052, shade: [198, 188, 182], delay: 1.45 },
+            { az0: 158 * DEG, az1: 222 * DEG, topY: 0.98, botY: WAIST_Y - 0.16, rTop: 0.72, rBot: 0.15, peak: 0.19, fold: 0.044, shade: [176, 168, 172], delay: 1.60 },
+            { az0: 108 * DEG, az1: 168 * DEG, topY: 0.94, botY: WAIST_Y - 0.16, rTop: 0.72, rBot: 0.15, peak: 0.20, fold: 0.046, shade: [188, 180, 178], delay: 1.74 },
+            { az0: 54 * DEG,  az1: 118 * DEG, topY: 0.80, botY: WAIST_Y - 0.12, rTop: 0.70, rBot: 0.15, peak: 0.17, fold: 0.044, shade: [168, 162, 166], delay: 1.88 },
+            { az0: 50 * DEG,  az1: 310 * DEG, topY: WAIST_Y + 0.02, botY: -0.98, rTop: 0.128, rBot: 0.30, peak: 0.03, fold: 0.026, shade: [182, 174, 172], delay: 2.02 }
+          ];
+          sheets.forEach((sh, si) => {
+            const NU = si === 4 ? 32 : 24, NV = si === 4 ? 16 : 22;
+            const pv = [0, WAIST_Y, 0];
+            const evalS = (u, v) => {
+              const az = lerp(sh.az0, sh.az1, u), sa = Math.sin(az), ca = Math.cos(az);
+              const peakEnv = Math.sin(u * PI);
+              const crease = Math.sin(u * PI * (si === 4 ? 5 : 2)) * sh.fold;
+              const r = lerp(sh.rBot, sh.rTop, Math.pow(v, 0.88)) + crease * v;
+              const y = lerp(sh.botY, sh.topY + sh.peak * peakEnv, v);
+              const edgeLit = (v > 0.94 || Math.abs(u - 0.5) > 0.46) ? 1.12 : 1.0;
+              const cs = 0.82 + 0.22 * (0.5 + 0.5 * Math.cos(u * PI * 2));
+              return {
+                p: [sa * r, y, ca * r],
+                n: normalize3(sa + Math.cos(az) * 0.28 * Math.cos(u * PI * 2), 0.24 * v, ca - Math.sin(az) * 0.28 * Math.cos(u * PI * 2)),
+                c: [sh.shade[0] * cs * edgeLit, sh.shade[1] * cs * edgeLit, sh.shade[2] * cs * edgeLit]
+              };
+            };
+            for (let iu = 0; iu < NU; iu++) {
+              const u0 = iu / NU, u1 = (iu + 1) / NU;
+              for (let iv = 0; iv < NV; iv++) {
+                const v0 = iv / NV, v1 = (iv + 1) / NV;
+                const a00 = evalS(u0, v0), a10 = evalS(u1, v0), a11 = evalS(u1, v1), a01 = evalS(u0, v1);
+                pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pv, [sh.delay, v0, 0.0, 3.0], [1, 0, 0]);
+              }
+            }
+          });
+
+          // 4) Sculpted 3D Coral-Rose Satin Ribbon Band, Knot, 2 Bow Loops & 2 Swaying Tails
+          const bPal = [[142, 42, 66], [224, 108, 134], [252, 194, 204]];
+          const bPv = [0, WAIST_Y, 0.14];
+          // Waist band
+          for (let ia = 0; ia < 36; ia++) {
+            const a0 = (ia / 36) * TAU, a1 = ((ia + 1) / 36) * TAU;
+            const r = 0.138;
+            pushQuad(
+              [Math.sin(a0) * r, WAIST_Y - 0.042, Math.cos(a0) * r + 0.025],
+              [Math.sin(a1) * r, WAIST_Y - 0.042, Math.cos(a1) * r + 0.025],
+              [Math.sin(a1) * r, WAIST_Y + 0.042, Math.cos(a1) * r + 0.025],
+              [Math.sin(a0) * r, WAIST_Y + 0.042, Math.cos(a0) * r + 0.025],
+              [Math.sin(a0), 0, Math.cos(a0)], [Math.sin(a1), 0, Math.cos(a1)], [Math.sin(a1), 0, Math.cos(a1)], [Math.sin(a0), 0, Math.cos(a0)],
+              bPal[0], bPal[0], bPal[1], bPal[1], bPv, [2.2, 0.2, 0.0, 4.0], [1, 0, 0]
+            );
+          }
+          // Plump center knot
+          for (let iu = 0; iu < 10; iu++) {
+            const u0 = (iu / 10) * PI - PI * 0.5, u1 = ((iu + 1) / 10) * PI - PI * 0.5;
+            for (let iv = 0; iv < 8; iv++) {
+              const v0 = (iv / 8) * PI - PI * 0.5, v1 = ((iv + 1) / 8) * PI - PI * 0.5;
+              const kp = (u, v) => [0.048 * Math.sin(u) * Math.cos(v), WAIST_Y + 0.046 * Math.sin(v), 0.16 + 0.042 * Math.cos(u) * Math.cos(v)];
+              const p00 = kp(u0, v0), p10 = kp(u1, v0), p11 = kp(u1, v1), p01 = kp(u0, v1);
+              const kn = normalize3(p00[0], p00[1] - WAIST_Y, p00[2] - 0.12);
+              const kc = mixColor(bPal[1], bPal[2], Math.max(0, kn[2]) * 0.78);
+              pushQuad(p00, p10, p11, p01, kn, kn, kn, kn, kc, kc, kc, kc, bPv, [2.32, 0.2, 0.0, 4.0], [1, 0, 0]);
+            }
+          }
+          // Two bow loops + swallowtail tails
+          for (const side of [-1, 1]) {
+            const lp = (u, w) => {
+              const lb = Math.sin(u * 0.5);
+              const hw = 0.038 * (0.35 + 0.65 * lb);
+              return [side * (0.024 + 0.22 * Math.pow(lb, 0.78)), WAIST_Y + 0.092 * Math.sin(u) * Math.pow(lb, 0.6) + w * hw, 0.15 + 0.088 * Math.pow(lb, 0.82) + w * hw * 0.25, lb];
+            };
+            for (let iu = 0; iu < 28; iu++) {
+              const u0 = (iu / 28) * TAU, u1 = ((iu + 1) / 28) * TAU;
+              const a = lp(u0, -1), b1 = lp(u1, -1), c1 = lp(u1, 1), d1 = lp(u0, 1);
+              const n = normalize3(side * 0.35, 0.25, 0.88);
+              const lc = mixColor(bPal[0], bPal[2], clamp(0.28 + 0.62 * a[3], 0, 1));
+              pushQuad(a.slice(0, 3), b1.slice(0, 3), c1.slice(0, 3), d1.slice(0, 3), n, n, n, n, lc, lc, lc, lc, bPv, [2.38, a[3], 0.0, 4.0], [1, 0, 0]);
+            }
+            const tp = (u, w) => [side * (0.058 + 0.17 * Math.pow(u, 0.85) + 0.036 * Math.sin(u * 4.5)) + w * (0.026 + 0.015 * u), lerp(WAIST_Y - 0.02, WAIST_Y - 0.45, u), 0.165 + 0.06 * u + 0.015 * Math.cos(u * 4.2)];
+            for (let iu = 0; iu < 18; iu++) {
+              const u0 = iu / 18, u1 = (iu + 1) / 18;
+              const n = normalize3(side * 0.2, 0.12, 0.96);
+              const tc = mixColor(bPal[0], bPal[1], 0.45 + 0.45 * Math.cos(u0 * 4.2));
+              pushQuad(tp(u0, -1), tp(u1, -1), tp(u1, 1), tp(u0, 1), n, n, n, n, tc, tc, tc, tc, bPv, [2.50, u0, 0.0, 4.0], [1, 0, 0]);
+            }
+          }
+
+          // 5) 42 Delicate 3D White & Soft-Blush 5-Petal Waxflower Sprigs
+          for (let i = 0; i < 42; i++) {
+            const az = (i / 42) * TAU + (rng() - 0.5) * 0.26;
+            const ring = i % 3;
+            const r = ring === 0 ? 0.62 + rng() * 0.18 : ring === 1 ? 0.45 + rng() * 0.16 : 0.22 + rng() * 0.18;
+            const y = ring === 0 ? 0.34 + rng() * 0.54 : ring === 1 ? 0.52 + rng() * 0.40 : 0.68 + rng() * 0.26;
+            const wx = Math.sin(az) * r * 1.10, wy = y, wz = Math.cos(az) * r * 0.74 + (ring === 1 ? 0.12 : 0.0);
+            const wfPv = [wx * 0.72, wy - 0.16, wz * 0.72];
+            const wfDelay = 2.15 + rng() * 1.10;
+            const blush = rng() < 0.36;
+            const pCol = blush ? [255, 224, 236] : [255, 252, 248];
+            const wfDir = normalize3(Math.sin(az) * 0.45, 0.52, Math.cos(az) * 0.65 + 0.3);
+            const wb = makeBasisFromUp(wfDir[0], wfDir[1], wfDir[2], rng() * TAU);
+            const wl = (lx, ly, lz) => [wx + wb[0] * lx + wb[3] * ly + wb[6] * lz, wy + wb[1] * lx + wb[4] * ly + wb[7] * lz, wz + wb[2] * lx + wb[5] * ly + wb[8] * lz];
+            for (let k = 0; k < 5; k++) {
+              const a = (k / 5) * TAU;
+              const ca = Math.cos(a), sa = Math.sin(a), tx = -sa, tz = ca;
+              const rLen = 0.048 + rng() * 0.012;
+              const p0 = wl(ca * 0.010, 0.0, sa * 0.010);
+              const p1 = wl(ca * rLen * 0.62 - tx * 0.018, 0.008, sa * rLen * 0.62 - tz * 0.018);
+              const p2 = wl(ca * rLen, 0.002, sa * rLen);
+              const p3 = wl(ca * rLen * 0.62 + tx * 0.018, 0.008, sa * rLen * 0.62 + tz * 0.018);
+              pushQuad(p0, p1, p2, p3, wfDir, wfDir, wfDir, wfDir, [242, 214, 128], pCol, pCol, pCol, wfPv, [wfDelay, 1.0, 0.0, 5.0], [1, 0, 0]);
+            }
+          }
+
+          const vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          const bind = (loc, data, size) => {
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+          };
+          bind(0, pos, 3); bind(1, nrm, 3); bind(2, col, 3); bind(3, piv, 3); bind(4, m1, 4); bind(5, m2, 3);
+          gl.bindVertexArray(null);
+          return { vao, count: pos.length / 3 };
+        }
+
+        function buildSnow3DVAO() {
+          const rng = createRng(9944);
+          const sPos = [], sAttr = [], sKind = [];
+          for (let i = 0; i < 220; i++) {
+            const isFront = i >= 95;
+            const kind = i % 11 === 0 ? 2.0 : (isFront && i % 3 === 0 ? 1.0 : 0.0);
+            sPos.push(rng(), rng(), isFront ? 1.0 : -1.0);
+            sAttr.push(
+              kind > 1.5 ? (10 + rng() * 10) : (kind > 0.5 ? (9 + rng() * 10) : (isFront ? (3.5 + rng() * 5.2) : (2.2 + rng() * 3.2))),
+              isFront ? (0.78 + rng() * 0.85) : (0.42 + rng() * 0.48),
+              rng() * TAU
+            );
+            sKind.push(kind);
+          }
+          const vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          const bind = (loc, arr, size) => {
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+          };
+          bind(0, sPos, 3); bind(1, sAttr, 3); bind(2, sKind, 1);
+          gl.bindVertexArray(null);
+          return { vao, count: sPos.length / 3 };
+        }
+
+        const tulipGeo = buildTulipBouquetGeometry();
+        const snow3D = buildSnow3DVAO();
+        let lastTulipPlacard = { x: 640, y: 580, rotZ: -2.2, rotY: 0, rotX: 0 };
+
+        function renderTulipBouquet(time, userYaw, userPitch, windX, sunPulse) {
+          const cssW = window.innerWidth || 1024;
+          const cssH = window.innerHeight || 700;
+          const dprNow = Math.min(window.devicePixelRatio || 1, 2);
+          const aspect = fboW / Math.max(1, fboH);
+          const isPort = aspect < 0.78;
+          const fov = (isPort ? 46 : 42) * DEG;
+          const tanHalfV = Math.tan(fov * 0.5);
+          const baseDistH = 1.18 / Math.max(0.24, tanHalfV * aspect);
+          const camDist = Math.max(isPort ? 4.50 : 3.56, baseDistH);
+          const lookX = isPort ? 0.18 : 0.04;
+          const camY = isPort ? -0.04 : -0.04;
+
+          const yaw = userYaw + Math.sin(time * 0.34) * 0.14 + windX * 0.06;
+          const pitch = clamp(userPitch, -0.26, 0.42);
+          const sunAmt = smoothstep(3.8, 7.0, time);
+
+          const proj = mat4Perspective(fov, aspect, 0.08, 40.0);
+          const camX = lookX + Math.sin(yaw) * Math.cos(pitch) * camDist;
+          const camYc = camY + Math.sin(pitch) * camDist;
+          const camZ = Math.cos(yaw) * Math.cos(pitch) * camDist;
+          const view = mat4LookAt(camX, camYc, camZ, lookX, camY, 0, 0, 1, 0);
+          const model = mat4ModelRTS(0, 0, 0, 0, 0, 0, 1.0);
+
+          // 1) High-poly 3D tulip bouquet -> sceneFBO
+          beginScenePass();
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+          gl.useProgram(tulipProg);
+          gl.uniformMatrix4fv(gl.getUniformLocation(tulipProg, 'uProj'), false, proj);
+          gl.uniformMatrix4fv(gl.getUniformLocation(tulipProg, 'uView'), false, view);
+          gl.uniformMatrix4fv(gl.getUniformLocation(tulipProg, 'uModel'), false, model);
+          gl.uniform1f(gl.getUniformLocation(tulipProg, 'uTime'), time);
+          gl.uniform1f(gl.getUniformLocation(tulipProg, 'uSunAmt'), sunAmt);
+          gl.uniform1f(gl.getUniformLocation(tulipProg, 'uSunPulse'), sunPulse);
+          gl.uniform1f(gl.getUniformLocation(tulipProg, 'uWindX'), windX);
+          gl.uniform3f(gl.getUniformLocation(tulipProg, 'uCamPos'), camX, camYc, camZ);
+          gl.bindVertexArray(tulipGeo.vao);
+          gl.drawArrays(gl.TRIANGLES, 0, tulipGeo.count);
+
+          // 2) Ultra-fine micro-pixel mosaic + embedded procedural 3x5 typography -> mosaicFBO
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.BLEND);
+          gl.bindVertexArray(quadVAO);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, mosaicFBO);
+          gl.viewport(0, 0, fboW, fboH);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          const cellCss = clamp(Math.min(cssW, cssH) / (isPort ? 132.0 : 168.0), 2.8, 4.2);
+          gl.useProgram(mosaicProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+          gl.uniform1i(gl.getUniformLocation(mosaicProg, 'uTex'), 0);
+          gl.uniform2f(gl.getUniformLocation(mosaicProg, 'uRes'), fboW, fboH);
+          gl.uniform1f(gl.getUniformLocation(mosaicProg, 'uCellPx'), cellCss * dprNow);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          // 3) Subtle quarter-res dual-pass bloom from mosaicTex
+          gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFBOs[0]);
+          gl.viewport(0, 0, bW, bH);
+          gl.useProgram(brightProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, mosaicTex);
+          gl.uniform1i(gl.getUniformLocation(brightProg, 'uTex'), 0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          gl.useProgram(blurProg);
+          const dirLoc = gl.getUniformLocation(blurProg, 'uDir');
+          gl.uniform1i(gl.getUniformLocation(blurProg, 'uTex'), 0);
+          for (let pass = 0; pass < 2; pass++) {
+            const mul = pass === 0 ? 1.0 : 2.0;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFBOs[1]);
+            gl.bindTexture(gl.TEXTURE_2D, bloomTexs[0]);
+            gl.uniform2f(dirLoc, mul / bW, 0);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFBOs[0]);
+            gl.bindTexture(gl.TEXTURE_2D, bloomTexs[1]);
+            gl.uniform2f(dirLoc, 0, mul / bH);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          }
+
+          // 4) Default framebuffer: back snow -> micro-pixel bouquet + bloom -> front snow!
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.viewport(0, 0, fboW, fboH);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.useProgram(snowProg);
+          gl.uniform1f(gl.getUniformLocation(snowProg, 'uTime'), time);
+          gl.uniform1f(gl.getUniformLocation(snowProg, 'uWindX'), windX);
+          gl.uniform1f(gl.getUniformLocation(snowProg, 'uDpr'), dprNow);
+          gl.uniform2f(gl.getUniformLocation(snowProg, 'uCssRes'), cssW, cssH);
+          gl.uniform1f(gl.getUniformLocation(snowProg, 'uSunAmt'), sunAmt);
+          gl.uniform1f(gl.getUniformLocation(snowProg, 'uLayer'), 0.0);
+          gl.bindVertexArray(snow3D.vao);
+          gl.drawArrays(gl.POINTS, 0, snow3D.count);
+
+          gl.bindVertexArray(quadVAO);
+          gl.useProgram(compProg);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, mosaicTex);
+          gl.uniform1i(gl.getUniformLocation(compProg, 'uScene'), 0);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, bloomTexs[0]);
+          gl.uniform1i(gl.getUniformLocation(compProg, 'uBloom'), 1);
+          gl.uniform1f(gl.getUniformLocation(compProg, 'uBloomStrength'), 0.22 + 0.14 * sunAmt);
+          gl.uniform1f(gl.getUniformLocation(compProg, 'uOpacity'), 1.0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+          gl.useProgram(snowProg);
+          gl.uniform1f(gl.getUniformLocation(snowProg, 'uLayer'), 1.0);
+          gl.bindVertexArray(snow3D.vao);
+          gl.drawArrays(gl.POINTS, 0, snow3D.count);
+          gl.bindVertexArray(null);
+
+          // 5) Project lower-front stem anchor for the 3D-perspective-synced florist placard
+          const WY = -0.34, SL = 0.255;
+          const dy = -0.78 - WY;
+          const wx = dy * Math.sin(SL), wy = WY + dy * Math.cos(SL), wz = 0.30;
+          const vp = [
+            view[0] * wx + view[4] * wy + view[8] * wz + view[12],
+            view[1] * wx + view[5] * wy + view[9] * wz + view[13],
+            view[2] * wx + view[6] * wy + view[10] * wz + view[14],
+            view[3] * wx + view[7] * wy + view[11] * wz + view[15]
+          ];
+          const cw = proj[3] * vp[0] + proj[7] * vp[1] + proj[11] * vp[2] + proj[15] * vp[3];
+          const ndcX = (proj[0] * vp[0] + proj[4] * vp[1] + proj[8] * vp[2] + proj[12] * vp[3]) / Math.max(0.01, cw);
+          const ndcY = (proj[1] * vp[0] + proj[5] * vp[1] + proj[9] * vp[2] + proj[13] * vp[3]) / Math.max(0.01, cw);
+          lastTulipPlacard = {
+            x: clamp((ndcX * 0.5 + 0.5) * cssW, cssW * 0.22, cssW * 0.78),
+            y: clamp((0.5 - ndcY * 0.5) * cssH, cssH * 0.60, cssH * 0.89),
+            rotZ: -2.2 + Math.sin(time * 1.1) * 0.95 + windX * 1.2,
+            rotY: clamp(-yaw * 22, -16, 16),
+            rotX: clamp(pitch * 18, -8, 10)
+          };
+        }
+
+        return { ok: true, resize, clear, renderTreeHearts, renderHeroHeart, renderPlunge, renderTulipBouquet, getTulipPlacardAnchor: () => lastTulipPlacard };
+
       })();
 
       // =====================================================================
@@ -2637,833 +3505,210 @@
       //    for "Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum"
       // =====================================================================
       const BouquetScene = (() => {
-        const WORDS = ['tulip', 'leaf', 'stem', 'paper', 'bow', 'wax'];
-        const WAIST_Y = -0.34;
-        const SLANT = 0.255; // Leans gracefully right just like @ascthitics tulips.py
-        const COS_SL = Math.cos(SLANT), SIN_SL = Math.sin(SLANT);
-
-        let mCols = 0, mRows = 0, mSize = 0, mCellW = 8, mCellH = 9.5, mOffX = 0, mOffY = 0;
-        let mzBuf, mrBuf, mgBuf, mbBuf, mWordBuf, mChBuf, mOcc;
-        const mBucketHead = new Int32Array(32768).fill(-1);
-        const mActiveBuckets = new Int32Array(32768);
-        let mBucketNext;
-
-        function ensureMosaicGrid() {
-          const isPort = vw / Math.max(1, vh) < 0.78;
-          const targetCellW = isPort ? clamp(vw / 64, 5.2, 7.2) : clamp(vh / 106, 5.6, 8.0);
-          const cw = Math.round(targetCellW * 10) / 10;
-          const ch = Math.round(cw * 1.15 * 10) / 10;
-          const nc = Math.max(36, Math.ceil(vw / cw));
-          const nr = Math.max(40, Math.ceil(vh / ch));
-          if (nc === mCols && nr === mRows && Math.abs(cw - mCellW) < 0.05) return;
-          mCols = nc; mRows = nr; mCellW = cw; mCellH = ch;
-          mOffX = (vw - mCols * mCellW) * 0.5;
-          mOffY = (vh - mRows * mCellH) * 0.5;
-          mSize = mCols * mRows;
-          mzBuf = new Float32Array(mSize);
-          mrBuf = new Uint8Array(mSize);
-          mgBuf = new Uint8Array(mSize);
-          mbBuf = new Uint8Array(mSize);
-          mWordBuf = new Uint8Array(mSize);
-          mChBuf = new Uint8Array(mSize);
-          mOcc = new Uint8Array(mSize);
-          mBucketNext = new Int32Array(mSize);
-        }
-
-        function clearMosaic() {
-          mzBuf.fill(9999);
-          mOcc.fill(0);
-        }
-
-        function slantPt(x, y, z) {
-          const dy = y - WAIST_Y;
-          return [x * COS_SL + dy * SIN_SL, WAIST_Y - x * SIN_SL + dy * COS_SL, z];
-        }
-        function slantDir(nx, ny, nz) {
-          return [nx * COS_SL + ny * SIN_SL, -nx * SIN_SL + ny * COS_SL, nz];
-        }
-
-        // Vivid pastel-jewel tulip palettes matching @ascthitics tulips.py
-        const TULIP_COLS = [
-          { base: [168, 108, 10],  mid: [238, 186, 48],  tip: [255, 228, 112], core: [96, 44, 6] },    // 0: Buttercup yellow
-          { base: [148, 32, 48],   mid: [232, 92, 96],   tip: [255, 166, 148], core: [84, 16, 24] },   // 1: Coral peach-salmon
-          { base: [120, 18, 68],   mid: [216, 78, 142],  tip: [252, 156, 198], core: [66, 10, 42] },   // 2: Velvet flamingo rose
-          { base: [74, 34, 138],   mid: [156, 98, 224],  tip: [216, 178, 252], core: [42, 16, 86] },   // 3: Soft royal lilac
-          { base: [158, 48, 14],   mid: [236, 116, 44],  tip: [255, 188, 108], core: [86, 24, 8] },    // 4: Warm tangerine-apricot
-          { base: [140, 108, 104], mid: [214, 192, 186], tip: [244, 232, 226], core: [108, 64, 46] },  // 5: Creamy blush pearl
-          { base: [96, 10, 38],    mid: [198, 38, 78],   tip: [244, 116, 142], core: [48, 6, 18] }     // 6: Deep berry-rose
-        ];
-
-        const rng = createRng(1506);
-
-        // 15 Plump tiered tulips (front row 5, mid row 5, back row 5)
-        const TULIPS = (() => {
-          const specs = [
-            { x: -0.44, y: 0.24, z: 0.30, tx: -0.26, tz: 0.34, col: 0, sc: 0.225 },
-            { x: -0.20, y: 0.14, z: 0.39, tx: -0.10, tz: 0.42, col: 2, sc: 0.232 },
-            { x:  0.07, y: 0.16, z: 0.41, tx:  0.06, tz: 0.40, col: 1, sc: 0.238 },
-            { x:  0.34, y: 0.24, z: 0.33, tx:  0.22, tz: 0.36, col: 3, sc: 0.228 },
-            { x:  0.54, y: 0.38, z: 0.18, tx:  0.36, tz: 0.24, col: 4, sc: 0.214 },
-            { x: -0.52, y: 0.48, z: 0.08, tx: -0.34, tz: 0.16, col: 5, sc: 0.224 },
-            { x: -0.26, y: 0.42, z: 0.18, tx: -0.16, tz: 0.22, col: 3, sc: 0.236 },
-            { x:  0.02, y: 0.44, z: 0.20, tx:  0.02, tz: 0.22, col: 0, sc: 0.240 },
-            { x:  0.29, y: 0.48, z: 0.13, tx:  0.18, tz: 0.16, col: 6, sc: 0.232 },
-            { x:  0.50, y: 0.60, z: -0.02, tx: 0.32, tz: 0.04, col: 5, sc: 0.218 },
-            { x: -0.38, y: 0.68, z: -0.12, tx: -0.24, tz: -0.08, col: 1, sc: 0.228 },
-            { x: -0.13, y: 0.72, z: -0.14, tx: -0.08, tz: -0.08, col: 4, sc: 0.234 },
-            { x:  0.14, y: 0.74, z: -0.15, tx:  0.08, tz: -0.10, col: 3, sc: 0.234 },
-            { x:  0.37, y: 0.72, z: -0.14, tx:  0.24, tz: -0.08, col: 0, sc: 0.226 },
-            { x:  0.00, y: 0.58, z: -0.02, tx:  0.00, tz: 0.08, col: 2, sc: 0.232 }
-          ];
-          return specs.map((sp, i) => {
-            const d = normalize3(sp.tx, 1.0, sp.tz);
-            const basis = makeBasisFromUp(d[0], d[1], d[2], rng() * TAU);
-            return {
-              id: i,
-              ...sp,
-              dx: d[0], dy: d[1], dz: d[2],
-              basis,
-              pal: TULIP_COLS[sp.col],
-              delay: 1.05 + i * 0.11,
-              openDelay: 4.15 + (i % 5) * 0.22 + rng() * 0.25,
-              phase: rng() * TAU,
-              stemRad: 0.017 + rng() * 0.004,
-              footX: ((i % 5) - 2) * 0.036 + (rng() - 0.5) * 0.015,
-              footZ: (Math.floor(i / 5) - 1) * 0.028 + 0.04,
-              waistX: ((i % 5) - 2) * 0.018,
-              waistZ: (Math.floor(i / 5) - 1) * 0.014 + 0.055
-            };
-          });
-        })();
-
-        // Gathered green cylindrical stems converging cleanly through waist
-        const STEM_PTS = (() => {
-          const out = [];
-          for (const tl of TULIPS) {
-            const p0 = [tl.footX * 1.45, -0.98 + rng() * 0.06, tl.footZ * 1.25];
-            const p1 = [tl.waistX, WAIST_Y, tl.waistZ];
-            const p2 = [tl.x, tl.y - 0.06, tl.z];
-            const NS = 34;
-            for (let s = 0; s < NS; s++) {
-              const u = s / (NS - 1);
-              let cx, cy, cz;
-              if (u < 0.42) {
-                const k = u / 0.42;
-                cx = lerp(p0[0], p1[0], k);
-                cy = lerp(p0[1], p1[1], k);
-                cz = lerp(p0[2], p1[2], k);
-              } else {
-                const k = (u - 0.42) / 0.58;
-                cx = lerp(p1[0], p2[0], Math.pow(k, 1.12));
-                cy = lerp(p1[1], p2[1], k);
-                cz = lerp(p1[2], p2[2], Math.pow(k, 1.08));
-              }
-              const shade = clamp(0.45 + 0.55 * u, 0.35, 1.0);
-              for (let ia = 0; ia < 7; ia++) {
-                const a = (ia / 7) * TAU;
-                const nx = Math.cos(a), nz = Math.sin(a);
-                out.push({
-                  x: cx + nx * tl.stemRad, y: cy, z: cz + nz * tl.stemRad,
-                  nx, ny: 0.14, nz, u, shade, delay: 0.45 + tl.id * 0.04,
-                  c: mixColor([22, 68, 34], [78, 162, 78], shade)
-                });
-              }
-            }
-          }
-          return out;
-        })();
-
-        // 15 Broad arching lanceolate tulip leaves wrapping organically between tulips
-        const LEAF_PTS = (() => {
-          const out = [];
-          const N_LEAVES = 15;
-          for (let i = 0; i < N_LEAVES; i++) {
-            const az = (i / N_LEAVES) * TAU + 0.25 + (rng() - 0.5) * 0.28;
-            const len = 0.72 + rng() * 0.34;
-            const maxW = 0.088 + rng() * 0.032;
-            const flare = 0.32 + rng() * 0.30;
-            const arch = 0.16 + rng() * 0.14;
-            const startY = WAIST_Y + 0.02 + rng() * 0.08;
-            const isFront = Math.cos(az) > 0.1;
-            const sa = Math.sin(az), ca = Math.cos(az);
-            const tx = ca, tz = -sa;
-            const NU = 26, NV = 9;
-            for (let iu = 0; iu < NU; iu++) {
-              const u = iu / (NU - 1);
-              const w = maxW * Math.sin(Math.pow(u, 0.68) * PI) * (1 - 0.14 * u);
-              const r = (isFront ? 0.08 : 0.11) + flare * Math.pow(u, 1.05) + arch * u * u;
-              const y = startY + len * Math.pow(u, 0.86) - 0.14 * u * u * u;
-              const bx = sa * r, bz = ca * r;
-              for (let iv = 0; iv < NV; iv++) {
-                const v = (iv / (NV - 1)) * 2 - 1;
-                const cup = 0.022 * (v * v) * Math.sin(u * PI);
-                const px = bx + tx * (v * w) - sa * cup;
-                const py = y;
-                const pz = bz + tz * (v * w) - ca * cup;
-                const n = normalize3(sa * 0.86 + tx * v * 0.38, 0.38 + (1 - u) * 0.18, ca * 0.86 + tz * v * 0.38);
-                const tone = clamp(0.22 + 0.62 * u + 0.16 * (1 - Math.abs(v)), 0, 1);
-                const c = mixColor([24, 72, 38], [116, 198, 92], tone);
-                out.push({ x: px, y: py, z: pz, nx: n[0], ny: n[1], nz: n[2], u, c, delay: 0.65 + i * 0.05 });
-              }
-            }
-          }
-          return out;
-        })();
-
-        // Asymmetric open-front folded frosted parchment paper sleeve (prominent left wing + open front)
-        const PAPER_PTS = (() => {
-          const out = [];
-          const sheets = [
-            { az0: 215 * DEG, az1: 278 * DEG, topY: 0.88, botY: WAIST_Y - 0.14, rTop: 0.72, rBot: 0.16, peak: 0.24, fold: 0.048, shade: [194, 184, 178], delay: 1.55 },
-            { az0: 158 * DEG, az1: 222 * DEG, topY: 0.96, botY: WAIST_Y - 0.16, rTop: 0.70, rBot: 0.15, peak: 0.18, fold: 0.040, shade: [172, 166, 168], delay: 1.70 },
-            { az0: 108 * DEG, az1: 168 * DEG, topY: 0.92, botY: WAIST_Y - 0.16, rTop: 0.70, rBot: 0.15, peak: 0.20, fold: 0.044, shade: [184, 176, 174], delay: 1.85 },
-            { az0: 54 * DEG, az1: 118 * DEG, topY: 0.78, botY: WAIST_Y - 0.12, rTop: 0.68, rBot: 0.15, peak: 0.16, fold: 0.042, shade: [164, 158, 162], delay: 2.00 },
-            { az0: 52 * DEG, az1: 308 * DEG, topY: WAIST_Y + 0.02, botY: -0.96, rTop: 0.125, rBot: 0.30, peak: 0.04, fold: 0.024, shade: [178, 170, 168], delay: 2.15 }
-          ];
-          for (let s = 0; s < sheets.length; s++) {
-            const sh = sheets[s];
-            const NU = s === 4 ? 54 : 34, NV = s === 4 ? 24 : 36;
-            for (let iu = 0; iu < NU; iu++) {
-              const u = iu / (NU - 1);
-              const az = lerp(sh.az0, sh.az1, u);
-              const sa = Math.sin(az), ca = Math.cos(az);
-              const peakEnv = Math.sin(u * PI);
-              const crease = Math.sin(u * PI * (s === 4 ? 5 : 2)) * sh.fold;
-              for (let iv = 0; iv < NV; iv++) {
-                const v = iv / (NV - 1);
-                const r = lerp(sh.rBot, sh.rTop, Math.pow(v, 0.88)) + crease * v;
-                const y = lerp(sh.botY, sh.topY + sh.peak * peakEnv, v);
-                const edgeLight = (v > 0.94 || Math.abs(u - 0.5) > 0.46) ? 1.12 : 1.0;
-                const creaseShade = 0.80 + 0.24 * (0.5 + 0.5 * Math.cos(u * PI * 2));
-                const n = normalize3(sa + Math.cos(az) * 0.25 * Math.cos(u * PI * 2), 0.26 * v, ca - Math.sin(az) * 0.25 * Math.cos(u * PI * 2));
-                out.push({
-                  x: sa * r, y, z: ca * r,
-                  nx: n[0], ny: n[1], nz: n[2],
-                  c: [sh.shade[0] * creaseShade * edgeLight, sh.shade[1] * creaseShade * edgeLight, sh.shade[2] * creaseShade * edgeLight],
-                  delay: sh.delay + v * 0.35
-                });
-              }
-            }
-          }
-          return out;
-        })();
-
-        // Dusty coral-rose satin ribbon band & sculpted two-loop bow at waist
-        const BOW_PTS = (() => {
-          const out = [];
-          const pal = [[142, 42, 66], [224, 108, 134], [255, 198, 206]];
-          for (let ia = 0; ia < 60; ia++) {
-            const a = (ia / 60) * TAU, sa = Math.sin(a), ca = Math.cos(a);
-            for (let iv = 0; iv < 8; iv++) {
-              const v = (iv / 7) * 2 - 1;
-              const r = 0.132 + 0.008 * Math.sqrt(Math.max(0.1, 1 - v * v * 0.5));
-              out.push({ x: sa * r, y: WAIST_Y + v * 0.042, z: ca * r + 0.025, nx: sa, ny: v * 0.3, nz: ca, c: mixColor(pal[0], pal[1], 0.5 + 0.5 * Math.cos(v * 1.4)), delay: 2.35 });
-            }
-          }
-          for (let iu = 0; iu < 14; iu++) {
-            const u = (iu / 13) * PI - PI * 0.5;
-            for (let iv = 0; iv < 12; iv++) {
-              const v = (iv / 11) * PI - PI * 0.5;
-              const x = 0.046 * Math.sin(u) * Math.cos(v);
-              const y = WAIST_Y + 0.044 * Math.sin(v);
-              const z = 0.155 + 0.040 * Math.cos(u) * Math.cos(v);
-              const n = normalize3(x, y - WAIST_Y, z - 0.12);
-              out.push({ x, y, z, nx: n[0], ny: n[1], nz: n[2], c: mixColor(pal[1], pal[2], Math.max(0, n[2]) * 0.8), delay: 2.50 });
-            }
-          }
-          for (const side of [-1, 1]) {
-            for (let iu = 0; iu < 48; iu++) {
-              const u = (iu / 48) * TAU;
-              const lb = Math.sin(u * 0.5);
-              const rx = side * (0.024 + 0.21 * Math.pow(lb, 0.78));
-              const ry = WAIST_Y + 0.088 * Math.sin(u) * Math.pow(lb, 0.6);
-              const rz = 0.145 + 0.085 * Math.pow(lb, 0.82);
-              for (let iv = 0; iv < 9; iv++) {
-                const w = (iv / 8) * 2 - 1;
-                const hw = 0.036 * (0.35 + 0.65 * lb);
-                out.push({ x: rx, y: ry + w * hw, z: rz + w * hw * 0.25, nx: side * 0.35, ny: 0.35 + w * 0.4, nz: 0.84, c: mixColor(pal[0], pal[2], clamp(0.28 + 0.62 * lb, 0, 1)), delay: 2.55 + lb * 0.18 });
-              }
-            }
-            for (let iu = 0; iu < 32; iu++) {
-              const u = iu / 31;
-              const y = lerp(WAIST_Y - 0.02, WAIST_Y - 0.44, u);
-              const x = side * (0.055 + 0.16 * Math.pow(u, 0.85) + 0.035 * Math.sin(u * 4.5));
-              const z = 0.16 + 0.06 * u + 0.015 * Math.cos(u * 4.2);
-              for (let iv = 0; iv < 7; iv++) {
-                const w = (iv / 6) * 2 - 1;
-                out.push({ x: x + w * (0.022 + 0.014 * u), y, z, nx: side * 0.2, ny: 0.15, nz: 0.96, c: mixColor(pal[0], pal[1], 0.45 + 0.45 * Math.cos(u * 4.2)), delay: 2.68 + u * 0.22 });
-              }
-            }
-          }
-          return out;
-        })();
-
-        // Crisp 5-petal white & soft-blush waxflower sprigs
-        const WAXFLOWERS = (() => {
-          const out = [];
-          for (let i = 0; i < 32; i++) {
-            const az = (i / 32) * TAU + (rng() - 0.5) * 0.25;
-            const ring = i % 3;
-            const r = ring === 0 ? 0.60 + rng() * 0.16 : ring === 1 ? 0.44 + rng() * 0.14 : 0.24 + rng() * 0.16;
-            const y = ring === 0 ? 0.34 + rng() * 0.50 : ring === 1 ? 0.52 + rng() * 0.38 : 0.68 + rng() * 0.24;
-            out.push({
-              x: Math.sin(az) * r * 1.08,
-              y,
-              z: Math.cos(az) * r * 0.72 + (ring === 1 ? 0.10 : -0.02),
-              blush: rng() < 0.35,
-              delay: 2.30 + rng() * 1.15,
-              phase: rng() * TAU
-            });
-          }
-          return out;
-        })();
-
-        // Early rain/frost streaks & splashes (t = 0..2.2s, echoing tulips.py)
-        const DROPS = (() => {
-          const out = [];
-          for (let i = 0; i < 42; i++) {
-            out.push({ x: (rng() - 0.5) * 0.88 + 0.5, t0: rng() * 1.25, spd: 0.78 + rng() * 0.42, ground: 0.78 + rng() * 0.14 });
-          }
-          return out;
-        })();
-
-        // Continuous layered 3D falling snowflakes behind AND right over the tulip bouquet!
-        const SNOW = (() => {
-          const out = [];
-          for (let i = 0; i < 155; i++) {
-            const isFront = i >= 68;
-            out.push({
-              x: rng(),
-              y: rng(),
-              spd: isFront ? (0.048 + rng() * 0.068) : (0.028 + rng() * 0.036),
-              swayAmp: isFront ? (0.018 + rng() * 0.026) : (0.008 + rng() * 0.014),
-              swayFreq: 0.55 + rng() * 0.95,
-              phase: rng() * TAU,
-              size: isFront ? (1.8 + rng() * 3.1) : (1.0 + rng() * 1.5),
-              star: isFront && i % 4 === 0,
-              isFront,
-              warm: rng() < 0.30,
-              alpha: isFront ? (0.58 + rng() * 0.40) : (0.28 + rng() * 0.34)
-            });
-          }
-          return out;
-        })();
-
-        const SPARKLES = (() => {
-          const out = [];
-          const cols = [[255, 224, 152], [255, 198, 226], [192, 232, 255], [255, 255, 255]];
-          for (let i = 0; i < 48; i++) {
-            out.push({ x: (rng() - 0.5) * 1.15 + 0.5, y: (rng() - 0.5) * 0.85 + 0.44, spd: 1.4 + rng() * 2.4, phase: rng() * TAU, col: cols[i % cols.length], sz: 3.5 + rng() * 5.0 });
-          }
-          return out;
-        })();
-
-        const FALLING_PETALS = [];
-        const TAP_BURSTS = [];
-        let sunPulse = 0;
-        let windX = 0, windTargetX = 0;
-        let camDist = 3.25, projScale = 680, camYCenter = 0.08;
-        let m00 = 1, m01 = 0, m02 = 0, m10 = 0, m11 = 1, m12 = 0, m20 = 0, m21 = 0, m22 = 1;
-        const l1 = normalize3(-0.62, 0.72, 0.62);
-        const l2 = normalize3(0.68, 0.25, -0.45);
-        let lastPlacardScreen = { x: 640, y: 580, rot: -2.2 };
+        const rng = createRng(4411);
+        const DROPS = Array.from({ length: 42 }, () => ({
+          x: (rng() - 0.5) * 0.90 + 0.5,
+          t0: rng() * 1.25,
+          spd: 0.78 + rng() * 0.44,
+          ground: 0.78 + rng() * 0.14
+        }));
+        const PETAL_COLS = [[255, 228, 112], [255, 166, 148], [252, 156, 198], [216, 178, 252], [255, 188, 108]];
+        const FALLING = [];
+        const BURSTS = [];
+        let sunPulse = 0, windX = 0, windTargetX = 0;
 
         function resetAudioFlags() {
-          FALLING_PETALS.length = 0;
-          TAP_BURSTS.length = 0;
+          FALLING.length = 0;
+          BURSTS.length = 0;
           sunPulse = 0;
         }
-
-        function setWind(nx) {
-          windTargetX = clamp(nx, -1, 1);
-        }
-
+        function setWind(nx) { windTargetX = clamp(nx, -1, 1); }
         function spawnBurst(cx, cy) {
           sunPulse = 1.0;
           for (let i = 0; i < 24; i++) {
-            const ang = (i / 24) * TAU + (Math.random() - 0.5) * 0.3;
-            const spd = 48 + Math.random() * 110;
+            const ang = (i / 24) * TAU + (Math.random() - 0.5) * 0.35;
+            const spd = 52 + Math.random() * 115;
             const isSnow = i % 3 === 0;
-            const col = isSnow ? [232, 246, 255] : TULIP_COLS[i % TULIP_COLS.length].tip;
-            TAP_BURSTS.push({
+            BURSTS.push({
               x: cx, y: cy,
-              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 36,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 42,
               age: 0, life: 1.5 + Math.random() * 1.1,
-              size: isSnow ? 2.5 + Math.random() * 2.5 : 4.2 + Math.random() * 3.8,
-              rot: Math.random() * TAU, vRot: (Math.random() - 0.5) * 5,
-              isSnow, col
+              size: isSnow ? 2.4 + Math.random() * 2.4 : 4.2 + Math.random() * 3.8,
+              rot: Math.random() * TAU, vRot: (Math.random() - 0.5) * 5.0,
+              isSnow, col: isSnow ? [232, 246, 255] : PETAL_COLS[i % PETAL_COLS.length]
             });
           }
           AudioEngine.playTapChord();
         }
 
-        function plotMosaic(wx, wy, wz, wnx, wny, wnz, br, bg, bb, wordIdx, sunAmt) {
-          const sp = slantPt(wx, wy, wz);
-          const vx = m00 * sp[0] + m01 * sp[1] + m02 * sp[2];
-          const vy = m10 * sp[0] + m11 * sp[1] + m12 * sp[2] - camYCenter;
-          const vz = m20 * sp[0] + m21 * sp[1] + m22 * sp[2];
-          const depth = camDist - vz;
-          if (depth <= 0.4) return;
-          const inv = projScale / depth;
-          const col = ((vw * 0.5 + vx * inv - mOffX) / mCellW) | 0;
-          const row = ((vh * 0.5 - vy * inv - mOffY) / mCellH) | 0;
-          if (col < 0 || col >= mCols || row < 0 || row >= mRows) return;
-          const idx = row * mCols + col;
-          if (depth >= mzBuf[idx]) return;
-          mzBuf[idx] = depth;
-
-          const sn = slantDir(wnx, wny, wnz);
-          let nx = m00 * sn[0] + m01 * sn[1] + m02 * sn[2];
-          let ny = m10 * sn[0] + m11 * sn[1] + m12 * sn[2];
-          let nz = m20 * sn[0] + m21 * sn[1] + m22 * sn[2];
-          if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
-
-          const d1 = Math.max(0, Math.pow(Math.max(0, (nx * l1[0] + ny * l1[1] + nz * l1[2] + 0.24) / 1.24), 1.32));
-          const d2 = Math.max(0, (nx * l2[0] + ny * l2[1] + nz * l2[2] + 0.10) / 1.10);
-          const rim = Math.pow(1 - nz, 2.8) * (0.12 + 0.14 * sunAmt);
-          const warm = 1.0 + sunAmt * 0.12 * d1 + sunPulse * 0.14;
-          const litR = 0.24 + 0.64 * d1 * warm + 0.10 * d2;
-          const litG = 0.24 + 0.61 * d1 * warm + 0.11 * d2;
-          const litB = 0.26 + 0.58 * d1 + 0.13 * d2;
-
-          mrBuf[idx] = clamp((br * litR + rim * 145) | 0, 0, 255);
-          mgBuf[idx] = clamp((bg * litG + rim * 124) | 0, 0, 255);
-          mbBuf[idx] = clamp((bb * litB + rim * 104) | 0, 0, 255);
-
-          mOcc[idx] = 1;
-          const word = WORDS[wordIdx];
-          mWordBuf[idx] = wordIdx;
-          mChBuf[idx] = word.charCodeAt((col + row * 3) % word.length);
-        }
-
-        function drawFaintRainbow(sunAmt, t) {
+        let rbCanvas = null, rbCtx = null;
+        function drawRainbowAndSunbeams(sunAmt, t) {
           if (sunAmt < 0.02) return;
+          const isPort = vw < 640;
           const cx = vw * 0.50;
-          const cy = vh * (vw < 640 ? 0.56 : 0.72);
-          const outerR = Math.min(vw * 0.62, vh * 0.66);
+          const cy = vh * (isPort ? 0.50 : 0.72);
+          const outerR = isPort ? Math.min(vw * 0.54, vh * 0.54) : Math.min(vw * 0.62, vh * 0.68);
           const innerR = outerR * 0.68;
           const breathe = (0.88 + 0.12 * Math.sin(t * 0.85)) * sunAmt;
+
           aCtx.save();
           aCtx.globalCompositeOperation = 'screen';
-          const grad = aCtx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
-          grad.addColorStop(0.00, 'rgba(130, 88, 255, 0)');
-          grad.addColorStop(0.14, `rgba(148, 108, 255, ${(0.095 * breathe).toFixed(3)})`);
-          grad.addColorStop(0.30, `rgba(82, 178, 255, ${(0.115 * breathe).toFixed(3)})`);
-          grad.addColorStop(0.47, `rgba(104, 224, 162, ${(0.105 * breathe).toFixed(3)})`);
-          grad.addColorStop(0.64, `rgba(255, 224, 96, ${(0.115 * breathe).toFixed(3)})`);
-          grad.addColorStop(0.80, `rgba(255, 148, 72, ${(0.110 * breathe).toFixed(3)})`);
-          grad.addColorStop(0.92, `rgba(255, 84, 114, ${(0.092 * breathe).toFixed(3)})`);
-          grad.addColorStop(1.00, 'rgba(255, 84, 114, 0)');
-          aCtx.fillStyle = grad;
-          aCtx.beginPath();
-          aCtx.arc(cx, cy, outerR, PI, TAU);
-          aCtx.arc(cx, cy, innerR, TAU, PI, true);
-          aCtx.closePath();
-          aCtx.fill();
-          // Soft bottom fade mask so the rainbow ends dissolve seamlessly into night sky
-          const mask = aCtx.createLinearGradient(0, cy - outerR * 0.28, 0, cy + 10);
-          mask.addColorStop(0, 'rgba(5, 6, 13, 0)');
-          mask.addColorStop(1, 'rgba(5, 6, 13, 1)');
-          aCtx.globalCompositeOperation = 'source-over';
-          aCtx.fillStyle = mask;
-          aCtx.fillRect(0, cy - outerR * 0.28, vw, outerR * 0.35);
-          aCtx.restore();
-        }
 
-        function drawSnowLayer(isFrontLayer, t, dt, sunAmt) {
-          aCtx.save();
-          for (let i = 0; i < SNOW.length; i++) {
-            const s = SNOW[i];
-            if (s.isFront !== isFrontLayer) continue;
-            s.y = posMod(s.y + s.spd * dt, 1.06);
-            const sway = Math.sin(t * s.swayFreq + s.phase) * s.swayAmp;
-            const driftX = posMod(s.x + windX * 0.014 * t * (isFrontLayer ? 1.4 : 0.7), 1.0);
-            const px = (driftX + sway) * vw;
-            const py = (s.y - 0.03) * vh;
-            const fadeEdge = smoothstep(-0.02, 0.08, s.y) * smoothstep(1.04, 0.92, s.y);
-            const al = s.alpha * fadeEdge * (0.82 + 0.18 * Math.sin(t * 2.2 + s.phase));
-            if (al < 0.03) continue;
-
-            const c = s.warm && sunAmt > 0.2
-              ? mixColor([228, 240, 255], [255, 238, 198], sunAmt * 0.55)
-              : [232, 242, 255];
-
-            if (s.star) {
-              const r = s.size * 1.45;
-              aCtx.strokeStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al.toFixed(3)})`;
-              aCtx.lineWidth = 1.05;
-              aCtx.beginPath();
-              aCtx.moveTo(px - r, py); aCtx.lineTo(px + r, py);
-              aCtx.moveTo(px, py - r); aCtx.lineTo(px, py + r);
-              const d = r * 0.65;
-              aCtx.moveTo(px - d, py - d); aCtx.lineTo(px + d, py + d);
-              aCtx.moveTo(px - d, py + d); aCtx.lineTo(px + d, py - d);
-              aCtx.stroke();
-            } else {
-              const grad = aCtx.createRadialGradient(px, py, 0, px, py, s.size * 1.35);
-              grad.addColorStop(0, `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al.toFixed(3)})`);
-              grad.addColorStop(0.55, `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${(al * 0.45).toFixed(3)})`);
-              grad.addColorStop(1, 'rgba(232,242,255,0)');
-              aCtx.fillStyle = grad;
-              aCtx.beginPath();
-              aCtx.arc(px, py, s.size * 1.35, 0, TAU);
-              aCtx.fill();
-            }
+          // Ultra-soft feathered golden glow shafts from upper-left (zero hard polygon edges)
+          for (let r = 0; r < 3; r++) {
+            const x0 = vw * (0.04 + r * 0.16);
+            const gRay = aCtx.createLinearGradient(x0, 0, x0 + vw * 0.42, vh * 0.78);
+            const rayA = (0.024 * sunAmt * (0.82 + 0.18 * Math.sin(t * 0.65 + r)));
+            gRay.addColorStop(0, `rgba(255, 224, 152, ${rayA.toFixed(3)})`);
+            gRay.addColorStop(0.65, `rgba(255, 212, 138, ${(rayA * 0.35).toFixed(3)})`);
+            gRay.addColorStop(1, 'rgba(255, 224, 152, 0)');
+            aCtx.fillStyle = gRay;
+            aCtx.beginPath();
+            aCtx.moveTo(x0 - vw * 0.04, 0);
+            aCtx.lineTo(x0 + vw * 0.12, 0);
+            aCtx.lineTo(x0 + vw * 0.56, vh * 0.85);
+            aCtx.lineTo(x0 + vw * 0.22, vh * 0.85);
+            aCtx.closePath();
+            aCtx.fill();
           }
+
+          // Offscreen alpha-masked rainbow arc (leaves background nebula intact — zero horizontal seam)
+          const rw = Math.max(1, Math.ceil(vw * 0.5));
+          const rh = Math.max(1, Math.ceil(vh * 0.5));
+          if (!rbCanvas) {
+            rbCanvas = document.createElement('canvas');
+            rbCtx = rbCanvas.getContext('2d');
+          }
+          if (rbCanvas.width !== rw || rbCanvas.height !== rh) {
+            rbCanvas.width = rw;
+            rbCanvas.height = rh;
+          }
+          rbCtx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+          rbCtx.globalCompositeOperation = 'source-over';
+          rbCtx.clearRect(0, 0, vw, vh);
+          const grad = rbCtx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
+          grad.addColorStop(0.00, 'rgba(130, 88, 255, 0)');
+          grad.addColorStop(0.14, `rgba(148, 108, 255, ${(0.088 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.30, `rgba(82, 178, 255, ${(0.112 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.47, `rgba(104, 224, 162, ${(0.100 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.64, `rgba(255, 224, 96, ${(0.112 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.80, `rgba(255, 148, 72, ${(0.104 * breathe).toFixed(3)})`);
+          grad.addColorStop(0.92, `rgba(255, 84, 114, ${(0.086 * breathe).toFixed(3)})`);
+          grad.addColorStop(1.00, 'rgba(255, 84, 114, 0)');
+          rbCtx.fillStyle = grad;
+          rbCtx.beginPath();
+          rbCtx.arc(cx, cy, outerR, PI, TAU);
+          rbCtx.arc(cx, cy, innerR, TAU, PI, true);
+          rbCtx.closePath();
+          rbCtx.fill();
+
+          rbCtx.globalCompositeOperation = 'destination-in';
+          const mask = rbCtx.createLinearGradient(0, cy - outerR * 0.48, 0, cy);
+          mask.addColorStop(0, 'rgba(255, 255, 255, 1)');
+          mask.addColorStop(0.55, 'rgba(255, 255, 255, 0.45)');
+          mask.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          rbCtx.fillStyle = mask;
+          rbCtx.fillRect(0, 0, vw, vh);
+          rbCtx.globalCompositeOperation = 'source-over';
+
+          aCtx.drawImage(rbCanvas, 0, 0, vw, vh);
           aCtx.restore();
         }
 
         function render(t, dt, userYaw, userPitch) {
-          ensureMosaicGrid();
-          clearMosaic();
           windX = lerp(windX, windTargetX, dt * 1.8);
           sunPulse = Math.max(0, sunPulse - dt * 0.85);
-
-          const isPort = vw / Math.max(1, vh) < 0.78;
-          camDist = isPort ? 4.05 : 3.55;
-          camYCenter = isPort ? -0.04 : -0.02;
-          projScale = isPort ? Math.min(vw * 0.88, vh * 0.56) * 1.58 : Math.min(vw * 0.64, vh * 0.78) * 1.52;
-
-          const yaw = userYaw + Math.sin(t * 0.36) * 0.12 + windX * 0.05;
-          const pitch = clamp(userPitch, -0.28, 0.42);
-          const cy = Math.cos(yaw), sy = Math.sin(yaw);
-          const cp = Math.cos(pitch), sp = Math.sin(pitch);
-          m00 = cy;      m01 = 0;   m02 = -sy;
-          m10 = sy * sp; m11 = cp;  m12 = cy * sp;
-          m20 = sy * cp; m21 = -sp; m22 = cy * cp;
-
-          const sunAmt = smoothstep(4.0, 7.2, t);
-          const openBase = smoothstep(4.1, 7.4, t);
+          const sunAmt = smoothstep(3.8, 7.0, t);
 
           aCtx.fillStyle = '#05060d';
           aCtx.fillRect(0, 0, vw, vh);
 
-          const glowRad = Math.min(vw, vh) * 0.64;
-          const nb = aCtx.createRadialGradient(vw * 0.36, vh * 0.24, glowRad * 0.04, vw * 0.5, vh * 0.46, glowRad);
-          const sA = 0.09 + 0.15 * sunAmt + 0.08 * sunPulse;
-          nb.addColorStop(0, `rgba(255, 206, 134, ${sA.toFixed(3)})`);
-          nb.addColorStop(0.45, `rgba(116, 72, 136, ${(0.08 + 0.06 * sunAmt).toFixed(3)})`);
+          const glowRad = Math.min(vw, vh) * 0.68;
+          const nb = aCtx.createRadialGradient(vw * 0.34, vh * 0.22, glowRad * 0.04, vw * 0.5, vh * 0.46, glowRad);
+          nb.addColorStop(0, `rgba(255, 206, 134, ${(0.09 + 0.16 * sunAmt + 0.08 * sunPulse).toFixed(3)})`);
+          nb.addColorStop(0.46, `rgba(116, 72, 136, ${(0.08 + 0.06 * sunAmt).toFixed(3)})`);
           nb.addColorStop(1, 'rgba(5, 6, 13, 0)');
           aCtx.fillStyle = nb;
           aCtx.fillRect(0, 0, vw, vh);
 
-          drawFaintRainbow(sunAmt, t);
+          drawRainbowAndSunbeams(sunAmt, t);
 
-          aCtx.save();
-          for (let i = 0; i < SPARKLES.length; i++) {
-            const sk = SPARKLES[i];
-            const tw = Math.pow(Math.max(0, Math.sin(t * sk.spd + sk.phase)), 4);
-            if (tw < 0.08) continue;
-            const sx = sk.x * vw, sy = sk.y * vh;
-            const sr = sk.sz * 0.75 * tw;
-            aCtx.strokeStyle = `rgba(${sk.col[0]},${sk.col[1]},${sk.col[2]},${(tw * (0.45 + 0.35 * sunAmt)).toFixed(3)})`;
-            aCtx.lineWidth = 1.2;
-            aCtx.beginPath();
-            aCtx.moveTo(sx - sr, sy); aCtx.lineTo(sx + sr, sy);
-            aCtx.moveTo(sx, sy - sr); aCtx.lineTo(sx, sy + sr);
-            aCtx.stroke();
-          }
-          aCtx.restore();
-
-          drawSnowLayer(false, t, dt, sunAmt);
-
-          if (t < 2.4) {
-            const env = 1 - smoothstep(1.3, 2.4, t);
+          // Early vertical frost/rain streaks + ground ripples
+          if (t < 2.3) {
+            const env = 1 - smoothstep(1.3, 2.3, t);
             aCtx.save();
-            for (let i = 0; i < DROPS.length; i++) {
-              const d = DROPS[i];
+            for (const d of DROPS) {
               const age = t - d.t0;
               if (age < 0) continue;
               const yNorm = age * d.spd;
               if (yNorm < d.ground) {
-                const px = d.x * vw, py = yNorm * vh;
                 aCtx.strokeStyle = `rgba(176, 212, 255, ${(0.55 * env).toFixed(3)})`;
-                aCtx.lineWidth = 1.5;
+                aCtx.lineWidth = 1.4;
                 aCtx.beginPath();
-                aCtx.moveTo(px, py - 24);
-                aCtx.lineTo(px, py);
+                aCtx.moveTo(d.x * vw, yNorm * vh - 22);
+                aCtx.lineTo(d.x * vw, yNorm * vh);
                 aCtx.stroke();
               } else if (age - d.ground / d.spd < 0.35) {
                 const spT = (age - d.ground / d.spd) / 0.35;
-                const px = d.x * vw, py = d.ground * vh;
-                aCtx.strokeStyle = `rgba(210, 232, 255, ${(0.45 * (1 - spT) * env).toFixed(3)})`;
+                aCtx.strokeStyle = `rgba(210, 232, 255, ${(0.42 * (1 - spT) * env).toFixed(3)})`;
                 aCtx.beginPath();
-                aCtx.ellipse(px, py, 6 + spT * 18, 2 + spT * 5, 0, 0, TAU);
+                aCtx.ellipse(d.x * vw, d.ground * vh, 6 + spT * 18, 2 + spT * 5, 0, 0, TAU);
                 aCtx.stroke();
               }
             }
             aCtx.restore();
           }
 
-          for (let i = 0; i < STEM_PTS.length; i++) {
-            const s = STEM_PTS[i];
-            if (t < s.delay) continue;
-            const g = easeOutCubic(clamp((t - s.delay) / 0.72, 0, 1));
-            if (s.u > g) continue;
-            plotMosaic(s.x, s.y, s.z, s.nx, s.ny, s.nz, s.c[0], s.c[1], s.c[2], 2, sunAmt);
-          }
-
-          for (let i = 0; i < LEAF_PTS.length; i++) {
-            const lf = LEAF_PTS[i];
-            if (t < lf.delay) continue;
-            const g = easeOutCubic(clamp((t - lf.delay) / 0.85, 0, 1));
-            if (lf.u > g) continue;
-            const sway = Math.sin(t * 1.4 + lf.u * 2.5) * 0.012 * lf.u;
-            plotMosaic(lf.x + sway, lf.y, lf.z, lf.nx, lf.ny, lf.nz, lf.c[0], lf.c[1], lf.c[2], 1, sunAmt);
-          }
-
-          for (let i = 0; i < PAPER_PTS.length; i++) {
-            const pp = PAPER_PTS[i];
-            if (t < pp.delay) continue;
-            const g = easeOutCubic(clamp((t - pp.delay) / 0.75, 0, 1));
-            const px = pp.x * (0.45 + 0.55 * g);
-            const py = WAIST_Y + (pp.y - WAIST_Y) * (0.3 + 0.7 * g);
-            const pz = pp.z * (0.45 + 0.55 * g);
-            plotMosaic(px, py, pz, pp.nx, pp.ny, pp.nz, pp.c[0], pp.c[1], pp.c[2], 3, sunAmt);
-          }
-
-          for (let i = 0; i < BOW_PTS.length; i++) {
-            const bp = BOW_PTS[i];
-            if (t < bp.delay) continue;
-            const g = easeOutCubic(clamp((t - bp.delay) / 0.55, 0, 1));
-            const sw = Math.sin(t * 1.6 + bp.y * 2) * 0.008 * Math.max(0, WAIST_Y - bp.y);
-            plotMosaic(bp.x * g + sw, bp.y, bp.z, bp.nx, bp.ny, bp.nz, bp.c[0], bp.c[1], bp.c[2], 4, sunAmt);
-          }
-
-          let openCount = 0;
-          for (let ti = 0; ti < TULIPS.length; ti++) {
-            const tl = TULIPS[ti];
-            if (t < tl.delay) continue;
-            const budGrow = easeOutCubic(clamp((t - tl.delay) / 0.85, 0, 1));
-            const breath = 0.08 * Math.sin(t * 0.95 + tl.phase);
-            const open = clamp(0.06 + smoothstep(tl.openDelay, tl.openDelay + 2.8, t) * 0.50 + breath * 0.6 * openBase + sunPulse * 0.10, 0.05, 0.64);
-            if (open > 0.38) openCount++;
-
-            const sc = tl.sc * 1.12 * budGrow;
-            const b = tl.basis;
-            const sway = Math.sin(t * 1.15 + tl.phase) * 0.012;
-            const ox = tl.x + sway, oy = tl.y, oz = tl.z;
-
-            // Solid shaded inner cup base so petals never leave dark holes
-            for (let rI = 0; rI <= 4; rI++) {
-              const frac = rI / 4;
-              const radC = 0.22 * sc * Math.sin(frac * PI * 0.65);
-              const yC = (-0.12 + 0.36 * frac) * sc;
-              for (let aI = 0; aI < 12; aI++) {
-                const a = (aI / 12) * TAU;
-                const cBase = rI >= 3 && open > 0.28
-                  ? [tl.pal.core[0] + 100, tl.pal.core[1] + 72, tl.pal.core[2] + 14]
-                  : [tl.pal.base[0] * 0.85, tl.pal.base[1] * 0.85, tl.pal.base[2] * 0.85];
-                plotMosaic(
-                  ox + b[0] * Math.cos(a) * radC + b[3] * yC + b[6] * Math.sin(a) * radC,
-                  oy + b[1] * Math.cos(a) * radC + b[4] * yC + b[7] * Math.sin(a) * radC,
-                  oz + b[2] * Math.cos(a) * radC + b[5] * yC + b[8] * Math.sin(a) * radC,
-                  tl.dx * 0.5 + b[0] * Math.cos(a) * 0.5, tl.dy, tl.dz * 0.5 + b[6] * Math.sin(a) * 0.5,
-                  cBase[0], cBase[1], cBase[2], 0, sunAmt
-                );
-              }
-            }
-
-            for (let p = 0; p < 6; p++) {
-              const isOuter = p >= 3;
-              const ang = (p % 3) * (TAU / 3) + (isOuter ? PI / 3 : 0);
-              const ca = Math.cos(ang), sa = Math.sin(ang);
-              const tilt = (isOuter ? 0.28 : 0.14) + open * (isOuter ? 0.54 : 0.38);
-              const cTilt = Math.cos(tilt), sTilt = Math.sin(tilt);
-              const rOff = (isOuter ? 0.12 : 0.07) * sc;
-              const NU = 18, NV = 12;
-              for (let iu = 0; iu < NU; iu++) {
-                const u = iu / (NU - 1);
-                const widthP = Math.sin(Math.pow(u, 0.76) * PI * 0.96) * (0.58 + 0.08 * (1 - u));
-                const cupR = (0.14 + 0.36 * Math.sin(u * PI * 0.88)) * (isOuter ? 1.08 : 0.94);
-                const lipCurve = u > 0.78 ? (u - 0.78) * 0.35 * open : 0;
-                const rad = (rOff / sc + cupR * cTilt + u * sTilt * 0.72 + lipCurve) * sc;
-                const ly = (u * (0.94 - open * 0.18) - 0.18 * (1 - u) * (1 - u)) * sc;
-                const col = u < 0.45
-                  ? mixColor(tl.pal.base, tl.pal.mid, u / 0.45)
-                  : mixColor(tl.pal.mid, tl.pal.tip, (u - 0.45) / 0.55);
-
-                for (let iv = 0; iv < NV; iv++) {
-                  const v = (iv / (NV - 1)) * 2 - 1;
-                  const arc = v * widthP * sc;
-                  const bowlIn = v * v * 0.14 * sc * (1 - open * 0.35);
-                  const lr = rad - bowlIn;
-                  const lx = ca * lr - sa * arc;
-                  const lz = sa * lr + ca * arc;
-                  const lnx = ca * (0.85 - 0.25 * u) - sa * v * 0.48;
-                  const lny = 0.28 + 0.42 * open + 0.25 * u;
-                  const lnz = sa * (0.85 - 0.25 * u) + ca * v * 0.48;
-                  plotMosaic(
-                    ox + b[0] * lx + b[3] * ly + b[6] * lz,
-                    oy + b[1] * lx + b[4] * ly + b[7] * lz,
-                    oz + b[2] * lx + b[5] * ly + b[8] * lz,
-                    b[0] * lnx + b[3] * lny + b[6] * lnz,
-                    b[1] * lnx + b[4] * lny + b[7] * lnz,
-                    b[2] * lnx + b[5] * lny + b[8] * lnz,
-                    col[0], col[1], col[2], 0, sunAmt
-                  );
-                }
-              }
-            }
-          }
-
-          for (let i = 0; i < WAXFLOWERS.length; i++) {
-            const wf = WAXFLOWERS[i];
-            if (t < wf.delay) continue;
-            const g = easeOutCubic(clamp((t - wf.delay) / 0.45, 0, 1));
-            const rPet = 0.042 * g;
-            const pCol = wf.blush ? [255, 224, 234] : [255, 252, 248];
-            plotMosaic(wf.x, wf.y, wf.z, 0, 0.4, 0.9, 236, 206, 112, 5, sunAmt);
-            for (let k = 0; k < 5; k++) {
-              const a = (k / 5) * TAU + wf.phase;
-              for (let s = 1; s <= 2; s++) {
-                const rr = rPet * (s / 2);
-                plotMosaic(wf.x + Math.cos(a) * rr, wf.y + Math.sin(a) * rr, wf.z + 0.008, Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0.92, pCol[0], pCol[1], pCol[2], 5, sunAmt);
-              }
-            }
-          }
-
-          let activeCnt = 0;
-          for (let i = 0; i < mSize; i++) {
-            if (!mOcc[i]) continue;
-            const key = ((mrBuf[i] >> 3) << 10) | ((mgBuf[i] >> 3) << 5) | (mbBuf[i] >> 3);
-            const prev = mBucketHead[key];
-            if (prev === -1) mActiveBuckets[activeCnt++] = key;
-            mBucketNext[i] = prev;
-            mBucketHead[key] = i;
-          }
-
-          const fPx = Math.max(5.5, mCellH * 0.72);
-          aCtx.font = `600 ${fPx.toFixed(1)}px 'JetBrains Mono', 'SF Mono', Consolas, monospace`;
-          aCtx.textAlign = 'center';
-          aCtx.textBaseline = 'middle';
-
-          for (let b = 0; b < activeCnt; b++) {
-            const key = mActiveBuckets[b];
-            const cr = ((key >> 10) & 31) * 8 + 4;
-            const cg = ((key >> 5) & 31) * 8 + 4;
-            const cb = (key & 31) * 8 + 4;
-            aCtx.fillStyle = `rgb(${cr},${cg},${cb})`;
-            let idx = mBucketHead[key];
-            while (idx !== -1) {
-              const row = (idx / mCols) | 0;
-              const col = idx - row * mCols;
-              aCtx.fillRect(mOffX + col * mCellW, mOffY + row * mCellH, mCellW + 0.6, mCellH + 0.6);
-              idx = mBucketNext[idx];
-            }
-          }
-
-          for (let b = 0; b < activeCnt; b++) {
-            const key = mActiveBuckets[b];
-            const cr = ((key >> 10) & 31) * 8 + 4;
-            const cg = ((key >> 5) & 31) * 8 + 4;
-            const cb = (key & 31) * 8 + 4;
-            const lum = cr * 0.299 + cg * 0.587 + cb * 0.114;
-            const tr = lum > 140 ? (cr * 0.76) | 0 : Math.min(255, (cr * 1.24 + 18) | 0);
-            const tg = lum > 140 ? (cg * 0.76) | 0 : Math.min(255, (cg * 1.24 + 18) | 0);
-            const tb = lum > 140 ? (cb * 0.76) | 0 : Math.min(255, (cb * 1.24 + 18) | 0);
-            aCtx.fillStyle = `rgba(${tr},${tg},${tb},0.52)`;
-            let idx = mBucketHead[key];
-            mBucketHead[key] = -1;
-            while (idx !== -1) {
-              const row = (idx / mCols) | 0;
-              const col = idx - row * mCols;
-              aCtx.fillText(
-                CHAR_STR[mChBuf[idx]] || cacheChar(mChBuf[idx]),
-                mOffX + (col + 0.5) * mCellW,
-                mOffY + (row + 0.52) * mCellH
-              );
-              idx = mBucketNext[idx];
-            }
-          }
-          aCtx.textAlign = 'left';
-          aCtx.textBaseline = 'top';
-
-          if (t > 6.5 && FALLING_PETALS.length < 10 && Math.random() < dt * 0.85) {
-            const tl = TULIPS[Math.floor(Math.random() * TULIPS.length)];
-            FALLING_PETALS.push({
+          // Floating detached tulip petals & tap bursts behind the foreground snow
+          if (t > 6.2 && FALLING.length < 10 && Math.random() < dt * 0.85) {
+            FALLING.push({
               x: vw * (0.34 + Math.random() * 0.34),
               y: vh * (0.18 + Math.random() * 0.24),
-              vx: (Math.random() - 0.5) * 26,
-              vy: 28 + Math.random() * 30,
+              vx: (Math.random() - 0.5) * 24,
+              vy: 26 + Math.random() * 28,
               age: 0, life: 5.5 + Math.random() * 2.5,
-              rot: Math.random() * TAU, vRot: (Math.random() - 0.5) * 2.4,
+              rot: Math.random() * TAU, vRot: (Math.random() - 0.5) * 2.2,
               size: 4.5 + Math.random() * 3.5,
-              col: tl.pal.tip
+              col: PETAL_COLS[Math.floor(Math.random() * PETAL_COLS.length)]
             });
           }
-
-          for (let i = FALLING_PETALS.length - 1; i >= 0; i--) {
-            const fp = FALLING_PETALS[i];
+          for (let i = FALLING.length - 1; i >= 0; i--) {
+            const fp = FALLING[i];
             fp.age += dt;
-            if (fp.age >= fp.life || fp.y > vh + 24) { FALLING_PETALS.splice(i, 1); continue; }
+            if (fp.age >= fp.life || fp.y > vh + 24) { FALLING.splice(i, 1); continue; }
             fp.x += (fp.vx + Math.sin(fp.age * 2.2 + i) * 18 + windX * 22) * dt;
-            fp.y += fp.vy * dt;
-            fp.rot += fp.vRot * dt;
+            fp.y += fp.vy * dt; fp.rot += fp.vRot * dt;
             const al = smoothstep(0, 0.5, fp.age) * (1 - smoothstep(fp.life - 1.2, fp.life, fp.age));
-            aCtx.save();
-            aCtx.translate(fp.x, fp.y);
-            aCtx.rotate(fp.rot);
-            aCtx.fillStyle = `rgba(${fp.col[0]},${fp.col[1]},${fp.col[2]},${(al * 0.88).toFixed(3)})`;
-            aCtx.beginPath();
-            aCtx.ellipse(0, 0, fp.size, fp.size * 0.55, 0, 0, TAU);
-            aCtx.fill();
+            aCtx.save(); aCtx.translate(fp.x, fp.y); aCtx.rotate(fp.rot);
+            aCtx.fillStyle = `rgba(${fp.col[0]},${fp.col[1]},${fp.col[2]},${(al * 0.85).toFixed(3)})`;
+            aCtx.beginPath(); aCtx.ellipse(0, 0, fp.size, fp.size * 0.55, 0, 0, TAU); aCtx.fill();
             aCtx.restore();
           }
-
-          for (let i = TAP_BURSTS.length - 1; i >= 0; i--) {
-            const bp = TAP_BURSTS[i];
+          for (let i = BURSTS.length - 1; i >= 0; i--) {
+            const bp = BURSTS[i];
             bp.age += dt;
-            if (bp.age >= bp.life) { TAP_BURSTS.splice(i, 1); continue; }
-            bp.x += (bp.vx + windX * 18) * dt;
-            bp.y += bp.vy * dt;
-            bp.vy += 65 * dt;
-            bp.vx *= Math.exp(-dt * 1.4);
-            bp.rot += bp.vRot * dt;
+            if (bp.age >= bp.life) { BURSTS.splice(i, 1); continue; }
+            bp.x += (bp.vx + windX * 18) * dt; bp.y += bp.vy * dt; bp.vy += 65 * dt;
+            bp.vx *= Math.exp(-dt * 1.4); bp.rot += bp.vRot * dt;
             const al = 1 - bp.age / bp.life;
-            aCtx.save();
-            aCtx.translate(bp.x, bp.y);
-            aCtx.rotate(bp.rot);
+            aCtx.save(); aCtx.translate(bp.x, bp.y); aCtx.rotate(bp.rot);
             aCtx.fillStyle = `rgba(${bp.col[0]},${bp.col[1]},${bp.col[2]},${(al * 0.9).toFixed(3)})`;
             if (bp.isSnow) aCtx.fillRect(-bp.size * 0.5, -bp.size * 0.5, bp.size, bp.size);
             else { aCtx.beginPath(); aCtx.ellipse(0, 0, bp.size, bp.size * 0.55, 0, 0, TAU); aCtx.fill(); }
             aCtx.restore();
           }
 
-          bloomCtx1.globalCompositeOperation = 'copy';
-          bloomCtx1.imageSmoothingEnabled = true;
-          bloomCtx1.drawImage(asciiCanvas, 0, 0, bloomC1.width, bloomC1.height);
-          bloomCtx2.globalCompositeOperation = 'copy';
-          bloomCtx2.imageSmoothingEnabled = true;
-          bloomCtx2.drawImage(bloomC1, 0, 0, bloomC2.width, bloomC2.height);
-          aCtx.save();
-          aCtx.globalCompositeOperation = 'lighter';
-          aCtx.imageSmoothingEnabled = true;
-          aCtx.globalAlpha = 0.07 + 0.04 * sunAmt;
-          aCtx.drawImage(bloomC1, 0, 0, vw, vh);
-          aCtx.globalAlpha = 0.08 + 0.04 * sunAmt;
-          aCtx.drawImage(bloomC2, 0, 0, vw, vh);
-          aCtx.restore();
-
-          // Luminous snow drifting right OVER the tulip petals & leaves!
-          drawSnowLayer(true, t, dt, sunAmt);
-
-          // Live projected lower-front anchor for the small handcrafted florist placard
-          const anc = slantPt(0.0, -0.78, 0.30);
-          const ax = m00 * anc[0] + m01 * anc[1] + m02 * anc[2];
-          const ay = m10 * anc[0] + m11 * anc[1] + m12 * anc[2] - camYCenter;
-          const az = m20 * anc[0] + m21 * anc[1] + m22 * anc[2];
-          const aInv = projScale / Math.max(0.8, camDist - az);
-          lastPlacardScreen = {
-            x: clamp(vw * 0.5 + ax * aInv, vw * 0.25, vw * 0.75),
-            y: clamp(vh * 0.5 - ay * aInv, vh * 0.69, vh * 0.89),
-            rot: -2.2 + Math.sin(t * 1.1) * 1.05 + windX * 1.4
-          };
-
-          return openCount;
+          // Render the ultra-fine 3D GPU micro-pixel tulip bouquet + native-Retina 3D snow!
+          HeartWebGL.renderTulipBouquet(t, userYaw, userPitch, windX, sunPulse);
         }
 
-        return { render, spawnBurst, resetAudioFlags, setWind, getPlacardAnchor: () => lastPlacardScreen };
+        return {
+          render,
+          spawnBurst,
+          resetAudioFlags,
+          setWind,
+          getPlacardAnchor: () => HeartWebGL.getTulipPlacardAnchor()
+        };
       })();
 
       // =====================================================================
@@ -3510,11 +3755,14 @@
       function updatePlacardTransform() {
         const a = BouquetScene.getPlacardAnchor();
         const rise = placardShown ? 0 : 18;
-        const pw = placardEl.offsetWidth || 280;
-        const ph = placardEl.offsetHeight || 96;
-        const tx = clamp(a.x - pw * 0.5, 16, Math.max(16, vw - pw - 16));
-        const ty = clamp(a.y - ph * 0.48 + rise, vh * 0.64, Math.max(vh * 0.64, vh - ph - 12));
-        placardEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${a.rot.toFixed(2)}deg)`;
+        const pw = placardEl.offsetWidth || 268;
+        const ph = placardEl.offsetHeight || 90;
+        const tx = clamp(a.x - pw * 0.5, 14, Math.max(14, vw - pw - 14));
+        const ty = clamp(a.y - ph * 0.42 + rise, vh * 0.66, Math.max(vh * 0.66, vh - ph - 14));
+        const rZ = (a.rotZ !== undefined ? a.rotZ : -2.2).toFixed(2);
+        const rY = (a.rotY !== undefined ? a.rotY : 0).toFixed(2);
+        const rX = (a.rotX !== undefined ? a.rotX : 0).toFixed(2);
+        placardEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) perspective(760px) rotateY(${rY}deg) rotateX(${rX}deg) rotateZ(${rZ}deg)`;
       }
 
       function setCue(text) {
