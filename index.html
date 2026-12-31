@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050814'/%3E%3Cpath d='M32 52C32 52 10 38.4 10 22.8C10 15.2 15.8 10 22.4 10C26.7 10 30.2 12.4 32 15.6C33.8 12.4 37.3 10 41.6 10C48.2 10 54 15.2 54 22.8C54 38.4 32 52 32 52Z' fill='%23e11d48'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -69,95 +69,150 @@
       pointer-events: none;
     }
 
-    /* Handcrafted small florist placard mounted on a wooden pick in front of Act IV bouquet */
+    /* Handcrafted double-layered Parisian florist keepsake card for Act IV */
     #placard {
       position: fixed;
       left: 0;
       top: 0;
       z-index: 6;
       pointer-events: none;
-      width: min(68vw, 268px);
-      transform-origin: 50% 100%;
+      width: min(80vw, 336px);
+      transform-origin: 50% 6%;
       opacity: 0;
-      transition: opacity 0.85s ease;
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform, opacity;
+      --foil-x: 50%;
     }
 
     #placard.active {
       opacity: 1;
     }
 
-    #placard-card {
+    #placard-tie {
       position: relative;
-      padding: 12px 15px 12px;
-      border-radius: 3px;
-      background:
-        radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 58%),
-        repeating-linear-gradient(0deg, rgba(112, 82, 54, 0.024) 0px, rgba(112, 82, 54, 0.024) 1px, transparent 1px, transparent 3px),
-        linear-gradient(155deg, #fcf6eb 0%, #f3e8d6 58%, #e8d8c2 100%);
-      box-shadow:
-        0 14px 28px rgba(0, 0, 0, 0.52),
-        0 3px 10px rgba(0, 0, 0, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.72),
-        inset 0 0 18px rgba(154, 118, 76, 0.14);
-      border: 1px solid rgba(152, 118, 72, 0.38);
-      text-align: center;
+      display: block;
+      width: 68px;
+      height: 20px;
+      margin: 0 auto -9px;
+      z-index: 1;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
     }
 
-    #placard-card::before {
-      content: '';
+    #placard-stack {
+      position: relative;
+    }
+
+    #placard-vellum {
       position: absolute;
-      inset: 5px;
-      border: 1px solid rgba(164, 126, 74, 0.34);
-      border-radius: 2px;
+      inset: -4px -5px -3px -5px;
+      border-radius: 4px;
+      background: linear-gradient(138deg, rgba(246, 238, 226, 0.16) 0%, rgba(226, 214, 206, 0.08) 54%, rgba(248, 234, 214, 0.14) 100%);
+      border: 1px solid rgba(228, 198, 146, 0.30);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transform: rotate(2.35deg) translate(2px, 3px);
+      transform-origin: 50% 10%;
       pointer-events: none;
+    }
+
+    #placard-card {
+      position: relative;
+      z-index: 2;
+      padding: 23px 24px 16px;
+      border-radius: 3px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 52%),
+        radial-gradient(circle at 86% 90%, rgba(196, 152, 98, 0.18), rgba(196, 152, 98, 0) 58%),
+        repeating-linear-gradient(0deg, rgba(114, 80, 48, 0.024) 0px, rgba(114, 80, 48, 0.024) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(114, 80, 48, 0.014) 0px, rgba(114, 80, 48, 0.014) 1px, transparent 1px, transparent 4px),
+        linear-gradient(156deg, #fcf5e8 0%, #f1e3cd 56%, #e4d1b7 100%);
+      box-shadow:
+        0 20px 42px rgba(0, 0, 0, 0.62),
+        0 4px 12px rgba(0, 0, 0, 0.36),
+        0 0 28px rgba(255, 224, 178, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.86),
+        inset 0 -1px 0 rgba(132, 92, 54, 0.24),
+        inset 0 0 24px rgba(154, 114, 68, 0.15);
+      border: 1px solid rgba(156, 116, 66, 0.44);
+      text-align: center;
+      overflow: visible;
+    }
+
+    #placard-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 3px;
+      pointer-events: none;
+      background: radial-gradient(ellipse 64% 96% at var(--foil-x) 18%, rgba(255, 240, 200, 0.34) 0%, rgba(255, 226, 168, 0.10) 44%, rgba(255, 240, 200, 0) 76%);
+      mix-blend-mode: soft-light;
+    }
+
+    #placard-frame {
+      position: absolute;
+      inset: 6px;
+      width: calc(100% - 12px);
+      height: calc(100% - 12px);
+      pointer-events: none;
+      overflow: visible;
     }
 
     #placard-seal {
       position: absolute;
-      top: -6px;
+      top: -14px;
       left: 50%;
-      width: 12px;
-      height: 12px;
-      margin-left: -6px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 34% 30%, #d94a64 0%, #9b1d36 62%, #5e0c1e 100%);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 210, 220, 0.45);
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.50));
     }
 
     #placard-text {
       position: relative;
+      z-index: 3;
       font-family: 'Cormorant Garamond', Georgia, 'Palatino Linotype', 'Times New Roman', serif;
       font-style: italic;
-      font-weight: 500;
-      font-size: clamp(0.90rem, 1.32vw, 1.04rem);
-      line-height: 1.32;
-      letter-spacing: 0.012em;
-      color: #2c1820;
-      text-wrap: balance;
+      font-weight: 600;
+      font-size: clamp(1.12rem, 1.48vw, 1.28rem);
+      line-height: 1.38;
+      letter-spacing: 0.018em;
+      color: #2a1119;
+      text-shadow: 0 1px 0 rgba(255, 252, 246, 0.85);
+    }
+
+    #placard-text .line {
+      display: block;
+      white-space: nowrap;
     }
 
     #placard-text .w {
       display: inline-block;
       opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
+      filter: blur(2px);
+      transform: translateY(5px);
+      transition:
+        opacity 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, filter, transform;
     }
 
     #placard-text .w.in {
       opacity: 1;
+      filter: blur(0px);
       transform: translateY(0);
     }
 
-    #placard-stick {
-      width: 4px;
-      height: 26px;
-      margin: 0 auto;
-      background: linear-gradient(90deg, #3c2618 0%, #6d4a31 48%, #2b1b11 100%);
-      border-radius: 0 0 2px 2px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55);
-      clip-path: polygon(0 0, 100% 0, 74% 100%, 26% 100%);
+    #placard-ornament {
+      position: relative;
+      z-index: 3;
+      display: block;
+      width: 92px;
+      height: 10px;
+      margin: 7px auto 0;
+      opacity: 0.86;
     }
 
     /* Whisper-subtle bare caption cue (no box, no pill) */
@@ -241,20 +296,21 @@
 
     @media (max-width: 640px) {
       #placard {
-        width: min(76vw, 272px);
+        width: min(84vw, 316px);
       }
 
       #placard-card {
-        padding: 13px 15px 12px;
+        padding: 21px 18px 14px;
       }
 
       #placard-text {
-        font-size: clamp(0.92rem, 3.85vw, 1.04rem);
-        line-height: 1.3;
+        font-size: clamp(1.04rem, 4.35vw, 1.18rem);
+        line-height: 1.36;
       }
 
-      #placard-stick {
-        height: 28px;
+      #placard-ornament {
+        width: 82px;
+        margin-top: 6px;
       }
     }
   </style>
@@ -265,12 +321,65 @@
     <canvas id="gl-canvas"></canvas>
   </div>
 
-  <div id="placard" aria-live="polite">
-    <div id="placard-card">
-      <div id="placard-seal" aria-hidden="true"></div>
-      <div id="placard-text">Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum</div>
+  <div id="placard" aria-live="polite" aria-label="Yeni yıla böyle bir güzellikle girdiğim için çok mutluyum">
+    <svg id="placard-tie" viewBox="0 0 68 20" fill="none" aria-hidden="true">
+      <path d="M34 17 C24 6, 13 2, 16 10 C18 15, 29 16, 34 17 Z" fill="rgba(218, 128, 146, 0.42)" stroke="rgba(244, 198, 206, 0.72)" stroke-width="1.1"/>
+      <path d="M34 17 C44 6, 55 2, 52 10 C50 15, 39 16, 34 17 Z" fill="rgba(218, 128, 146, 0.42)" stroke="rgba(244, 198, 206, 0.72)" stroke-width="1.1"/>
+      <path d="M34 17 L28 3 M34 17 L40 3" stroke="rgba(232, 168, 178, 0.56)" stroke-width="1.0" stroke-linecap="round"/>
+    </svg>
+    <div id="placard-stack">
+      <div id="placard-vellum" aria-hidden="true"></div>
+      <div id="placard-card">
+        <div id="placard-sheen" aria-hidden="true"></div>
+        <svg id="placard-frame" viewBox="0 0 320 116" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldFrameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#c49b57" stop-opacity="0.72"/>
+              <stop offset="50%" stop-color="#9e7434" stop-opacity="0.52"/>
+              <stop offset="100%" stop-color="#caa360" stop-opacity="0.74"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 2 H308 Q308 12 318 12 V104 Q308 104 308 114 H12 Q12 104 2 104 V12 Q12 12 12 2 Z"
+                fill="none" stroke="url(#goldFrameGrad)" stroke-width="1.05" vector-effect="non-scaling-stroke"/>
+          <path d="M15 6 H305 Q305 15 314 15 V101 Q305 101 305 110 H15 Q15 101 6 101 V15 Q15 15 15 6 Z"
+                fill="none" stroke="url(#goldFrameGrad)" stroke-width="0.65" stroke-opacity="0.68" vector-effect="non-scaling-stroke"/>
+          <circle cx="14" cy="14" r="1.2" fill="#b38842" fill-opacity="0.65"/>
+          <circle cx="306" cy="14" r="1.2" fill="#b38842" fill-opacity="0.65"/>
+          <circle cx="14" cy="102" r="1.2" fill="#b38842" fill-opacity="0.65"/>
+          <circle cx="306" cy="102" r="1.2" fill="#b38842" fill-opacity="0.65"/>
+        </svg>
+        <svg id="placard-seal" viewBox="0 0 36 36" aria-hidden="true">
+          <defs>
+            <radialGradient id="waxBody" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#cf405a"/>
+              <stop offset="46%" stop-color="#8e1530"/>
+              <stop offset="86%" stop-color="#5c0a1e"/>
+              <stop offset="100%" stop-color="#400614"/>
+            </radialGradient>
+            <radialGradient id="waxInner" cx="42%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="#7c1229"/>
+              <stop offset="100%" stop-color="#a82440"/>
+            </radialGradient>
+          </defs>
+          <path d="M18.4 2.4 C22.8 1.9, 27.6 3.5, 30.8 6.8 C33.9 10.1, 34.4 15.1, 33.4 19.6 C32.6 23.6, 30.6 28.4, 26.7 31.1 C22.7 33.8, 17.6 34.4, 13.0 32.8 C8.5 31.2, 4.5 27.6, 3.1 22.8 C1.6 17.6, 2.8 11.7, 6.2 7.6 C9.3 4.0, 13.9 2.9, 18.4 2.4 Z" fill="url(#waxBody)"/>
+          <circle cx="18" cy="18" r="10.2" fill="url(#waxInner)" stroke="rgba(255, 198, 206, 0.24)" stroke-width="0.9"/>
+          <circle cx="18" cy="18" r="8.2" fill="none" stroke="rgba(244, 208, 138, 0.42)" stroke-width="0.6"/>
+          <path d="M18 12.1 L19.1 16.4 L23.4 18 L19.1 19.6 L18 23.9 L16.9 19.6 L12.6 18 L16.9 16.4 Z" fill="#f3d8a2" fill-opacity="0.92"/>
+          <ellipse cx="12.5" cy="9.5" rx="3.8" ry="1.8" transform="rotate(-28 12.5 9.5)" fill="rgba(255, 224, 232, 0.26)"/>
+        </svg>
+        <div id="placard-text">
+          <span class="line">Yeni yıla böyle bir güzellikle</span>
+          <span class="line">girdiğim için çok mutluyum</span>
+        </div>
+        <svg id="placard-ornament" viewBox="0 0 92 10" fill="none" aria-hidden="true">
+          <path d="M2 5 H34" stroke="#a67c3b" stroke-width="0.7" stroke-opacity="0.72" stroke-linecap="round"/>
+          <path d="M58 5 H90" stroke="#a67c3b" stroke-width="0.7" stroke-opacity="0.72" stroke-linecap="round"/>
+          <circle cx="38" cy="5" r="0.95" fill="#b38842" fill-opacity="0.75"/>
+          <circle cx="54" cy="5" r="0.95" fill="#b38842" fill-opacity="0.75"/>
+          <path d="M46 0.6 L47.5 3.6 L50.6 5 L47.5 6.4 L46 9.4 L44.5 6.4 L41.4 5 L44.5 3.6 Z" fill="#b4863c" fill-opacity="0.88"/>
+        </svg>
+      </div>
     </div>
-    <div id="placard-stick" aria-hidden="true"></div>
   </div>
 
   <div id="cue"></div>
@@ -2646,8 +2755,8 @@
           layout(location=1) in vec3 aNorm;
           layout(location=2) in vec3 aColor;
           layout(location=3) in vec3 aPivot;
-          layout(location=4) in vec4 aMeta1; // x=delay, y=growthU, z=openMax, w=kind (0=tulip,1=leaf,2=stem,3=paper,4=bow,5=wax)
-          layout(location=5) in vec3 aMeta2; // openAxis (normalized tangent for hinge opening)
+          layout(location=4) in vec4 aMeta1; // x=delay, y=growthU, z=openMax, w=kind (0=tulip,1=leaf,2=stem,3=paper,4=bow,5=wax,6=stamen)
+          layout(location=5) in vec3 aMeta2; // openAxis (normalized tangent for outward hinge opening)
 
           uniform mat4 uProj;
           uniform mat4 uView;
@@ -2662,6 +2771,7 @@
           out vec3 vWorldPos;
           out float vKind;
           out float vAlpha;
+          out float vU;
 
           vec3 rotAxis(vec3 v, vec3 k, float ang) {
             float c = cos(ang), s = sin(ang);
@@ -2684,7 +2794,7 @@
             float grow = easeOut3(age / (kind > 1.5 && kind < 2.5 ? 0.72 : (kind < 0.5 ? 0.85 : 0.75)));
             if (age <= 0.001) {
               gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-              vAlpha = 0.0; vColor = aColor; vNorm = aNorm; vWorldPos = aPos; vKind = kind;
+              vAlpha = 0.0; vColor = aColor; vNorm = aNorm; vWorldPos = aPos; vKind = kind; vU = uG;
               return;
             }
 
@@ -2693,15 +2803,14 @@
             float vis = clamp(grow * 1.4, 0.0, 1.0);
 
             if (kind < 0.5) {
-              // Tulip petals hinge gracefully open around their base tangent as sun rises
-              float breath = 0.065 * sin(uTime * 0.92 + delay * 5.7) * uSunAmt;
-              float openAng = (0.04 + uSunAmt * 0.56 + breath + uSunPulse * 0.14) * openMax;
+              // Tulip petals hinge gracefully OUTWARD around their base tangent as sun rises
+              float breath = 0.068 * sin(uTime * 0.92 + delay * 5.7) * uSunAmt;
+              float openAng = (0.05 + uSunAmt * 0.62 + breath + uSunPulse * 0.16) * openMax;
               if (openMax > 0.01) {
                 vec3 rel = pos - aPivot;
                 pos = aPivot + rotAxis(rel, normalize(aMeta2), openAng);
                 nrm = rotAxis(nrm, normalize(aMeta2), openAng);
               }
-              // Bud swell from tulip cup center
               pos = aPivot + (pos - aPivot) * (0.28 + 0.72 * grow);
               pos.x += sin(uTime * 1.1 + delay * 4.2) * 0.010 + uWindX * 0.014;
             } else if (kind < 1.5) {
@@ -2711,7 +2820,7 @@
               pos.x += (sin(uTime * 1.3 + uG * 2.6 + delay * 3.1) * 0.014 + uWindX * 0.022) * uG;
               vis = smoothstep(0.0, 0.25, gScale + 0.15);
             } else if (kind < 2.5) {
-              // Stems shoot straight upward cleanly
+              // Stems & micro-twigs shoot straight upward cleanly
               float cut = smoothstep(uG - 0.08, uG + 0.04, grow * 1.06);
               if (uG > grow * 1.06 + 0.02) vis = 0.0;
               else vis = cut;
@@ -2724,10 +2833,14 @@
               // Satin ribbon & bow tighten + gentle tail breeze
               pos = mix(aPivot, pos, 0.55 + 0.45 * grow);
               pos.x += (sin(uTime * 1.7 + aPos.y * 2.4) * 0.010 + uWindX * 0.016) * uG;
+            } else if (kind < 5.5) {
+              // Nestled waxflower blossoms pop brightly out
+              pos = mix(aPivot, pos, 0.24 + 0.76 * grow);
+              pos.x += sin(uTime * 1.4 + delay * 6.0) * 0.007 + uWindX * 0.014;
             } else {
-              // Waxflower mini blossoms pop brightly out
-              pos = mix(aPivot, pos, 0.22 + 0.78 * grow);
-              pos.x += sin(uTime * 1.4 + delay * 6.0) * 0.008 + uWindX * 0.016;
+              // Luminous golden stamens & pistil inside each tulip chalice
+              pos = mix(aPivot, pos, 0.28 + 0.72 * grow);
+              pos.x += sin(uTime * 1.1 + delay * 4.2) * 0.010 + uWindX * 0.014;
             }
 
             vec4 wp = uModel * vec4(pos, 1.0);
@@ -2736,6 +2849,7 @@
             vColor = aColor;
             vKind = kind;
             vAlpha = vis;
+            vU = uG;
             gl_Position = uProj * uView * wp;
           }`;
 
@@ -2746,6 +2860,7 @@
           in vec3 vWorldPos;
           in float vKind;
           in float vAlpha;
+          in float vU;
 
           uniform float uSunAmt;
           uniform float uSunPulse;
@@ -2757,36 +2872,75 @@
             if (vAlpha < 0.08) discard;
             vec3 N = normalize(vNorm);
             vec3 V = normalize(uCamPos - vWorldPos);
-            if (dot(N, V) < 0.0) N = -N;
+            float isInner = dot(N, V) < 0.0 ? 1.0 : 0.0;
+            if (isInner > 0.5) N = -N;
 
-            vec3 L1 = normalize(vec3(-0.56, 0.72, 0.62));
-            vec3 L2 = normalize(vec3(0.68, 0.24, -0.44));
-            float raw1 = max(0.0, (dot(N, L1) + 0.28) / 1.28);
-            float d1 = pow(raw1, 1.28);
+            vec3 L1 = normalize(vec3(-0.52, 0.76, 0.64));
+            vec3 L2 = normalize(vec3(0.68, 0.22, -0.42));
+            float raw1 = max(0.0, (dot(N, L1) + 0.26) / 1.26);
+            float d1 = pow(raw1, 1.22);
             float d2 = max(0.0, (dot(N, L2) + 0.16) / 1.16);
-            float fres = pow(1.0 - max(0.0, dot(N, V)), 2.5);
+            float fres = pow(1.0 - max(0.0, dot(N, V)), 2.35);
 
-            // Subtle silk specular sheen on satin bow & tulip petal curve
             vec3 H1 = normalize(L1 + V);
             float ndh = max(0.0, dot(N, H1));
-            float spec = (vKind > 3.5 && vKind < 4.5) ? pow(ndh, 22.0) * 0.34 : (vKind < 0.5 ? pow(ndh, 14.0) * 0.14 : 0.06 * pow(ndh, 10.0));
+            float warm = 1.0 + uSunAmt * 0.18 * d1 + uSunPulse * 0.18;
+            vec3 rimTint = mix(vec3(0.80, 0.88, 1.0), vec3(1.0, 0.90, 0.68), uSunAmt);
+            vec3 lit;
 
-            float warm = 1.0 + uSunAmt * 0.16 * d1 + uSunPulse * 0.16;
-            float rimAmt = (vKind < 0.5 || (vKind > 4.5)) ? 0.20 : 0.10;
-            vec3 rimTint = mix(vec3(0.76, 0.86, 1.0), vec3(1.0, 0.86, 0.62), uSunAmt);
+            if (vKind < 0.5) {
+              // Tulip petals: velvety deep inner-cup AO vs luminous sunlit jewel outer rims
+              float cupAO = mix(0.30, 1.08, smoothstep(0.06, 0.88, vU));
+              float outerAO = mix(0.64, 1.12, smoothstep(0.0, 0.58, vU));
+              float ao = isInner > 0.5 ? cupAO : outerAO;
+              float spec = (isInner > 0.5 ? 0.04 : 0.16) * pow(ndh, 16.0);
+              float sss = pow(max(0.0, dot(-L1, V)), 2.0) * (0.16 + 0.42 * vU) * (0.4 + 0.6 * uSunAmt);
+              float rimAmt = 0.20 + 0.24 * vU;
+              lit = vColor * ao * vec3(
+                0.24 + 0.72 * d1 * warm + 0.13 * d2,
+                0.22 + 0.68 * d1 * warm + 0.14 * d2,
+                0.26 + 0.62 * d1 + 0.16 * d2
+              )
+              + vColor * sss * (0.65 + 0.25 * uSunPulse)
+              + rimTint * fres * rimAmt * (0.62 + 0.58 * uSunAmt)
+              + vec3(spec * (0.95 + 0.20 * uSunAmt));
+            } else if (vKind > 5.5) {
+              // Golden stamens & pistil gleam warmly like tiny jewels inside open goblets
+              lit = vColor * (0.78 + 0.55 * d1 + 0.28 * uSunAmt + 0.18 * uSunPulse)
+                  + vec3(1.0, 0.92, 0.66) * fres * 0.30;
+            } else if (vKind > 2.5 && vKind < 3.5) {
+              // Frosted champagne-ivory origami parchment: soft two-sided translucency
+              float pDiff = 0.42 + 0.48 * d1 + 0.18 * d2;
+              float topGlow = smoothstep(0.74, 1.0, vU) * (0.12 + 0.16 * uSunAmt);
+              vec3 edgeGlow = vec3(1.0, 0.94, 0.84) * (topGlow + fres * 0.18);
+              lit = vColor * vec3(pDiff * (1.0 + 0.08 * uSunAmt), pDiff * 0.98, pDiff * 0.99) + edgeGlow;
+            } else if (vKind > 3.5 && vKind < 4.5) {
+              // Dusty coral-rose satin bow: lush silk sheen & deep fold contrast
+              float spec = pow(ndh, 26.0) * 0.44;
+              lit = vColor * vec3(
+                0.20 + 0.72 * d1 * warm + 0.11 * d2,
+                0.19 + 0.66 * d1 * warm + 0.12 * d2,
+                0.22 + 0.62 * d1 + 0.14 * d2
+              ) + vec3(1.0, 0.88, 0.90) * spec + rimTint * fres * 0.16;
+            } else if (vKind > 4.5) {
+              // Pearl-white & soft-blush waxflowers
+              lit = vColor * (0.48 + 0.52 * d1 + 0.16 * d2) + rimTint * fres * 0.24;
+            } else {
+              // Waxy botanical leaves & emerald stems
+              float spec = pow(ndh, 18.0) * 0.16;
+              lit = vColor * vec3(
+                0.20 + 0.68 * d1 * warm + 0.12 * d2,
+                0.22 + 0.70 * d1 * warm + 0.14 * d2,
+                0.22 + 0.60 * d1 + 0.14 * d2
+              ) + vec3(0.84, 0.98, 0.86) * spec + rimTint * fres * 0.11;
+            }
 
-            vec3 lit = vColor * vec3(
-              0.24 + 0.66 * d1 * warm + 0.11 * d2,
-              0.24 + 0.63 * d1 * warm + 0.12 * d2,
-              0.27 + 0.59 * d1 + 0.14 * d2
-            ) + rimTint * fres * rimAmt * (0.55 + 0.65 * uSunAmt) + vec3(spec * (0.9 + 0.2 * uSunAmt));
-
-            // Keep highlights velvety & saturated, never blown-out flat white
-            lit = lit / (1.0 + lit * 0.14);
+            // Soft filmic highlight rolloff preserving luminous saturated jewel tones
+            lit = lit / (1.0 + lit * 0.09);
             fragColor = vec4(lit * vAlpha, vAlpha);
           }`;
 
-        // Ultra-fine micro-pixel mosaic + embedded procedural 3x5 bitmap typography shader!
+        // Ultra-fine micro-pixel mosaic + embedded procedural 3x5 bitmap typography shader
         const MOSAIC_TYPO_FS = `#version 300 es
           precision highp float;
           in vec2 vUv;
@@ -2818,7 +2972,6 @@
             float sat = mx > 0.001 ? (mx - mn) / mx : 0.0;
             int step = int(mod(float(cell.x + cell.y * 3), 5.0));
             if (rgb.g > rgb.r * 1.12 && rgb.g > rgb.b * 1.08 && sat > 0.18) {
-              // leaf / stem
               if (step == 0) return 2;
               if (step == 1) return 5;
               if (step == 2) return 6;
@@ -2826,14 +2979,12 @@
               return 8;
             }
             if (sat < 0.16) {
-              // paper / wax
               if (step == 0) return 4;
               if (step == 1) return 6;
               if (step == 2) return 4;
               if (step == 3) return 5;
               return 10;
             }
-            // tulip / bow
             if (step == 0) return 0;
             if (step == 1) return 1;
             if (step == 2) return 2;
@@ -2857,12 +3008,14 @@
 
             if (c.a < 0.06) { fragColor = vec4(0.0); return; }
 
-            // Un-premultiply color cleanly so shading & glyph contrast stay crisp
+            // Un-premultiply cleanly + rich jewel vibrancy boost
             vec3 col = clamp(c.rgb / max(0.001, c.a), 0.0, 1.0);
+            float lum0 = dot(col, vec3(0.299, 0.587, 0.114));
+            col = clamp(mix(vec3(lum0), col, 1.22), 0.0, 1.0);
 
-            // Subtle crisp micro-tile woven bevel edge
-            float edge = step(0.11, f.x) * step(f.x, 0.89) * step(0.11, f.y) * step(f.y, 0.89);
-            col *= mix(0.91, 1.0, edge);
+            // Crisp micro-tile bevel that stays luminous on sunlit petals
+            float edge = step(0.10, f.x) * step(f.x, 0.90) * step(0.10, f.y) * step(f.y, 0.90);
+            col *= mix(mix(0.89, 0.95, lum0), 1.0, edge);
 
             // Embedded crisp 3x5 micro-typography glyph inside each tile
             vec2 gUv = (f - vec2(0.20, 0.16)) / vec2(0.60, 0.68);
@@ -2873,7 +3026,7 @@
               int mask = glyphMask(pickWordChar(col, ivec2(cell)));
               if (((mask >> bit) & 1) == 1) {
                 float lum = dot(col, vec3(0.299, 0.587, 0.114));
-                col = lum > 0.56 ? col * 0.82 : min(vec3(1.0), col * 1.18 + vec3(0.04));
+                col = lum > 0.58 ? col * 0.85 : min(vec3(1.0), col * 1.16 + vec3(0.03));
               }
             }
 
@@ -2983,6 +3136,14 @@
             return [x * COS_SL + dy * SIN_SL, WAIST_Y - x * SIN_SL + dy * COS_SL, z];
           };
           const slDir = (nx, ny, nz) => normalize3(nx * COS_SL + ny * SIN_SL, -nx * SIN_SL + ny * COS_SL, nz);
+          const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+          const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+          const surfNorm = (pu, pv, hint) => {
+            const cr = cross3(pu[0], pu[1], pu[2], pv[0], pv[1], pv[2]);
+            const len = Math.hypot(cr[0], cr[1], cr[2]);
+            const n = len > 1e-6 ? [cr[0] / len, cr[1] / len, cr[2] / len] : normalize3(hint[0], hint[1], hint[2]);
+            return dot3(n, hint) < 0 ? [-n[0], -n[1], -n[2]] : n;
+          };
 
           const pos = [], nrm = [], col = [], piv = [], m1 = [], m2 = [];
 
@@ -3008,40 +3169,48 @@
             pushVert(p01, n01, c01, pv, meta1, ax);
           };
 
+          // 8 Luminous Botanical Tulip Cultivars
           const TULIP_COLS = [
-            { base: [176, 114, 14],  mid: [244, 196, 52],  tip: [255, 238, 134], core: [120, 62, 10] },
-            { base: [152, 34, 52],   mid: [238, 96, 98],   tip: [255, 178, 162], core: [96, 20, 32] },
-            { base: [126, 20, 72],   mid: [224, 82, 148],  tip: [255, 172, 210], core: [72, 12, 46] },
-            { base: [78, 36, 144],   mid: [164, 106, 232], tip: [224, 188, 255], core: [48, 20, 92] },
-            { base: [164, 52, 16],   mid: [244, 124, 48],  tip: [255, 198, 122], core: [96, 30, 10] },
-            { base: [148, 118, 112], mid: [222, 202, 196], tip: [250, 240, 234], core: [118, 72, 52] },
-            { base: [104, 12, 42],   mid: [204, 42, 84],   tip: [248, 128, 152], core: [56, 8, 22] }
+            { core: [74, 34, 6],   base: [192, 120, 12],  mid: [252, 208, 52],  tip: [255, 248, 176] }, // 0 Sunburst Buttercup Gold
+            { core: [72, 14, 24],  base: [178, 38, 54],   mid: [248, 104, 98],  tip: [255, 204, 186] }, // 1 Coral-Apricot Peony
+            { core: [56, 8, 34],   base: [152, 22, 82],   mid: [238, 88, 158],  tip: [255, 204, 230] }, // 2 Velvet Rose-Magenta
+            { core: [38, 14, 76],  base: [96, 42, 168],   mid: [178, 118, 246], tip: [238, 216, 255] }, // 3 Royal Amethyst-Lilac
+            { core: [76, 22, 8],   base: [194, 62, 18],   mid: [252, 136, 48],  tip: [255, 220, 148] }, // 4 Flame Tangerine-Mango
+            { core: [112, 56, 42], base: [188, 148, 136], mid: [242, 228, 220], tip: [255, 252, 246] }, // 5 Champagne Pearl-Ivory
+            { core: [44, 4, 16],   base: [134, 12, 46],   mid: [226, 44, 86],   tip: [255, 154, 174] }, // 6 Ruby-Crimson Velvet
+            { core: [86, 28, 54],  base: [186, 88, 128],  mid: [246, 166, 196], tip: [255, 234, 244] }  // 7 Porcelain Ballet Blush
           ];
 
+          // 17 Artfully Staged Forward-Facing Open Chalice Tulips across 3 lush depth tiers
           const specs = [
-            { x: -0.44, y: 0.24, z: 0.30, tx: -0.26, tz: 0.34, col: 0, sc: 0.245 },
-            { x: -0.20, y: 0.14, z: 0.39, tx: -0.10, tz: 0.42, col: 2, sc: 0.252 },
-            { x:  0.07, y: 0.16, z: 0.41, tx:  0.06, tz: 0.40, col: 1, sc: 0.258 },
-            { x:  0.34, y: 0.24, z: 0.33, tx:  0.22, tz: 0.36, col: 3, sc: 0.248 },
-            { x:  0.54, y: 0.38, z: 0.18, tx:  0.36, tz: 0.24, col: 4, sc: 0.236 },
-            { x: -0.52, y: 0.48, z: 0.08, tx: -0.34, tz: 0.16, col: 5, sc: 0.244 },
-            { x: -0.26, y: 0.42, z: 0.18, tx: -0.16, tz: 0.22, col: 3, sc: 0.256 },
-            { x:  0.02, y: 0.44, z: 0.20, tx:  0.02, tz: 0.22, col: 0, sc: 0.262 },
-            { x:  0.29, y: 0.48, z: 0.13, tx:  0.18, tz: 0.16, col: 6, sc: 0.252 },
-            { x:  0.50, y: 0.60, z: -0.02, tx: 0.32, tz: 0.04, col: 5, sc: 0.240 },
-            { x: -0.38, y: 0.68, z: -0.12, tx: -0.24, tz: -0.08, col: 1, sc: 0.248 },
-            { x: -0.13, y: 0.72, z: -0.14, tx: -0.08, tz: -0.08, col: 4, sc: 0.254 },
-            { x:  0.14, y: 0.74, z: -0.15, tx:  0.08, tz: -0.10, col: 3, sc: 0.254 },
-            { x:  0.37, y: 0.72, z: -0.14, tx:  0.24, tz: -0.08, col: 0, sc: 0.246 },
-            { x:  0.00, y: 0.58, z: -0.02, tx:  0.00, tz: 0.08, col: 2, sc: 0.252 }
+            // Front hero tier (warmly facing viewer so open goblets & golden centers shine)
+            { x: -0.42, y: 0.21, z: 0.29, tx: -0.26, tz: 0.62, col: 0, sc: 0.252 },
+            { x: -0.18, y: 0.13, z: 0.39, tx: -0.10, tz: 0.72, col: 2, sc: 0.260 },
+            { x:  0.08, y: 0.14, z: 0.42, tx:  0.05, tz: 0.76, col: 1, sc: 0.268 },
+            { x:  0.34, y: 0.21, z: 0.34, tx:  0.24, tz: 0.66, col: 3, sc: 0.254 },
+            { x:  0.50, y: 0.35, z: 0.19, tx:  0.36, tz: 0.56, col: 4, sc: 0.238 },
+            // Mid lush tier
+            { x: -0.50, y: 0.45, z: 0.08, tx: -0.36, tz: 0.42, col: 5, sc: 0.246 },
+            { x: -0.28, y: 0.39, z: 0.21, tx: -0.18, tz: 0.48, col: 3, sc: 0.258 },
+            { x: -0.02, y: 0.40, z: 0.24, tx:  0.00, tz: 0.52, col: 0, sc: 0.270 },
+            { x:  0.24, y: 0.42, z: 0.18, tx:  0.16, tz: 0.46, col: 6, sc: 0.258 },
+            { x:  0.46, y: 0.55, z: 0.00, tx:  0.32, tz: 0.34, col: 7, sc: 0.242 },
+            { x: -0.14, y: 0.56, z: 0.05, tx: -0.08, tz: 0.40, col: 7, sc: 0.254 },
+            // Back / crown tier
+            { x: -0.40, y: 0.67, z: -0.10, tx: -0.26, tz: 0.22, col: 1, sc: 0.248 },
+            { x: -0.18, y: 0.73, z: -0.14, tx: -0.10, tz: 0.18, col: 4, sc: 0.252 },
+            { x:  0.06, y: 0.77, z: -0.14, tx:  0.04, tz: 0.20, col: 2, sc: 0.258 },
+            { x:  0.29, y: 0.73, z: -0.12, tx:  0.20, tz: 0.22, col: 0, sc: 0.248 },
+            { x:  0.14, y: 0.57, z:  0.02, tx:  0.08, tz: 0.32, col: 5, sc: 0.248 },
+            { x: -0.32, y: 0.57, z: -0.04, tx: -0.20, tz: 0.26, col: 6, sc: 0.240 }
           ];
 
-          // 1) 15 Sculptural 3D Cupped Tulips + Inner Stamens + Stems
+          // 1) 17 Sculptural Open Chalice Tulips + Dark Velvety Throat + Pistil & Golden Stamens + Stems
           specs.forEach((sp, i) => {
             const d = normalize3(sp.tx, 1.0, sp.tz);
             const b = makeBasisFromUp(d[0], d[1], d[2], rng() * TAU);
             const pal = TULIP_COLS[sp.col];
-            const delay = 0.95 + i * 0.10;
+            const delay = 0.92 + i * 0.085;
             const sc = sp.sc;
             const origin = [sp.x, sp.y, sp.z];
             const loc = (lx, ly, lz) => [
@@ -3055,65 +3224,95 @@
               b[2] * lx + b[5] * ly + b[8] * lz
             );
 
-            // Solid shaded inner cup base cap (prevents dark gaps)
-            const cRad = 0.20 * sc;
-            for (let s = 0; s < 10; s++) {
-              const a0 = (s / 10) * TAU, a1 = ((s + 1) / 10) * TAU;
+            // Deep velvety inner cup floor (rich dark throat behind stamens)
+            const cRad = 0.18 * sc;
+            for (let s = 0; s < 12; s++) {
+              const a0 = (s / 12) * TAU, a1 = ((s + 1) / 12) * TAU;
               const p0 = loc(0, -0.04 * sc, 0);
-              const p1 = loc(Math.cos(a0) * cRad, 0.24 * sc, Math.sin(a0) * cRad);
-              const p2 = loc(Math.cos(a1) * cRad, 0.24 * sc, Math.sin(a1) * cRad);
+              const p1 = loc(Math.cos(a0) * cRad, 0.20 * sc, Math.sin(a0) * cRad);
+              const p2 = loc(Math.cos(a1) * cRad, 0.20 * sc, Math.sin(a1) * cRad);
               const nn = locD(0, 1, 0);
-              const dark = [pal.core[0] * 0.9, pal.core[1] * 0.9, pal.core[2] * 0.9];
-              const m = [delay, 0.5, 0.0, 0.0];
+              const dark = [pal.core[0] * 0.55, pal.core[1] * 0.55, pal.core[2] * 0.55];
+              const m = [delay, 0.05, 0.0, 0.0];
               pushVert(p0, nn, dark, origin, m, [1, 0, 0]);
-              pushVert(p1, nn, pal.base, origin, m, [1, 0, 0]);
-              pushVert(p2, nn, pal.base, origin, m, [1, 0, 0]);
+              pushVert(p1, nn, pal.core, origin, m, [1, 0, 0]);
+              pushVert(p2, nn, pal.core, origin, m, [1, 0, 0]);
             }
 
-            // 6 Golden stamen anthers inside each tulip heart
+            // Central cream-sage pistil (kind = 6.0)
+            for (let ps = 0; ps < 3; ps++) {
+              const a = (ps / 3) * TAU;
+              const rx = Math.cos(a) * 0.028 * sc, rz = Math.sin(a) * 0.028 * sc;
+              const tx = -Math.sin(a) * 0.022 * sc, tz = Math.cos(a) * 0.022 * sc;
+              const p0 = loc(rx - tx, 0.08 * sc, rz - tz);
+              const p1 = loc(rx + tx, 0.08 * sc, rz + tz);
+              const p2 = loc(rx * 1.45 + tx * 1.3, 0.48 * sc, rz * 1.45 + tz * 1.3);
+              const p3 = loc(rx * 1.45 - tx * 1.3, 0.48 * sc, rz * 1.45 - tz * 1.3);
+              const nn = locD(Math.cos(a), 0.45, Math.sin(a));
+              pushQuad(p0, p1, p2, p3, nn, nn, nn, nn, [132, 162, 92], [132, 162, 92], [238, 242, 188], [238, 242, 188], origin, [delay + 0.16, 0.5, 0.0, 6.0], [1, 0, 0]);
+            }
+
+            // 6 Luminous sculpted golden-amber stamen filaments & anthers (kind = 6.0)
             for (let st = 0; st < 6; st++) {
-              const a = (st / 6) * TAU + 0.25;
-              const sr = 0.075 * sc;
-              const bx = Math.cos(a) * sr, bz = Math.sin(a) * sr;
-              const p0 = loc(bx - 0.014 * sc, 0.08 * sc, bz);
-              const p1 = loc(bx + 0.014 * sc, 0.08 * sc, bz);
-              const p2 = loc(bx + 0.018 * sc, 0.42 * sc, bz);
-              const p3 = loc(bx - 0.018 * sc, 0.42 * sc, bz);
-              const nn = locD(Math.cos(a), 0.3, Math.sin(a));
-              pushQuad(p0, p1, p2, p3, nn, nn, nn, nn, [186, 128, 22], [186, 128, 22], [255, 222, 86], [255, 222, 86], origin, [delay + 0.2, 0.5, 0.0, 0.0], [1, 0, 0]);
+              const a = (st / 6) * TAU + 0.3;
+              const ca = Math.cos(a), sa = Math.sin(a), tx = -sa, tz = ca;
+              const r0 = 0.045 * sc, r1 = 0.115 * sc;
+              const p0 = loc(ca * r0 - tx * 0.015 * sc, 0.08 * sc, sa * r0 - tz * 0.015 * sc);
+              const p1 = loc(ca * r0 + tx * 0.015 * sc, 0.08 * sc, sa * r0 + tz * 0.015 * sc);
+              const p2 = loc(ca * r1 + tx * 0.025 * sc, 0.54 * sc, sa * r1 + tz * 0.025 * sc);
+              const p3 = loc(ca * r1 - tx * 0.025 * sc, 0.54 * sc, sa * r1 - tz * 0.025 * sc);
+              const nn = locD(ca * 0.72, 0.68, sa * 0.72);
+              pushQuad(p0, p1, p2, p3, nn, nn, nn, nn, [176, 108, 16], [176, 108, 16], [255, 232, 108], [255, 232, 108], origin, [delay + 0.18, 0.75, 0.0, 6.0], [1, 0, 0]);
             }
 
-            // 6 Spoon-curved true 3D overlapping oval petals (12 x 7 quads each!)
+            // 6 Spoon-curved true 3D overlapping pointed petals (14 x 8 quads each!)
+            // FIXED right-hand-rule hingeAxis = locD(sa, 0, -ca) so petals open OUTWARD!
             for (let p = 0; p < 6; p++) {
               const isOuter = p >= 3;
               const ang = (p % 3) * (TAU / 3) + (isOuter ? PI / 3 : 0);
               const ca = Math.cos(ang), sa = Math.sin(ang);
               const tx = -sa, tz = ca;
-              const hingeAxis = locD(tx, 0, tz);
-              const pBase = loc(ca * (isOuter ? 0.11 : 0.065) * sc, -0.04 * sc, sa * (isOuter ? 0.11 : 0.065) * sc);
-              const baseTilt = isOuter ? 0.26 : 0.13;
-              const openMax = isOuter ? 1.05 : 0.72;
-              const NU = 12, NV = 7;
+              const hingeAxis = locD(sa, 0, -ca);
+              const rBase = isOuter ? 0.105 : 0.062;
+              const pBase = loc(ca * rBase * sc, -0.04 * sc, sa * rBase * sc);
+              const baseTilt = isOuter ? 0.11 : 0.03;
+              const openMax = isOuter ? 0.42 : 0.22;
+              const NU = 14, NV = 8;
+
+              const evalPos = (u, v) => {
+                const wProf = Math.sin(Math.pow(u, 0.72) * PI * 0.98) * (0.48 + 0.09 * (1 - u));
+                const cupR = (0.14 + 0.34 * Math.sin(u * PI * 0.85)) * (isOuter ? 1.07 : 0.93);
+                const recurve = u > 0.74 ? Math.pow((u - 0.74) / 0.26, 1.75) * (isOuter ? 0.115 : 0.055) : 0.0;
+                const rad = rBase + cupR * Math.cos(baseTilt) + u * Math.sin(baseTilt) * 0.56 + recurve;
+                const arc = v * wProf;
+                const bowlIn = v * v * (0.16 + 0.04 * (1 - u));
+                const rEff = (rad - bowlIn) * sc;
+                const yEff = (u * 1.02 - 0.15 * (1 - u) * (1 - u) - recurve * 0.22) * sc;
+                return loc(ca * rEff + tx * arc * sc, yEff, sa * rEff + tz * arc * sc);
+              };
 
               const evalP = (u, v) => {
-                const wProf = Math.sin(Math.pow(u, 0.74) * PI * 0.96) * (0.56 + 0.08 * (1 - u));
-                const cupR = (0.14 + 0.36 * Math.sin(u * PI * 0.88)) * (isOuter ? 1.08 : 0.94);
-                const rad = (isOuter ? 0.11 : 0.065) + cupR * Math.cos(baseTilt) + u * Math.sin(baseTilt) * 0.58 - (u > 0.78 ? (u - 0.78) * 0.14 : 0);
-                const arc = v * wProf;
-                const bowlIn = v * v * 0.15;
-                const rEff = (rad - bowlIn) * sc;
-                const yEff = (u * 0.98 - 0.16 * (1 - u) * (1 - u)) * sc;
-                const lx = ca * rEff + tx * arc * sc;
-                const lz = sa * rEff + tz * arc * sc;
-                const vein = 1.0 + 0.055 * Math.sin(v * PI * 5.0) * Math.sin(u * PI);
-                const baseCol = u < 0.42
-                  ? mixColor(pal.base, pal.mid, u / 0.42)
-                  : mixColor(pal.mid, pal.tip, (u - 0.42) / 0.58);
-                return {
-                  p: loc(lx, yEff, lz),
-                  n: locD(ca * (0.88 - 0.2 * u) + tx * v * 0.46, 0.22 + 0.28 * u, sa * (0.88 - 0.2 * u) + tz * v * 0.46),
-                  c: [baseCol[0] * vein, baseCol[1] * vein, baseCol[2] * vein]
-                };
+                const eps = 0.015;
+                const cp = evalPos(u, v);
+                const pu = sub3(evalPos(Math.min(1, u + eps), v), evalPos(Math.max(0, u - eps), v));
+                const pv = sub3(evalPos(u, Math.min(1, v + eps)), evalPos(u, Math.max(-1, v - eps)));
+                const hint = locD(ca * 0.86 + tx * v * 0.38, 0.22 + 0.20 * u, sa * 0.86 + tz * v * 0.38);
+                const nn = surfNorm(pu, pv, hint);
+
+                // Botanical gradient: dark core -> deep base -> jewel mid -> luminous tip + pastel rim
+                const baseCol = u < 0.18
+                  ? mixColor(pal.core, pal.base, u / 0.18)
+                  : u < 0.54
+                    ? mixColor(pal.base, pal.mid, (u - 0.18) / 0.36)
+                    : mixColor(pal.mid, pal.tip, (u - 0.54) / 0.46);
+                const vein = 1.0 + 0.07 * Math.sin(v * PI * 6.0) * Math.sin(u * PI);
+                const rimLift = Math.pow(Math.abs(v), 2.3) * 0.20;
+                const c = [
+                  clamp((baseCol[0] * (1 - rimLift) + pal.tip[0] * rimLift) * vein, 0, 255),
+                  clamp((baseCol[1] * (1 - rimLift) + pal.tip[1] * rimLift) * vein, 0, 255),
+                  clamp((baseCol[2] * (1 - rimLift) + pal.tip[2] * rimLift) * vein, 0, 255)
+                ];
+                return { p: cp, n: nn, c };
               };
 
               for (let iu = 0; iu < NU; iu++) {
@@ -3121,17 +3320,17 @@
                 for (let iv = 0; iv < NV; iv++) {
                   const v0 = (iv / NV) * 2 - 1, v1 = ((iv + 1) / NV) * 2 - 1;
                   const a00 = evalP(u0, v0), a10 = evalP(u1, v0), a11 = evalP(u1, v1), a01 = evalP(u0, v1);
-                  pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pBase, [delay, u0, openMax, 0.0], hingeAxis);
+                  pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pBase, [delay, (u0 + u1) * 0.5, openMax, 0.0], hingeAxis);
                 }
               }
             }
 
-            // Smooth curved 3D cylindrical stem (8 x 16 quads)
-            const footX = ((i % 5) - 2) * 0.052 + (rng() - 0.5) * 0.016;
-            const footZ = (Math.floor(i / 5) - 1) * 0.036 + 0.04;
-            const waistX = ((i % 5) - 2) * 0.019;
-            const waistZ = (Math.floor(i / 5) - 1) * 0.014 + 0.055;
-            const sRad = 0.0185;
+            // Smooth curved 3D cylindrical stem (8 x 16 quads) with distinct stalk contrast
+            const footX = ((i % 5) - 2) * 0.050 + (rng() - 0.5) * 0.015;
+            const footZ = (Math.floor(i / 5) - 1.2) * 0.036 + 0.04;
+            const waistX = ((i % 5) - 2) * 0.018;
+            const waistZ = (Math.floor(i / 5) - 1.2) * 0.013 + 0.055;
+            const sRad = 0.0175;
             const stCenter = (u) => {
               if (u < 0.42) {
                 const k = u / 0.42;
@@ -3140,13 +3339,14 @@
               const k = (u - 0.42) / 0.58;
               return [lerp(waistX, sp.x, Math.pow(k, 1.12)), lerp(WAIST_Y, sp.y - 0.04, k), lerp(waistZ, sp.z, Math.pow(k, 1.08))];
             };
-            const stDelay = 0.35 + i * 0.04;
+            const stTone = 0.78 + 0.30 * (i % 3 === 0 ? 1.0 : i % 3 === 1 ? 0.55 : 0.15);
+            const stDelay = 0.32 + i * 0.035;
             const NS = 16, NA = 8;
             for (let is = 0; is < NS; is++) {
               const u0 = is / NS, u1 = (is + 1) / NS;
               const c0 = stCenter(u0), c1 = stCenter(u1);
-              const col0 = mixColor([22, 68, 34], [78, 166, 78], 0.35 + 0.65 * u0);
-              const col1 = mixColor([22, 68, 34], [78, 166, 78], 0.35 + 0.65 * u1);
+              const col0 = mixColor([14, 52, 26], [64, 152, 68], 0.30 + 0.70 * u0).map(v => v * stTone);
+              const col1 = mixColor([14, 52, 26], [64, 152, 68], 0.30 + 0.70 * u1).map(v => v * stTone);
               for (let ia = 0; ia < NA; ia++) {
                 const a0 = (ia / NA) * TAU, a1 = ((ia + 1) / NA) * TAU;
                 const n0 = [Math.cos(a0), 0.12, Math.sin(a0)], n1 = [Math.cos(a1), 0.12, Math.sin(a1)];
@@ -3162,28 +3362,36 @@
             }
           });
 
-          // 2) 18 Broad Arching 3D Lanceolate Tulip Leaves
-          for (let i = 0; i < 18; i++) {
-            const az = (i / 18) * TAU + 0.18 + (rng() - 0.5) * 0.24;
-            const len = 0.72 + rng() * 0.38;
-            const maxW = 0.088 + rng() * 0.036;
-            const flare = 0.30 + rng() * 0.32;
-            const arch = 0.15 + rng() * 0.16;
-            const startY = WAIST_Y + 0.02 + rng() * 0.08;
+          // 2) 22 Graceful S-Curved Arching 3D Lanceolate Tulip Leaves with Exact Normals
+          for (let i = 0; i < 22; i++) {
+            const az = (i / 22) * TAU + 0.14 + (rng() - 0.5) * 0.22;
+            const len = 0.68 + rng() * 0.38;
+            const maxW = 0.078 + rng() * 0.032;
+            const flare = 0.18 + rng() * 0.20;
+            const arch = 0.07 + rng() * 0.10;
+            const startY = WAIST_Y + 0.01 + rng() * 0.09;
             const sa = Math.sin(az), ca = Math.cos(az);
             const tx = ca, tz = -sa;
             const pv = [sa * 0.08, startY, ca * 0.08];
-            const delay = 0.55 + i * 0.045;
+            const delay = 0.52 + i * 0.04;
             const NU = 14, NV = 5;
+            const evalLPos = (u, v) => {
+              const w = maxW * Math.sin(Math.pow(u, 0.65) * PI) * (1 - 0.14 * u);
+              const r = 0.09 + flare * Math.pow(u, 1.02) + arch * u * u;
+              const y = startY + len * Math.pow(u, 0.85) - 0.19 * u * u * u;
+              const keel = 0.030 * Math.abs(v) * Math.sin(u * PI);
+              return [sa * r + tx * (v * w) - sa * keel, y, ca * r + tz * (v * w) - ca * keel];
+            };
             const evalL = (u, v) => {
-              const w = maxW * Math.sin(Math.pow(u, 0.68) * PI) * (1 - 0.12 * u);
-              const r = 0.09 + flare * Math.pow(u, 1.04) + arch * u * u;
-              const y = startY + len * Math.pow(u, 0.86) - 0.16 * u * u * u;
-              const keel = 0.028 * Math.abs(v) * Math.sin(u * PI);
+              const eps = 0.02;
+              const pu = sub3(evalLPos(Math.min(1, u + eps), v), evalLPos(Math.max(0, u - eps), v));
+              const pv2 = sub3(evalLPos(u, Math.min(1, v + eps)), evalLPos(u, Math.max(-1, v - eps)));
+              const nn = surfNorm(pu, pv2, [sa * 0.82, 0.38, ca * 0.82]);
+              const midrib = 0.16 * (1 - Math.abs(v));
               return {
-                p: [sa * r + tx * (v * w) - sa * keel, y, ca * r + tz * (v * w) - ca * keel],
-                n: normalize3(sa * 0.82 + tx * v * 0.42, 0.38 + (1 - u) * 0.18, ca * 0.82 + tz * v * 0.42),
-                c: mixColor([22, 74, 38], [122, 206, 98], clamp(0.20 + 0.64 * u + 0.16 * (1 - Math.abs(v)), 0, 1))
+                p: evalLPos(u, v),
+                n: nn,
+                c: mixColor([16, 62, 32], [116, 202, 92], clamp(0.18 + 0.66 * u + midrib, 0, 1))
               };
             };
             for (let iu = 0; iu < NU; iu++) {
@@ -3191,34 +3399,46 @@
               for (let iv = 0; iv < NV; iv++) {
                 const v0 = (iv / NV) * 2 - 1, v1 = ((iv + 1) / NV) * 2 - 1;
                 const a00 = evalL(u0, v0), a10 = evalL(u1, v0), a11 = evalL(u1, v1), a01 = evalL(u0, v1);
-                pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pv, [delay, u0, 0.0, 1.0], [1, 0, 0]);
+                pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pv, [delay, (u0 + u1) * 0.5, 0.0, 1.0], [1, 0, 0]);
               }
             }
           }
 
-          // 3) 5 Real 3D Origami Folded Frosted-Parchment Florist Sheets (Open Front!)
+          // 3) 6 Sculpted Frosted Champagne-Ivory Origami Florist Sheets (Smooth Rounded Peaks, Open Front)
           const sheets = [
-            { az0: 214 * DEG, az1: 278 * DEG, topY: 0.90, botY: WAIST_Y - 0.14, rTop: 0.74, rBot: 0.16, peak: 0.25, fold: 0.052, shade: [198, 188, 182], delay: 1.45 },
-            { az0: 158 * DEG, az1: 222 * DEG, topY: 0.98, botY: WAIST_Y - 0.16, rTop: 0.72, rBot: 0.15, peak: 0.19, fold: 0.044, shade: [176, 168, 172], delay: 1.60 },
-            { az0: 108 * DEG, az1: 168 * DEG, topY: 0.94, botY: WAIST_Y - 0.16, rTop: 0.72, rBot: 0.15, peak: 0.20, fold: 0.046, shade: [188, 180, 178], delay: 1.74 },
-            { az0: 54 * DEG,  az1: 118 * DEG, topY: 0.80, botY: WAIST_Y - 0.12, rTop: 0.70, rBot: 0.15, peak: 0.17, fold: 0.044, shade: [168, 162, 166], delay: 1.88 },
-            { az0: 50 * DEG,  az1: 310 * DEG, topY: WAIST_Y + 0.02, botY: -0.98, rTop: 0.128, rBot: 0.30, peak: 0.03, fold: 0.026, shade: [182, 174, 172], delay: 2.02 }
+            { az0: 218 * DEG, az1: 282 * DEG, topY: 0.90, botY: WAIST_Y - 0.12, rTop: 0.72, rBot: 0.155, peak: 0.21, fold: 0.046, shade: [234, 224, 214], delay: 1.40 },
+            { az0: 170 * DEG, az1: 230 * DEG, topY: 0.97, botY: WAIST_Y - 0.15, rTop: 0.70, rBot: 0.15,  peak: 0.18, fold: 0.042, shade: [222, 214, 216], delay: 1.54 },
+            { az0: 126 * DEG, az1: 184 * DEG, topY: 0.95, botY: WAIST_Y - 0.15, rTop: 0.70, rBot: 0.15,  peak: 0.19, fold: 0.042, shade: [228, 220, 216], delay: 1.68 },
+            { az0: 82 * DEG,  az1: 138 * DEG, topY: 0.87, botY: WAIST_Y - 0.13, rTop: 0.68, rBot: 0.15,  peak: 0.17, fold: 0.040, shade: [214, 206, 212], delay: 1.80 },
+            { az0: 54 * DEG,  az1: 102 * DEG, topY: 0.76, botY: WAIST_Y - 0.11, rTop: 0.66, rBot: 0.145, peak: 0.14, fold: 0.036, shade: [224, 214, 208], delay: 1.92 },
+            // Graceful flared lower skirt wrapping the bundled stems
+            { az0: 48 * DEG,  az1: 312 * DEG, topY: WAIST_Y + 0.02, botY: -0.96, rTop: 0.128, rBot: 0.315, peak: 0.025, fold: 0.026, shade: [226, 216, 210], delay: 2.02 }
           ];
           sheets.forEach((sh, si) => {
-            const NU = si === 4 ? 32 : 24, NV = si === 4 ? 16 : 22;
+            const NU = si === 5 ? 36 : 28, NV = si === 5 ? 18 : 22;
             const pv = [0, WAIST_Y, 0];
-            const evalS = (u, v) => {
+            const evalSPos = (u, v) => {
               const az = lerp(sh.az0, sh.az1, u), sa = Math.sin(az), ca = Math.cos(az);
-              const peakEnv = Math.sin(u * PI);
-              const crease = Math.sin(u * PI * (si === 4 ? 5 : 2)) * sh.fold;
-              const r = lerp(sh.rBot, sh.rTop, Math.pow(v, 0.88)) + crease * v;
+              const peakEnv = Math.pow(Math.sin(u * PI), 0.72);
+              const crease = Math.sin(u * PI * (si === 5 ? 6 : 2)) * sh.fold;
+              const r = lerp(sh.rBot, sh.rTop, Math.pow(v, 0.86)) + crease * v;
               const y = lerp(sh.botY, sh.topY + sh.peak * peakEnv, v);
-              const edgeLit = (v > 0.94 || Math.abs(u - 0.5) > 0.46) ? 1.12 : 1.0;
-              const cs = 0.82 + 0.22 * (0.5 + 0.5 * Math.cos(u * PI * 2));
+              return [sa * r, y, ca * r];
+            };
+            const evalS = (u, v) => {
+              const eps = 0.018;
+              const az = lerp(sh.az0, sh.az1, u);
+              const pu = sub3(evalSPos(Math.min(1, u + eps), v), evalSPos(Math.max(0, u - eps), v));
+              const pv2 = sub3(evalSPos(u, Math.min(1, v + eps)), evalSPos(u, Math.max(0, v - eps)));
+              const nn = surfNorm(pu, pv2, [Math.sin(az), 0.22 * v, Math.cos(az)]);
+              const pleat = 0.5 + 0.5 * Math.cos(u * PI * (si === 5 ? 6 : 2));
+              // Cool lavender-taupe pleat shadow blending into warm champagne-ivory ridges
+              const shadeBase = mixColor([sh.shade[0] - 28, sh.shade[1] - 30, sh.shade[2] - 18], sh.shade, pleat);
+              const edgeGold = v > 0.92 ? (v - 0.92) / 0.08 * 0.24 : 0.0;
               return {
-                p: [sa * r, y, ca * r],
-                n: normalize3(sa + Math.cos(az) * 0.28 * Math.cos(u * PI * 2), 0.24 * v, ca - Math.sin(az) * 0.28 * Math.cos(u * PI * 2)),
-                c: [sh.shade[0] * cs * edgeLit, sh.shade[1] * cs * edgeLit, sh.shade[2] * cs * edgeLit]
+                p: evalSPos(u, v),
+                n: nn,
+                c: mixColor(shadeBase, [252, 240, 214], edgeGold)
               };
             };
             for (let iu = 0; iu < NU; iu++) {
@@ -3226,85 +3446,142 @@
               for (let iv = 0; iv < NV; iv++) {
                 const v0 = iv / NV, v1 = (iv + 1) / NV;
                 const a00 = evalS(u0, v0), a10 = evalS(u1, v0), a11 = evalS(u1, v1), a01 = evalS(u0, v1);
-                pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pv, [sh.delay, v0, 0.0, 3.0], [1, 0, 0]);
+                pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pv, [sh.delay, (v0 + v1) * 0.5, 0.0, 3.0], [1, 0, 0]);
               }
             }
           });
 
-          // 4) Sculpted 3D Coral-Rose Satin Ribbon Band, Knot, 2 Bow Loops & 2 Swaying Tails
-          const bPal = [[142, 42, 66], [224, 108, 134], [252, 194, 204]];
+          // 4) Sculpted Double-Layered 3D Dusty-Rose Satin Ribbon Bow + Champagne-Gold Trim + Swallowtails
+          const bPal = [[126, 32, 56], [218, 96, 126], [254, 194, 206]];
+          const goldTrim = [248, 224, 174];
           const bPv = [0, WAIST_Y, 0.14];
           // Waist band
-          for (let ia = 0; ia < 36; ia++) {
-            const a0 = (ia / 36) * TAU, a1 = ((ia + 1) / 36) * TAU;
+          for (let ia = 0; ia < 38; ia++) {
+            const a0 = (ia / 38) * TAU, a1 = ((ia + 1) / 38) * TAU;
             const r = 0.138;
             pushQuad(
-              [Math.sin(a0) * r, WAIST_Y - 0.042, Math.cos(a0) * r + 0.025],
-              [Math.sin(a1) * r, WAIST_Y - 0.042, Math.cos(a1) * r + 0.025],
-              [Math.sin(a1) * r, WAIST_Y + 0.042, Math.cos(a1) * r + 0.025],
-              [Math.sin(a0) * r, WAIST_Y + 0.042, Math.cos(a0) * r + 0.025],
+              [Math.sin(a0) * r, WAIST_Y - 0.044, Math.cos(a0) * r + 0.025],
+              [Math.sin(a1) * r, WAIST_Y - 0.044, Math.cos(a1) * r + 0.025],
+              [Math.sin(a1) * r, WAIST_Y + 0.044, Math.cos(a1) * r + 0.025],
+              [Math.sin(a0) * r, WAIST_Y + 0.044, Math.cos(a0) * r + 0.025],
               [Math.sin(a0), 0, Math.cos(a0)], [Math.sin(a1), 0, Math.cos(a1)], [Math.sin(a1), 0, Math.cos(a1)], [Math.sin(a0), 0, Math.cos(a0)],
-              bPal[0], bPal[0], bPal[1], bPal[1], bPv, [2.2, 0.2, 0.0, 4.0], [1, 0, 0]
+              bPal[0], bPal[0], bPal[1], bPal[1], bPv, [2.16, 0.2, 0.0, 4.0], [1, 0, 0]
             );
           }
-          // Plump center knot
-          for (let iu = 0; iu < 10; iu++) {
-            const u0 = (iu / 10) * PI - PI * 0.5, u1 = ((iu + 1) / 10) * PI - PI * 0.5;
+          // Plump silk center knot
+          for (let iu = 0; iu < 12; iu++) {
+            const u0 = (iu / 12) * PI - PI * 0.5, u1 = ((iu + 1) / 12) * PI - PI * 0.5;
             for (let iv = 0; iv < 8; iv++) {
               const v0 = (iv / 8) * PI - PI * 0.5, v1 = ((iv + 1) / 8) * PI - PI * 0.5;
-              const kp = (u, v) => [0.048 * Math.sin(u) * Math.cos(v), WAIST_Y + 0.046 * Math.sin(v), 0.16 + 0.042 * Math.cos(u) * Math.cos(v)];
+              const kp = (u, v) => [0.050 * Math.sin(u) * Math.cos(v), WAIST_Y + 0.048 * Math.sin(v), 0.162 + 0.044 * Math.cos(u) * Math.cos(v)];
               const p00 = kp(u0, v0), p10 = kp(u1, v0), p11 = kp(u1, v1), p01 = kp(u0, v1);
               const kn = normalize3(p00[0], p00[1] - WAIST_Y, p00[2] - 0.12);
-              const kc = mixColor(bPal[1], bPal[2], Math.max(0, kn[2]) * 0.78);
-              pushQuad(p00, p10, p11, p01, kn, kn, kn, kn, kc, kc, kc, kc, bPv, [2.32, 0.2, 0.0, 4.0], [1, 0, 0]);
+              const kc = mixColor(bPal[1], bPal[2], Math.max(0, kn[2]) * 0.80);
+              pushQuad(p00, p10, p11, p01, kn, kn, kn, kn, kc, kc, kc, kc, bPv, [2.26, 0.2, 0.0, 4.0], [1, 0, 0]);
             }
           }
-          // Two bow loops + swallowtail tails
+          // Double-layered satin bow loops + swallowtail V-notched flowing tails
           for (const side of [-1, 1]) {
-            const lp = (u, w) => {
-              const lb = Math.sin(u * 0.5);
-              const hw = 0.038 * (0.35 + 0.65 * lb);
-              return [side * (0.024 + 0.22 * Math.pow(lb, 0.78)), WAIST_Y + 0.092 * Math.sin(u) * Math.pow(lb, 0.6) + w * hw, 0.15 + 0.088 * Math.pow(lb, 0.82) + w * hw * 0.25, lb];
-            };
-            for (let iu = 0; iu < 28; iu++) {
-              const u0 = (iu / 28) * TAU, u1 = ((iu + 1) / 28) * TAU;
-              const a = lp(u0, -1), b1 = lp(u1, -1), c1 = lp(u1, 1), d1 = lp(u0, 1);
-              const n = normalize3(side * 0.35, 0.25, 0.88);
-              const lc = mixColor(bPal[0], bPal[2], clamp(0.28 + 0.62 * a[3], 0, 1));
-              pushQuad(a.slice(0, 3), b1.slice(0, 3), c1.slice(0, 3), d1.slice(0, 3), n, n, n, n, lc, lc, lc, lc, bPv, [2.38, a[3], 0.0, 4.0], [1, 0, 0]);
+            for (let layer = 0; layer < 2; layer++) {
+              const scL = layer === 0 ? 1.0 : 0.72;
+              const yOff = layer === 0 ? 0.0 : -0.022;
+              const zOff = layer === 0 ? 0.0 : 0.024;
+              const lpPos = (u, w) => {
+                const lb = Math.sin(u * 0.5);
+                const hw = (0.040 - layer * 0.008) * (0.35 + 0.65 * lb);
+                return [
+                  side * (0.022 + 0.23 * scL * Math.pow(lb, 0.78)),
+                  WAIST_Y + yOff + (0.098 * scL) * Math.sin(u) * Math.pow(lb, 0.6) + w * hw,
+                  0.15 + zOff + (0.094 * scL) * Math.pow(lb, 0.82) + w * hw * 0.26
+                ];
+              };
+              const NU = 28, NW = 4;
+              for (let iu = 0; iu < NU; iu++) {
+                const u0 = (iu / NU) * TAU, u1 = ((iu + 1) / NU) * TAU;
+                for (let iw = 0; iw < NW; iw++) {
+                  const w0 = (iw / NW) * 2 - 1, w1 = ((iw + 1) / NW) * 2 - 1;
+                  const p00 = lpPos(u0, w0), p10 = lpPos(u1, w0), p11 = lpPos(u1, w1), p01 = lpPos(u0, w1);
+                  const eps = 0.04;
+                  const pu = sub3(lpPos(u0 + eps, (w0 + w1) * 0.5), lpPos(u0 - eps, (w0 + w1) * 0.5));
+                  const pw = sub3(lpPos(u0, w1), lpPos(u0, w0));
+                  const nn = surfNorm(pu, pw, [side * 0.28, 0.20, 0.92]);
+                  const lb = Math.sin((u0 + u1) * 0.25);
+                  const baseC = mixColor(bPal[0], bPal[2], clamp(0.26 + 0.64 * lb, 0, 1));
+                  const cEdge = Math.abs((w0 + w1) * 0.5) > 0.78 ? mixColor(baseC, goldTrim, 0.42) : baseC;
+                  pushQuad(p00, p10, p11, p01, nn, nn, nn, nn, cEdge, cEdge, cEdge, cEdge, bPv, [2.32 + layer * 0.06, lb, 0.0, 4.0], [1, 0, 0]);
+                }
+              }
             }
-            const tp = (u, w) => [side * (0.058 + 0.17 * Math.pow(u, 0.85) + 0.036 * Math.sin(u * 4.5)) + w * (0.026 + 0.015 * u), lerp(WAIST_Y - 0.02, WAIST_Y - 0.45, u), 0.165 + 0.06 * u + 0.015 * Math.cos(u * 4.2)];
-            for (let iu = 0; iu < 18; iu++) {
-              const u0 = iu / 18, u1 = (iu + 1) / 18;
-              const n = normalize3(side * 0.2, 0.12, 0.96);
-              const tc = mixColor(bPal[0], bPal[1], 0.45 + 0.45 * Math.cos(u0 * 4.2));
-              pushQuad(tp(u0, -1), tp(u1, -1), tp(u1, 1), tp(u0, 1), n, n, n, n, tc, tc, tc, tc, bPv, [2.50, u0, 0.0, 4.0], [1, 0, 0]);
+            // Swallowtail V-notched flowing tail
+            const tpPos = (u, w) => {
+              const notch = u > 0.80 ? Math.max(0, 1 - Math.abs(w)) * ((u - 0.80) / 0.20) * 0.072 : 0.0;
+              return [
+                side * (0.056 + 0.17 * Math.pow(u, 0.84) + 0.036 * Math.sin(u * 4.5)) + w * (0.028 + 0.015 * u),
+                lerp(WAIST_Y - 0.02, WAIST_Y - 0.47, u) + notch,
+                0.166 + 0.062 * u + 0.016 * Math.cos(u * 4.2)
+              ];
+            };
+            const NU = 20, NW = 4;
+            for (let iu = 0; iu < NU; iu++) {
+              const u0 = iu / NU, u1 = (iu + 1) / NU;
+              for (let iw = 0; iw < NW; iw++) {
+                const w0 = (iw / NW) * 2 - 1, w1 = ((iw + 1) / NW) * 2 - 1;
+                const p00 = tpPos(u0, w0), p10 = tpPos(u1, w0), p11 = tpPos(u1, w1), p01 = tpPos(u0, w1);
+                const pu = sub3(tpPos(Math.min(1, u0 + 0.03), (w0 + w1) * 0.5), tpPos(Math.max(0, u0 - 0.03), (w0 + w1) * 0.5));
+                const pw = sub3(tpPos(u0, w1), tpPos(u0, w0));
+                const nn = surfNorm(pu, pw, [side * 0.18, 0.10, 0.96]);
+                const baseC = mixColor(bPal[0], bPal[1], 0.42 + 0.48 * Math.cos(u0 * 4.2));
+                const cEdge = Math.abs((w0 + w1) * 0.5) > 0.78 ? mixColor(baseC, goldTrim, 0.36) : baseC;
+                pushQuad(p00, p10, p11, p01, nn, nn, nn, nn, cEdge, cEdge, cEdge, cEdge, bPv, [2.46, u0, 0.0, 4.0], [1, 0, 0]);
+              }
             }
           }
 
-          // 5) 42 Delicate 3D White & Soft-Blush 5-Petal Waxflower Sprigs
-          for (let i = 0; i < 42; i++) {
-            const az = (i / 42) * TAU + (rng() - 0.5) * 0.26;
+          // 5) 48 Nestled Multi-Blossom Waxflower Sprigs WITH Delicate Green Micro-Twigs (zero floating crumbs)
+          for (let i = 0; i < 48; i++) {
+            const az = (i / 48) * TAU + (rng() - 0.5) * 0.28;
             const ring = i % 3;
-            const r = ring === 0 ? 0.62 + rng() * 0.18 : ring === 1 ? 0.45 + rng() * 0.16 : 0.22 + rng() * 0.18;
-            const y = ring === 0 ? 0.34 + rng() * 0.54 : ring === 1 ? 0.52 + rng() * 0.40 : 0.68 + rng() * 0.26;
-            const wx = Math.sin(az) * r * 1.10, wy = y, wz = Math.cos(az) * r * 0.74 + (ring === 1 ? 0.12 : 0.0);
-            const wfPv = [wx * 0.72, wy - 0.16, wz * 0.72];
-            const wfDelay = 2.15 + rng() * 1.10;
-            const blush = rng() < 0.36;
-            const pCol = blush ? [255, 224, 236] : [255, 252, 248];
-            const wfDir = normalize3(Math.sin(az) * 0.45, 0.52, Math.cos(az) * 0.65 + 0.3);
-            const wb = makeBasisFromUp(wfDir[0], wfDir[1], wfDir[2], rng() * TAU);
-            const wl = (lx, ly, lz) => [wx + wb[0] * lx + wb[3] * ly + wb[6] * lz, wy + wb[1] * lx + wb[4] * ly + wb[7] * lz, wz + wb[2] * lx + wb[5] * ly + wb[8] * lz];
-            for (let k = 0; k < 5; k++) {
-              const a = (k / 5) * TAU;
-              const ca = Math.cos(a), sa = Math.sin(a), tx = -sa, tz = ca;
-              const rLen = 0.048 + rng() * 0.012;
-              const p0 = wl(ca * 0.010, 0.0, sa * 0.010);
-              const p1 = wl(ca * rLen * 0.62 - tx * 0.018, 0.008, sa * rLen * 0.62 - tz * 0.018);
-              const p2 = wl(ca * rLen, 0.002, sa * rLen);
-              const p3 = wl(ca * rLen * 0.62 + tx * 0.018, 0.008, sa * rLen * 0.62 + tz * 0.018);
-              pushQuad(p0, p1, p2, p3, wfDir, wfDir, wfDir, wfDir, [242, 214, 128], pCol, pCol, pCol, wfPv, [wfDelay, 1.0, 0.0, 5.0], [1, 0, 0]);
+            const r = ring === 0 ? 0.38 + rng() * 0.11 : ring === 1 ? 0.27 + rng() * 0.11 : 0.14 + rng() * 0.12;
+            const y = ring === 0 ? 0.24 + rng() * 0.44 : ring === 1 ? 0.38 + rng() * 0.34 : 0.54 + rng() * 0.26;
+            const wx = Math.sin(az) * r * 1.04, wy = y, wz = Math.cos(az) * r * 0.72 + (ring === 1 ? 0.12 : 0.04);
+            const wfPv = [wx * 0.55, wy - 0.22, wz * 0.55];
+            const wfDelay = 2.05 + rng() * 1.05;
+
+            // Delicate connecting green micro-twig anchored inside bouquet
+            const twigDir = normalize3(wx - wfPv[0], wy - wfPv[1], wz - wfPv[2]);
+            const twSide = normalize3(-twigDir[2], 0, twigDir[0]);
+            const twW = 0.0065;
+            pushQuad(
+              [wfPv[0] - twSide[0] * twW, wfPv[1], wfPv[2] - twSide[2] * twW],
+              [wfPv[0] + twSide[0] * twW, wfPv[1], wfPv[2] + twSide[2] * twW],
+              [wx + twSide[0] * twW * 0.7, wy, wz + twSide[2] * twW * 0.7],
+              [wx - twSide[0] * twW * 0.7, wy, wz - twSide[2] * twW * 0.7],
+              [0, 0.3, 0.9], [0, 0.3, 0.9], [0, 0.3, 0.9], [0, 0.3, 0.9],
+              [34, 88, 44], [34, 88, 44], [84, 148, 76], [84, 148, 76],
+              wfPv, [wfDelay - 0.18, 0.5, 0.0, 2.0], [1, 0, 0]
+            );
+
+            // 2 clustered tiny 5-petal pearlescent blossoms per sprig
+            const subCount = i % 2 === 0 ? 2 : 1;
+            for (let sb = 0; sb < subCount; sb++) {
+              const bx = wx + (sb === 0 ? 0 : (rng() - 0.5) * 0.055);
+              const by = wy + (sb === 0 ? 0 : 0.025 + rng() * 0.03);
+              const bz = wz + (sb === 0 ? 0 : (rng() - 0.5) * 0.045);
+              const blush = rng() < 0.38;
+              const pCol = blush ? [255, 224, 236] : [255, 252, 248];
+              const wfDir = normalize3(Math.sin(az) * 0.45, 0.48, Math.cos(az) * 0.65 + 0.36);
+              const wb = makeBasisFromUp(wfDir[0], wfDir[1], wfDir[2], rng() * TAU);
+              const wl = (lx, ly, lz) => [bx + wb[0] * lx + wb[3] * ly + wb[6] * lz, by + wb[1] * lx + wb[4] * ly + wb[7] * lz, bz + wb[2] * lx + wb[5] * ly + wb[8] * lz];
+              for (let k = 0; k < 5; k++) {
+                const a = (k / 5) * TAU;
+                const ca = Math.cos(a), sa = Math.sin(a), tx = -sa, tz = ca;
+                const rLen = (sb === 0 ? 0.042 : 0.032) + rng() * 0.010;
+                const p0 = wl(ca * 0.008, 0.0, sa * 0.008);
+                const p1 = wl(ca * rLen * 0.62 - tx * 0.015, 0.007, sa * rLen * 0.62 - tz * 0.015);
+                const p2 = wl(ca * rLen, 0.002, sa * rLen);
+                const p3 = wl(ca * rLen * 0.62 + tx * 0.015, 0.007, sa * rLen * 0.62 + tz * 0.015);
+                pushQuad(p0, p1, p2, p3, wfDir, wfDir, wfDir, wfDir, [246, 212, 118], pCol, pCol, pCol, wfPv, [wfDelay + sb * 0.08, 1.0, 0.0, 5.0], [1, 0, 0]);
+              }
             }
           }
 
@@ -3325,12 +3602,12 @@
         function buildSnow3DVAO() {
           const rng = createRng(9944);
           const sPos = [], sAttr = [], sKind = [];
-          for (let i = 0; i < 220; i++) {
-            const isFront = i >= 95;
-            const kind = i % 11 === 0 ? 2.0 : (isFront && i % 3 === 0 ? 1.0 : 0.0);
+          for (let i = 0; i < 250; i++) {
+            const isFront = i >= 106;
+            const kind = i % 9 === 0 ? 2.0 : (isFront && i % 3 === 0 ? 1.0 : 0.0);
             sPos.push(rng(), rng(), isFront ? 1.0 : -1.0);
             sAttr.push(
-              kind > 1.5 ? (10 + rng() * 10) : (kind > 0.5 ? (9 + rng() * 10) : (isFront ? (3.5 + rng() * 5.2) : (2.2 + rng() * 3.2))),
+              kind > 1.5 ? (10 + rng() * 11) : (kind > 0.5 ? (9 + rng() * 10) : (isFront ? (3.5 + rng() * 5.2) : (2.2 + rng() * 3.2))),
               isFront ? (0.78 + rng() * 0.85) : (0.42 + rng() * 0.48),
               rng() * TAU
             );
@@ -3404,7 +3681,7 @@
           gl.viewport(0, 0, fboW, fboH);
           gl.clearColor(0, 0, 0, 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
-          const cellCss = clamp(Math.min(cssW, cssH) / (isPort ? 132.0 : 168.0), 2.8, 4.2);
+          const cellCss = clamp(Math.min(cssW, cssH) / (isPort ? 148.0 : 210.0), 2.35, 3.6);
           gl.useProgram(mosaicProg);
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, sceneTex);
@@ -3463,7 +3740,7 @@
           gl.activeTexture(gl.TEXTURE1);
           gl.bindTexture(gl.TEXTURE_2D, bloomTexs[0]);
           gl.uniform1i(gl.getUniformLocation(compProg, 'uBloom'), 1);
-          gl.uniform1f(gl.getUniformLocation(compProg, 'uBloomStrength'), 0.22 + 0.14 * sunAmt);
+          gl.uniform1f(gl.getUniformLocation(compProg, 'uBloomStrength'), 0.25 + 0.17 * sunAmt);
           gl.uniform1f(gl.getUniformLocation(compProg, 'uOpacity'), 1.0);
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -3475,7 +3752,7 @@
 
           // 5) Project lower-front stem anchor for the 3D-perspective-synced florist placard
           const WY = -0.34, SL = 0.255;
-          const dy = -0.78 - WY;
+          const dy = -0.82 - WY;
           const wx = dy * Math.sin(SL), wy = WY + dy * Math.cos(SL), wz = 0.30;
           const vp = [
             view[0] * wx + view[4] * wy + view[8] * wz + view[12],
@@ -3487,11 +3764,12 @@
           const ndcX = (proj[0] * vp[0] + proj[4] * vp[1] + proj[8] * vp[2] + proj[12] * vp[3]) / Math.max(0.01, cw);
           const ndcY = (proj[1] * vp[0] + proj[5] * vp[1] + proj[9] * vp[2] + proj[13] * vp[3]) / Math.max(0.01, cw);
           lastTulipPlacard = {
-            x: clamp((ndcX * 0.5 + 0.5) * cssW, cssW * 0.22, cssW * 0.78),
-            y: clamp((0.5 - ndcY * 0.5) * cssH, cssH * 0.60, cssH * 0.89),
-            rotZ: -2.2 + Math.sin(time * 1.1) * 0.95 + windX * 1.2,
+            x: clamp((ndcX * 0.5 + 0.5) * cssW, cssW * 0.20, cssW * 0.80),
+            y: clamp((0.5 - ndcY * 0.5) * cssH, cssH * 0.62, cssH * 0.89),
+            rotZ: -1.8 + Math.sin(time * 1.1) * 0.85 + windX * 1.1,
             rotY: clamp(-yaw * 22, -16, 16),
-            rotX: clamp(pitch * 18, -8, 10)
+            rotX: clamp(pitch * 18, -8, 10),
+            foilX: clamp(50 + yaw * 42, 14, 86)
           };
         }
 
@@ -3722,17 +4000,33 @@
       const audioIconOff = document.getElementById('audio-icon-off');
       const audioIconOn = document.getElementById('audio-icon-on');
 
-      const messageRaw = placardTextEl.textContent.trim();
+      const lineEls = Array.from(placardTextEl.querySelectorAll('.line'));
       const wordSpans = [];
-      placardTextEl.textContent = '';
-      messageRaw.split(/\s+/).forEach((word, idx, arr) => {
-        const span = document.createElement('span');
-        span.className = 'w';
-        span.textContent = word;
-        placardTextEl.appendChild(span);
-        if (idx < arr.length - 1) placardTextEl.appendChild(document.createTextNode(' '));
-        wordSpans.push(span);
-      });
+      if (lineEls.length > 0) {
+        lineEls.forEach((lineEl) => {
+          const words = lineEl.textContent.trim().split(/\s+/);
+          lineEl.textContent = '';
+          words.forEach((word, idx) => {
+            const span = document.createElement('span');
+            span.className = 'w';
+            span.textContent = word;
+            lineEl.appendChild(span);
+            if (idx < words.length - 1) lineEl.appendChild(document.createTextNode(' '));
+            wordSpans.push(span);
+          });
+        });
+      } else {
+        const messageRaw = placardTextEl.textContent.trim();
+        placardTextEl.textContent = '';
+        messageRaw.split(/\s+/).forEach((word, idx, arr) => {
+          const span = document.createElement('span');
+          span.className = 'w';
+          span.textContent = word;
+          placardTextEl.appendChild(span);
+          if (idx < arr.length - 1) placardTextEl.appendChild(document.createTextNode(' '));
+          wordSpans.push(span);
+        });
+      }
 
       let placardShown = false;
       let wordTimers = [];
@@ -3755,14 +4049,17 @@
       function updatePlacardTransform() {
         const a = BouquetScene.getPlacardAnchor();
         const rise = placardShown ? 0 : 18;
-        const pw = placardEl.offsetWidth || 268;
-        const ph = placardEl.offsetHeight || 90;
-        const tx = clamp(a.x - pw * 0.5, 14, Math.max(14, vw - pw - 14));
-        const ty = clamp(a.y - ph * 0.42 + rise, vh * 0.66, Math.max(vh * 0.66, vh - ph - 14));
-        const rZ = (a.rotZ !== undefined ? a.rotZ : -2.2).toFixed(2);
+        const pw = placardEl.offsetWidth || 320;
+        const ph = placardEl.offsetHeight || 112;
+        const minLeft = vw < 520 ? 22 : 14;
+        const tx = clamp(a.x - pw * 0.5, minLeft, Math.max(minLeft, vw - pw - minLeft));
+        const ty = clamp(a.y - ph * 0.36 + rise, vh * 0.62, Math.max(vh * 0.62, vh - ph - 18));
+        const rZ = (a.rotZ !== undefined ? a.rotZ : -1.8).toFixed(2);
         const rY = (a.rotY !== undefined ? a.rotY : 0).toFixed(2);
         const rX = (a.rotX !== undefined ? a.rotX : 0).toFixed(2);
-        placardEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) perspective(760px) rotateY(${rY}deg) rotateX(${rX}deg) rotateZ(${rZ}deg)`;
+        const foilX = (a.foilX !== undefined ? a.foilX : 50).toFixed(1);
+        placardEl.style.setProperty('--foil-x', foilX + '%');
+        placardEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) perspective(780px) rotateY(${rY}deg) rotateX(${rX}deg) rotateZ(${rZ}deg)`;
       }
 
       function setCue(text) {
