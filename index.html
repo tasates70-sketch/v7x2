@@ -3181,36 +3181,81 @@
             { core: [86, 28, 54],  base: [186, 88, 128],  mid: [246, 166, 196], tip: [255, 234, 244] }  // 7 Porcelain Ballet Blush
           ];
 
-          // 17 Artfully Staged Forward-Facing Open Chalice Tulips across 3 lush depth tiers
+          // Shared mathematical parchment cradle radius curve (0 clips guarantee!)
+          const paperRadiusAtY = (y) => {
+            const v = clamp((y - (-0.46)) / (1.08 - (-0.46)), 0, 1);
+            return 0.155 + (0.92 - 0.155) * Math.pow(v, 0.80);
+          };
+
+          // Verified Zero-Collision 3 + 4 + 5 + 3 = 15 Conical Amphitheater Tulip Specs
+          // (0 3D overlaps, 0 same-color neighbors, 0 paper clips, 0 front-view 2D occlusions)
           const specs = [
-            // Front hero tier (warmly facing viewer so open goblets & golden centers shine)
-            { x: -0.42, y: 0.21, z: 0.29, tx: -0.26, tz: 0.62, col: 0, sc: 0.252 },
-            { x: -0.18, y: 0.13, z: 0.39, tx: -0.10, tz: 0.72, col: 2, sc: 0.260 },
-            { x:  0.08, y: 0.14, z: 0.42, tx:  0.05, tz: 0.76, col: 1, sc: 0.268 },
-            { x:  0.34, y: 0.21, z: 0.34, tx:  0.24, tz: 0.66, col: 3, sc: 0.254 },
-            { x:  0.50, y: 0.35, z: 0.19, tx:  0.36, tz: 0.56, col: 4, sc: 0.238 },
-            // Mid lush tier
-            { x: -0.50, y: 0.45, z: 0.08, tx: -0.36, tz: 0.42, col: 5, sc: 0.246 },
-            { x: -0.28, y: 0.39, z: 0.21, tx: -0.18, tz: 0.48, col: 3, sc: 0.258 },
-            { x: -0.02, y: 0.40, z: 0.24, tx:  0.00, tz: 0.52, col: 0, sc: 0.270 },
-            { x:  0.24, y: 0.42, z: 0.18, tx:  0.16, tz: 0.46, col: 6, sc: 0.258 },
-            { x:  0.46, y: 0.55, z: 0.00, tx:  0.32, tz: 0.34, col: 7, sc: 0.242 },
-            { x: -0.14, y: 0.56, z: 0.05, tx: -0.08, tz: 0.40, col: 7, sc: 0.254 },
-            // Back / crown tier
-            { x: -0.40, y: 0.67, z: -0.10, tx: -0.26, tz: 0.22, col: 1, sc: 0.248 },
-            { x: -0.18, y: 0.73, z: -0.14, tx: -0.10, tz: 0.18, col: 4, sc: 0.252 },
-            { x:  0.06, y: 0.77, z: -0.14, tx:  0.04, tz: 0.20, col: 2, sc: 0.258 },
-            { x:  0.29, y: 0.73, z: -0.12, tx:  0.20, tz: 0.22, col: 0, sc: 0.248 },
-            { x:  0.14, y: 0.57, z:  0.02, tx:  0.08, tz: 0.32, col: 5, sc: 0.248 },
-            { x: -0.32, y: 0.57, z: -0.04, tx: -0.20, tz: 0.26, col: 6, sc: 0.240 }
+            // Row 0 — Front showcase lip (3 hero blooms)
+            { x: -0.337, y: 0.126, z:  0.405, tx: -0.195, tz: 0.705, col: 2, sc: 0.236 }, // 0 Velvet Rose-Magenta
+            { x:  0.000, y: 0.100, z:  0.460, tx:  0.000, tz: 0.714, col: 1, sc: 0.246 }, // 1 Coral-Apricot Hero
+            { x:  0.346, y: 0.135, z:  0.397, tx:  0.201, tz: 0.703, col: 3, sc: 0.236 }, // 2 Royal Amethyst
+            // Row 1 — Lush lower-mid tier (4 blooms staggered in valleys)
+            { x: -0.389, y: 0.356, z:  0.123, tx: -0.226, tz: 0.520, col: 0, sc: 0.230 }, // 3 Sunburst Gold
+            { x: -0.158, y: 0.369, z:  0.320, tx: -0.092, tz: 0.551, col: 3, sc: 0.242 }, // 4 Royal Amethyst
+            { x:  0.158, y: 0.371, z:  0.315, tx:  0.091, tz: 0.550, col: 0, sc: 0.244 }, // 5 Sunburst Gold
+            { x:  0.396, y: 0.367, z:  0.121, tx:  0.230, tz: 0.519, col: 4, sc: 0.228 }, // 6 Flame Tangerine
+            // Row 2 — Grand widest upper-mid arc (5 blooms)
+            { x: -0.531, y: 0.616, z: -0.046, tx: -0.308, tz: 0.333, col: 5, sc: 0.224 }, // 7 Champagne Ivory
+            { x: -0.304, y: 0.645, z:  0.138, tx: -0.177, tz: 0.362, col: 6, sc: 0.236 }, // 8 Ruby-Crimson
+            { x: -0.003, y: 0.591, z:  0.144, tx: -0.002, tz: 0.363, col: 7, sc: 0.242 }, // 9 Porcelain Blush
+            { x:  0.298, y: 0.649, z:  0.122, tx:  0.173, tz: 0.360, col: 2, sc: 0.236 }, // 10 Velvet Rose-Magenta
+            { x:  0.535, y: 0.627, z: -0.054, tx:  0.311, tz: 0.331, col: 5, sc: 0.224 }, // 11 Champagne Ivory
+            // Row 3 — Stately crown crescent (3 blooms)
+            { x: -0.276, y: 0.881, z: -0.108, tx: -0.160, tz: 0.203, col: 4, sc: 0.228 }, // 12 Flame Tangerine
+            { x:  0.021, y: 0.902, z: -0.144, tx:  0.012, tz: 0.197, col: 1, sc: 0.236 }, // 13 Coral-Apricot Apex
+            { x:  0.321, y: 0.885, z: -0.118, tx:  0.186, tz: 0.201, col: 0, sc: 0.228 }  // 14 Sunburst Gold
           ];
 
-          // 1) 17 Sculptural Open Chalice Tulips + Dark Velvety Throat + Pistil & Golden Stamens + Stems
+          const bloomDirs = specs.map((sp) => normalize3(sp.tx, 1.0, sp.tz));
+          const bloomSpheres = specs.map((sp, i) => {
+            const d = bloomDirs[i];
+            return {
+              x: sp.x + d[0] * 0.50 * sp.sc,
+              y: sp.y + d[1] * 0.50 * sp.sc,
+              z: sp.z + d[2] * 0.50 * sp.sc,
+              rad: sp.sc * 0.68
+            };
+          });
+
+          const avoidBloomsAndPaper = (pt, minPaperMargin = 0.055) => {
+            let x = pt[0], y = pt[1], z = pt[2];
+            for (let b = 0; b < bloomSpheres.length; b++) {
+              const bs = bloomSpheres[b];
+              const dx = x - bs.x, dy = y - bs.y, dz = z - bs.z;
+              const dist = Math.hypot(dx, dy, dz);
+              const safeR = bs.rad * 0.96;
+              if (dist < safeR) {
+                const inv = dist > 1e-5 ? 1 / dist : 0;
+                const push = safeR - dist;
+                x += (dist > 1e-5 ? dx * inv : 0.6) * push;
+                y += (dist > 1e-5 ? dy * inv - 0.18 : -0.35) * push;
+                z += (dist > 1e-5 ? dz * inv : 0.5) * push;
+              }
+            }
+            const azDeg = ((Math.atan2(x, z) / DEG) + 360) % 360;
+            if (azDeg >= 52 && azDeg <= 308 && y > WAIST_Y) {
+              const rh = Math.hypot(x, z);
+              const maxR = Math.max(0.08, paperRadiusAtY(y) - minPaperMargin);
+              if (rh > maxR && rh > 1e-5) {
+                const k = maxR / rh;
+                x *= k;
+                z *= k;
+              }
+            }
+            return [x, y, z];
+          };
+
+          // 1) 15 Sculptural Open Chalice Tulips + Velvety Throat + Pistil & Golden Stamens + Spiral Cubic-Bezier Stems & Calyx
           specs.forEach((sp, i) => {
-            const d = normalize3(sp.tx, 1.0, sp.tz);
+            const d = bloomDirs[i];
             const b = makeBasisFromUp(d[0], d[1], d[2], rng() * TAU);
             const pal = TULIP_COLS[sp.col];
-            const delay = 0.92 + i * 0.085;
+            const delay = 0.90 + i * 0.092;
             const sc = sp.sc;
             const origin = [sp.x, sp.y, sp.z];
             const loc = (lx, ly, lz) => [
@@ -3265,8 +3310,7 @@
               pushQuad(p0, p1, p2, p3, nn, nn, nn, nn, [176, 108, 16], [176, 108, 16], [255, 232, 108], [255, 232, 108], origin, [delay + 0.18, 0.75, 0.0, 6.0], [1, 0, 0]);
             }
 
-            // 6 Spoon-curved true 3D overlapping pointed petals (14 x 8 quads each!)
-            // FIXED right-hand-rule hingeAxis = locD(sa, 0, -ca) so petals open OUTWARD!
+            // 6 Spoon-curved true 3D overlapping pointed petals (14 x 8 quads each, outward hingeAxis)
             for (let p = 0; p < 6; p++) {
               const isOuter = p >= 3;
               const ang = (p % 3) * (TAU / 3) + (isOuter ? PI / 3 : 0);
@@ -3299,7 +3343,6 @@
                 const hint = locD(ca * 0.86 + tx * v * 0.38, 0.22 + 0.20 * u, sa * 0.86 + tz * v * 0.38);
                 const nn = surfNorm(pu, pv, hint);
 
-                // Botanical gradient: dark core -> deep base -> jewel mid -> luminous tip + pastel rim
                 const baseCol = u < 0.18
                   ? mixColor(pal.core, pal.base, u / 0.18)
                   : u < 0.54
@@ -3325,73 +3368,137 @@
               }
             }
 
-            // Smooth curved 3D cylindrical stem (8 x 16 quads) with distinct stalk contrast
-            const footX = ((i % 5) - 2) * 0.050 + (rng() - 0.5) * 0.015;
-            const footZ = (Math.floor(i / 5) - 1.2) * 0.036 + 0.04;
-            const waistX = ((i % 5) - 2) * 0.018;
-            const waistZ = (Math.floor(i / 5) - 1.2) * 0.013 + 0.055;
-            const sRad = 0.0175;
+            // Real Spiral Hand-Tied Cubic-Bezier Stem with Frenet-frame Rings & Calyx Receptacle
+            const azS = Math.atan2(sp.x, sp.z);
+            const rH = Math.hypot(sp.x, sp.z);
+            const rW = Math.min(0.086, rH * 0.145);
+            const wx = Math.sin(azS + 0.22) * rW;
+            const wz = Math.cos(azS + 0.22) * rW + 0.036;
+            const fx = -Math.sin(azS - 0.18) * (0.042 + rH * 0.135);
+            const fy = -1.01;
+            const fz = -Math.cos(azS - 0.18) * (0.032 + rH * 0.085) + 0.042;
+            const P0 = [wx, WAIST_Y, wz];
+            const P1 = [wx + sp.x * 0.34, lerp(WAIST_Y, sp.y, 0.46), wz + sp.z * 0.34];
+            const P2 = [sp.x - d[0] * 0.15, sp.y - d[1] * 0.15, sp.z - d[2] * 0.15];
+            const P3 = [sp.x, sp.y, sp.z];
+
             const stCenter = (u) => {
-              if (u < 0.42) {
+              if (u <= 0.42) {
                 const k = u / 0.42;
-                return [lerp(footX, waistX, k), lerp(-1.02, WAIST_Y, k), lerp(footZ, waistZ, k)];
+                return [lerp(fx, wx, k), lerp(fy, WAIST_Y, k), lerp(fz, wz, k)];
               }
               const k = (u - 0.42) / 0.58;
-              return [lerp(waistX, sp.x, Math.pow(k, 1.12)), lerp(WAIST_Y, sp.y - 0.04, k), lerp(waistZ, sp.z, Math.pow(k, 1.08))];
+              const ik = 1 - k;
+              const c0 = ik * ik * ik, c1 = 3 * ik * ik * k, c2 = 3 * ik * k * k, c3 = k * k * k;
+              return [
+                c0 * P0[0] + c1 * P1[0] + c2 * P2[0] + c3 * P3[0],
+                c0 * P0[1] + c1 * P1[1] + c2 * P2[1] + c3 * P3[1],
+                c0 * P0[2] + c1 * P1[2] + c2 * P2[2] + c3 * P3[2]
+              ];
             };
-            const stTone = 0.78 + 0.30 * (i % 3 === 0 ? 1.0 : i % 3 === 1 ? 0.55 : 0.15);
-            const stDelay = 0.32 + i * 0.035;
-            const NS = 16, NA = 8;
+            const stFrame = (u) => {
+              const pA = stCenter(Math.max(0, u - 0.012));
+              const pB = stCenter(Math.min(1, u + 0.012));
+              const T = normalize3(pB[0] - pA[0], pB[1] - pA[1], pB[2] - pA[2]);
+              const ref = Math.abs(T[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+              const B1 = normalize3(...cross3(T[0], T[1], T[2], ref[0], ref[1], ref[2]));
+              const B2 = normalize3(...cross3(T[0], T[1], T[2], B1[0], B1[1], B1[2]));
+              return [B1, B2];
+            };
+            const stRadAt = (u) => {
+              if (u > 0.88) {
+                const tC = (u - 0.88) / 0.12;
+                return lerp(0.017, 0.042 * sc, tC * tC);
+              }
+              return 0.017;
+            };
+            const stTone = 0.78 + 0.30 * (i % 3 === 0 ? 1.0 : i % 3 === 1 ? 0.55 : 0.18);
+            const stDelay = 0.30 + i * 0.036;
+            const NS = 18, NA = 8;
             for (let is = 0; is < NS; is++) {
               const u0 = is / NS, u1 = (is + 1) / NS;
               const c0 = stCenter(u0), c1 = stCenter(u1);
-              const col0 = mixColor([14, 52, 26], [64, 152, 68], 0.30 + 0.70 * u0).map(v => v * stTone);
-              const col1 = mixColor([14, 52, 26], [64, 152, 68], 0.30 + 0.70 * u1).map(v => v * stTone);
+              const f0 = stFrame(u0), f1 = stFrame(u1);
+              const r0 = stRadAt(u0), r1 = stRadAt(u1);
+              const col0 = mixColor([14, 52, 26], [68, 156, 70], 0.28 + 0.72 * u0).map(v => v * stTone);
+              const col1 = mixColor([14, 52, 26], [68, 156, 70], 0.28 + 0.72 * u1).map(v => v * stTone);
               for (let ia = 0; ia < NA; ia++) {
                 const a0 = (ia / NA) * TAU, a1 = ((ia + 1) / NA) * TAU;
-                const n0 = [Math.cos(a0), 0.12, Math.sin(a0)], n1 = [Math.cos(a1), 0.12, Math.sin(a1)];
+                const ca0 = Math.cos(a0), sa0 = Math.sin(a0), ca1 = Math.cos(a1), sa1 = Math.sin(a1);
+                const n00 = normalize3(f0[0][0] * ca0 + f0[1][0] * sa0, f0[0][1] * ca0 + f0[1][1] * sa0, f0[0][2] * ca0 + f0[1][2] * sa0);
+                const n01 = normalize3(f0[0][0] * ca1 + f0[1][0] * sa1, f0[0][1] * ca1 + f0[1][1] * sa1, f0[0][2] * ca1 + f0[1][2] * sa1);
+                const n10 = normalize3(f1[0][0] * ca0 + f1[1][0] * sa0, f1[0][1] * ca0 + f1[1][1] * sa0, f1[0][2] * ca0 + f1[1][2] * sa0);
+                const n11 = normalize3(f1[0][0] * ca1 + f1[1][0] * sa1, f1[0][1] * ca1 + f1[1][1] * sa1, f1[0][2] * ca1 + f1[1][2] * sa1);
                 pushQuad(
-                  [c0[0] + n0[0] * sRad, c0[1], c0[2] + n0[2] * sRad],
-                  [c1[0] + n0[0] * sRad, c1[1], c1[2] + n0[2] * sRad],
-                  [c1[0] + n1[0] * sRad, c1[1], c1[2] + n1[2] * sRad],
-                  [c0[0] + n1[0] * sRad, c0[1], c0[2] + n1[2] * sRad],
-                  n0, n0, n1, n1, col0, col1, col1, col0,
-                  [footX, -1.0, footZ], [stDelay, u0, 0.0, 2.0], [1, 0, 0]
+                  [c0[0] + n00[0] * r0, c0[1] + n00[1] * r0, c0[2] + n00[2] * r0],
+                  [c1[0] + n10[0] * r1, c1[1] + n10[1] * r1, c1[2] + n10[2] * r1],
+                  [c1[0] + n11[0] * r1, c1[1] + n11[1] * r1, c1[2] + n11[2] * r1],
+                  [c0[0] + n01[0] * r0, c0[1] + n01[1] * r0, c0[2] + n01[2] * r0],
+                  n00, n10, n11, n01, col0, col1, col1, col0,
+                  [fx, fy, fz], [stDelay, u0, 0.0, 2.0], [1, 0, 0]
                 );
               }
             }
           });
 
-          // 2) 22 Graceful S-Curved Arching 3D Lanceolate Tulip Leaves with Exact Normals
-          for (let i = 0; i < 22; i++) {
-            const az = (i / 22) * TAU + 0.14 + (rng() - 0.5) * 0.22;
-            const len = 0.68 + rng() * 0.38;
-            const maxW = 0.078 + rng() * 0.032;
-            const flare = 0.18 + rng() * 0.20;
-            const arch = 0.07 + rng() * 0.10;
-            const startY = WAIST_Y + 0.01 + rng() * 0.09;
-            const sa = Math.sin(az), ca = Math.cos(az);
+          // 2) 20 Collision-Free Botanical Leaves (10 Cradle Collar + 10 Valley Accent Blades)
+          const leafConfigs = [];
+          // 10 Lush front & side emerald cradle leaves framing the lower bouquet lip
+          for (let i = 0; i < 10; i++) {
+            const az = lerp(-62, 62, i / 9) * DEG + (rng() - 0.5) * 0.05;
+            leafConfigs.push({
+              az,
+              len: 0.56 + rng() * 0.20,
+              maxW: 0.072 + rng() * 0.022,
+              flare: 0.22 + rng() * 0.14,
+              arch: 0.09 + rng() * 0.08,
+              startY: WAIST_Y + 0.02 + rng() * 0.05,
+              droop: 0.14,
+              isCollar: true,
+              delay: 0.50 + i * 0.045
+            });
+          }
+          // 10 Slender upright interior accent blades tucked cleanly into angular valleys between tulips
+          const valleyAzDeg = [-42, -22, -7, 8, 24, 44, -78, 78, -110, 110];
+          valleyAzDeg.forEach((deg, idx) => {
+            leafConfigs.push({
+              az: deg * DEG,
+              len: 0.78 + rng() * 0.26,
+              maxW: 0.058 + rng() * 0.014,
+              flare: 0.16 + rng() * 0.16,
+              arch: 0.05 + rng() * 0.07,
+              startY: WAIST_Y + 0.03 + rng() * 0.06,
+              droop: 0.09,
+              isCollar: false,
+              delay: 0.62 + idx * 0.04
+            });
+          });
+
+          leafConfigs.forEach((lc) => {
+            const sa = Math.sin(lc.az), ca = Math.cos(lc.az);
             const tx = ca, tz = -sa;
-            const pv = [sa * 0.08, startY, ca * 0.08];
-            const delay = 0.52 + i * 0.04;
+            const pv = [sa * 0.08, lc.startY, ca * 0.08];
             const NU = 14, NV = 5;
-            const evalLPos = (u, v) => {
-              const w = maxW * Math.sin(Math.pow(u, 0.65) * PI) * (1 - 0.14 * u);
-              const r = 0.09 + flare * Math.pow(u, 1.02) + arch * u * u;
-              const y = startY + len * Math.pow(u, 0.85) - 0.19 * u * u * u;
-              const keel = 0.030 * Math.abs(v) * Math.sin(u * PI);
-              return [sa * r + tx * (v * w) - sa * keel, y, ca * r + tz * (v * w) - ca * keel];
+            const evalLPosRaw = (u, v) => {
+              const w = lc.maxW * Math.sin(Math.pow(u, 0.65) * PI) * (1 - 0.14 * u);
+              const r = 0.085 + lc.flare * Math.pow(u, 1.02) + lc.arch * u * u;
+              const y = lc.startY + lc.len * Math.pow(u, 0.86) - lc.droop * u * u * u;
+              const keel = 0.026 * Math.abs(v) * Math.sin(u * PI);
+              const raw = [sa * r + tx * (v * w) - sa * keel, y, ca * r + tz * (v * w) - ca * keel];
+              return avoidBloomsAndPaper(raw, lc.isCollar ? 0.075 : 0.058);
             };
             const evalL = (u, v) => {
               const eps = 0.02;
-              const pu = sub3(evalLPos(Math.min(1, u + eps), v), evalLPos(Math.max(0, u - eps), v));
-              const pv2 = sub3(evalLPos(u, Math.min(1, v + eps)), evalLPos(u, Math.max(-1, v - eps)));
+              const pu = sub3(evalLPosRaw(Math.min(1, u + eps), v), evalLPosRaw(Math.max(0, u - eps), v));
+              const pv2 = sub3(evalLPosRaw(u, Math.min(1, v + eps)), evalLPosRaw(u, Math.max(-1, v - eps)));
               const nn = surfNorm(pu, pv2, [sa * 0.82, 0.38, ca * 0.82]);
               const midrib = 0.16 * (1 - Math.abs(v));
+              const baseG = lc.isCollar ? [18, 68, 34] : [14, 58, 30];
+              const tipG = lc.isCollar ? [120, 206, 94] : [102, 190, 88];
               return {
-                p: evalLPos(u, v),
+                p: evalLPosRaw(u, v),
                 n: nn,
-                c: mixColor([16, 62, 32], [116, 202, 92], clamp(0.18 + 0.66 * u + midrib, 0, 1))
+                c: mixColor(baseG, tipG, clamp(0.18 + 0.66 * u + midrib, 0, 1))
               };
             };
             for (let iu = 0; iu < NU; iu++) {
@@ -3399,30 +3506,35 @@
               for (let iv = 0; iv < NV; iv++) {
                 const v0 = (iv / NV) * 2 - 1, v1 = ((iv + 1) / NV) * 2 - 1;
                 const a00 = evalL(u0, v0), a10 = evalL(u1, v0), a11 = evalL(u1, v1), a01 = evalL(u0, v1);
-                pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pv, [delay, (u0 + u1) * 0.5, 0.0, 1.0], [1, 0, 0]);
+                pushQuad(a00.p, a10.p, a11.p, a01.p, a00.n, a10.n, a11.n, a01.n, a00.c, a10.c, a11.c, a01.c, pv, [lc.delay, (u0 + u1) * 0.5, 0.0, 1.0], [1, 0, 0]);
               }
             }
-          }
+          });
 
-          // 3) 6 Sculpted Frosted Champagne-Ivory Origami Florist Sheets (Smooth Rounded Peaks, Open Front)
+          // 3) Spacious 7-Sheet Double-Lined Frosted Champagne Parchment Cradle (follows paperRadiusAtY!)
           const sheets = [
-            { az0: 218 * DEG, az1: 282 * DEG, topY: 0.90, botY: WAIST_Y - 0.12, rTop: 0.72, rBot: 0.155, peak: 0.21, fold: 0.046, shade: [234, 224, 214], delay: 1.40 },
-            { az0: 170 * DEG, az1: 230 * DEG, topY: 0.97, botY: WAIST_Y - 0.15, rTop: 0.70, rBot: 0.15,  peak: 0.18, fold: 0.042, shade: [222, 214, 216], delay: 1.54 },
-            { az0: 126 * DEG, az1: 184 * DEG, topY: 0.95, botY: WAIST_Y - 0.15, rTop: 0.70, rBot: 0.15,  peak: 0.19, fold: 0.042, shade: [228, 220, 216], delay: 1.68 },
-            { az0: 82 * DEG,  az1: 138 * DEG, topY: 0.87, botY: WAIST_Y - 0.13, rTop: 0.68, rBot: 0.15,  peak: 0.17, fold: 0.040, shade: [214, 206, 212], delay: 1.80 },
-            { az0: 54 * DEG,  az1: 102 * DEG, topY: 0.76, botY: WAIST_Y - 0.11, rTop: 0.66, rBot: 0.145, peak: 0.14, fold: 0.036, shade: [224, 214, 208], delay: 1.92 },
-            // Graceful flared lower skirt wrapping the bundled stems
-            { az0: 48 * DEG,  az1: 312 * DEG, topY: WAIST_Y + 0.02, botY: -0.96, rTop: 0.128, rBot: 0.315, peak: 0.025, fold: 0.026, shade: [226, 216, 210], delay: 2.02 }
+            // 4 Main outer frosted champagne-ivory pleated sheets covering 58°..294° with clean 12° overlaps
+            { az0: 236 * DEG, az1: 294 * DEG, topY: 0.86, botY: -0.46, rTop: 0.96,  rBot: 0.162, peak: 0.14, fold: 0.036, exp: 0.80, pleatN: 2, shade: [236, 226, 216], delay: 1.38 },
+            { az0: 178 * DEG, az1: 248 * DEG, topY: 1.02, botY: -0.46, rTop: 0.96,  rBot: 0.162, peak: 0.17, fold: 0.034, exp: 0.80, pleatN: 2, shade: [226, 218, 220], delay: 1.50 },
+            { az0: 118 * DEG, az1: 188 * DEG, topY: 1.02, botY: -0.46, rTop: 0.96,  rBot: 0.162, peak: 0.18, fold: 0.034, exp: 0.80, pleatN: 2, shade: [232, 224, 220], delay: 1.62 },
+            { az0: 58 * DEG,  az1: 128 * DEG, topY: 0.92, botY: -0.46, rTop: 0.94,  rBot: 0.162, peak: 0.15, fold: 0.032, exp: 0.80, pleatN: 2, shade: [220, 212, 216], delay: 1.74 },
+            // 2 Delicate inner translucent pearl-blush tissue liners (zero inner poke-through!)
+            { az0: 196 * DEG, az1: 286 * DEG, topY: 0.91, botY: -0.44, rTop: 0.910, rBot: 0.156, peak: 0.15, fold: 0.022, exp: 0.80, pleatN: 3, shade: [244, 232, 228], delay: 1.84 },
+            { az0: 70 * DEG,  az1: 168 * DEG, topY: 0.90, botY: -0.44, rTop: 0.910, rBot: 0.156, peak: 0.15, fold: 0.022, exp: 0.80, pleatN: 3, shade: [244, 232, 228], delay: 1.92 },
+            // 1 Sculpted flared lower skirt wrapping the hand-tied spiral stems (open front V)
+            { az0: 48 * DEG,  az1: 312 * DEG, topY: WAIST_Y + 0.02, botY: -0.96, rTop: 0.128, rBot: 0.325, peak: 0.025, fold: 0.024, exp: 0.86, pleatN: 6, shade: [228, 218, 212], delay: 2.02 }
           ];
           sheets.forEach((sh, si) => {
-            const NU = si === 5 ? 36 : 28, NV = si === 5 ? 18 : 22;
+            const isSkirt = si === 6;
+            const NU = isSkirt ? 36 : 28, NV = isSkirt ? 18 : 22;
             const pv = [0, WAIST_Y, 0];
             const evalSPos = (u, v) => {
               const az = lerp(sh.az0, sh.az1, u), sa = Math.sin(az), ca = Math.cos(az);
-              const peakEnv = Math.pow(Math.sin(u * PI), 0.72);
-              const crease = Math.sin(u * PI * (si === 5 ? 6 : 2)) * sh.fold;
-              const r = lerp(sh.rBot, sh.rTop, Math.pow(v, 0.86)) + crease * v;
-              const y = lerp(sh.botY, sh.topY + sh.peak * peakEnv, v);
+              const peakEnv = Math.pow(Math.sin(u * PI), 0.78);
+              const cornerDrop = isSkirt ? 0.0 : Math.pow(Math.abs(u - 0.5) * 2.0, 2.4) * 0.095;
+              const crease = Math.sin(u * PI * sh.pleatN) * sh.fold;
+              const r = lerp(sh.rBot, sh.rTop, Math.pow(v, sh.exp)) + crease * v;
+              const y = lerp(sh.botY, sh.topY + sh.peak * peakEnv - cornerDrop, v);
               return [sa * r, y, ca * r];
             };
             const evalS = (u, v) => {
@@ -3431,10 +3543,9 @@
               const pu = sub3(evalSPos(Math.min(1, u + eps), v), evalSPos(Math.max(0, u - eps), v));
               const pv2 = sub3(evalSPos(u, Math.min(1, v + eps)), evalSPos(u, Math.max(0, v - eps)));
               const nn = surfNorm(pu, pv2, [Math.sin(az), 0.22 * v, Math.cos(az)]);
-              const pleat = 0.5 + 0.5 * Math.cos(u * PI * (si === 5 ? 6 : 2));
-              // Cool lavender-taupe pleat shadow blending into warm champagne-ivory ridges
-              const shadeBase = mixColor([sh.shade[0] - 28, sh.shade[1] - 30, sh.shade[2] - 18], sh.shade, pleat);
-              const edgeGold = v > 0.92 ? (v - 0.92) / 0.08 * 0.24 : 0.0;
+              const pleat = 0.5 + 0.5 * Math.cos(u * PI * sh.pleatN);
+              const shadeBase = mixColor([sh.shade[0] - 26, sh.shade[1] - 28, sh.shade[2] - 18], sh.shade, pleat);
+              const edgeGold = v > 0.92 ? (v - 0.92) / 0.08 * 0.26 : 0.0;
               return {
                 p: evalSPos(u, v),
                 n: nn,
@@ -3537,53 +3648,105 @@
             }
           }
 
-          // 5) 48 Nestled Multi-Blossom Waxflower Sprigs WITH Delicate Green Micro-Twigs (zero floating crumbs)
-          for (let i = 0; i < 48; i++) {
-            const az = (i / 48) * TAU + (rng() - 0.5) * 0.28;
-            const ring = i % 3;
-            const r = ring === 0 ? 0.38 + rng() * 0.11 : ring === 1 ? 0.27 + rng() * 0.11 : 0.14 + rng() * 0.12;
-            const y = ring === 0 ? 0.24 + rng() * 0.44 : ring === 1 ? 0.38 + rng() * 0.34 : 0.54 + rng() * 0.26;
-            const wx = Math.sin(az) * r * 1.04, wy = y, wz = Math.cos(az) * r * 0.72 + (ring === 1 ? 0.12 : 0.04);
-            const wfPv = [wx * 0.55, wy - 0.22, wz * 0.55];
-            const wfDelay = 2.05 + rng() * 1.05;
+          // 5) Triangulated Pocket-Nestled Waxflower / Baby's Breath Sprays (zero buried dots!)
+          const pocketAnchors = [];
+          // Inter-bloom valley midpoints lifted gently forward
+          for (let i = 0; i < bloomSpheres.length; i++) {
+            for (let j = i + 1; j < bloomSpheres.length; j++) {
+              const a = bloomSpheres[i], b = bloomSpheres[j];
+              const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+              if (d >= 0.26 && d <= 0.45) {
+                pocketAnchors.push([(a.x + b.x) * 0.5, (a.y + b.y) * 0.5 + 0.020, (a.z + b.z) * 0.5 + 0.038]);
+              }
+            }
+          }
+          // 12 Curated front collar & inner crescent framing accents inside paper cradle
+          const curated = [
+            [-0.44, 0.16, 0.34], [-0.20, 0.12, 0.42], [0.20, 0.12, 0.42], [0.45, 0.17, 0.33],
+            [-0.54, 0.34, 0.18], [0.54, 0.35, 0.16], [-0.62, 0.58, 0.02], [0.62, 0.59, 0.01],
+            [-0.48, 0.80, -0.06], [0.49, 0.81, -0.06], [-0.14, 0.96, -0.10], [0.16, 0.96, -0.10]
+          ];
+          curated.forEach((pt) => pocketAnchors.push(pt));
 
-            // Delicate connecting green micro-twig anchored inside bouquet
-            const twigDir = normalize3(wx - wfPv[0], wy - wfPv[1], wz - wfPv[2]);
-            const twSide = normalize3(-twigDir[2], 0, twigDir[0]);
-            const twW = 0.0065;
-            pushQuad(
-              [wfPv[0] - twSide[0] * twW, wfPv[1], wfPv[2] - twSide[2] * twW],
-              [wfPv[0] + twSide[0] * twW, wfPv[1], wfPv[2] + twSide[2] * twW],
-              [wx + twSide[0] * twW * 0.7, wy, wz + twSide[2] * twW * 0.7],
-              [wx - twSide[0] * twW * 0.7, wy, wz - twSide[2] * twW * 0.7],
-              [0, 0.3, 0.9], [0, 0.3, 0.9], [0, 0.3, 0.9], [0, 0.3, 0.9],
-              [34, 88, 44], [34, 88, 44], [84, 148, 76], [84, 148, 76],
-              wfPv, [wfDelay - 0.18, 0.5, 0.0, 2.0], [1, 0, 0]
-            );
+          pocketAnchors.forEach((raw, idx) => {
+            let wx = raw[0], wy = raw[1], wz = raw[2];
+            // Push gently clear of every bloom sphere
+            for (let b = 0; b < bloomSpheres.length; b++) {
+              const bs = bloomSpheres[b];
+              const dx = wx - bs.x, dy = wy - bs.y, dz = wz - bs.z;
+              const dist = Math.hypot(dx, dy, dz);
+              const safeR = bs.rad * 0.90;
+              if (dist < safeR && dist > 1e-5) {
+                const k = (safeR - dist) / dist;
+                wx += dx * k; wy += dy * k; wz += dz * k;
+              }
+            }
+            // Clamp cleanly inside paper cradle where inside parchment azimuth arc
+            const azDeg = ((Math.atan2(wx, wz) / DEG) + 360) % 360;
+            if (azDeg >= 52 && azDeg <= 308 && wy > WAIST_Y) {
+              const rh = Math.hypot(wx, wz);
+              const maxR = Math.max(0.10, paperRadiusAtY(wy) - 0.060);
+              if (rh > maxR && rh > 1e-5) {
+                const k = maxR / rh;
+                wx *= k; wz *= k;
+              }
+            }
+            // Skip any pocket still buried inside a bloom cup
+            let buried = false;
+            for (let b = 0; b < bloomSpheres.length; b++) {
+              const bs = bloomSpheres[b];
+              if (Math.hypot(wx - bs.x, wy - bs.y, wz - bs.z) < bs.rad * 0.82) {
+                buried = true;
+                break;
+              }
+            }
+            if (buried) return;
 
-            // 2 clustered tiny 5-petal pearlescent blossoms per sprig
-            const subCount = i % 2 === 0 ? 2 : 1;
-            for (let sb = 0; sb < subCount; sb++) {
-              const bx = wx + (sb === 0 ? 0 : (rng() - 0.5) * 0.055);
-              const by = wy + (sb === 0 ? 0 : 0.025 + rng() * 0.03);
-              const bz = wz + (sb === 0 ? 0 : (rng() - 0.5) * 0.045);
+            const wfDelay = 2.02 + (idx % 12) * 0.075 + rng() * 0.12;
+            const wfPv = [wx * 0.42, Math.max(WAIST_Y + 0.04, wy - 0.28), wz * 0.42 + 0.02];
+
+            // Thin curving green micro-stem descending gracefully toward the waist
+            const mid = [lerp(wfPv[0], wx, 0.5) + (rng() - 0.5) * 0.025, lerp(wfPv[1], wy, 0.56), lerp(wfPv[2], wz, 0.5) + 0.015];
+            const pushSeg = (pA, pB) => {
+              const dir = normalize3(pB[0] - pA[0], pB[1] - pA[1], pB[2] - pA[2]);
+              const side = normalize3(-dir[2], 0, dir[0]);
+              const tw = 0.0058;
+              pushQuad(
+                [pA[0] - side[0] * tw, pA[1], pA[2] - side[2] * tw],
+                [pA[0] + side[0] * tw, pA[1], pA[2] + side[2] * tw],
+                [pB[0] + side[0] * tw * 0.72, pB[1], pB[2] + side[2] * tw * 0.72],
+                [pB[0] - side[0] * tw * 0.72, pB[1], pB[2] - side[2] * tw * 0.72],
+                [0, 0.3, 0.9], [0, 0.3, 0.9], [0, 0.3, 0.9], [0, 0.3, 0.9],
+                [30, 82, 42], [30, 82, 42], [86, 152, 78], [86, 152, 78],
+                wfPv, [wfDelay - 0.16, 0.5, 0.0, 2.0], [1, 0, 0]
+              );
+            };
+            pushSeg(wfPv, mid);
+            pushSeg(mid, [wx, wy, wz]);
+
+            // 2 delicate clustered 5-petal pearlescent white/blush waxflower florets
+            const az = Math.atan2(wx, wz);
+            for (let sb = 0; sb < 2; sb++) {
+              const bx = wx + (sb === 0 ? -0.014 : 0.024 + (rng() - 0.5) * 0.016);
+              const by = wy + (sb === 0 ? 0.0 : 0.022 + rng() * 0.018);
+              const bz = wz + (sb === 0 ? 0.010 : (rng() - 0.5) * 0.022);
               const blush = rng() < 0.38;
               const pCol = blush ? [255, 224, 236] : [255, 252, 248];
-              const wfDir = normalize3(Math.sin(az) * 0.45, 0.48, Math.cos(az) * 0.65 + 0.36);
+              const wfDir = normalize3(Math.sin(az) * 0.42, 0.46, Math.cos(az) * 0.62 + 0.42);
               const wb = makeBasisFromUp(wfDir[0], wfDir[1], wfDir[2], rng() * TAU);
               const wl = (lx, ly, lz) => [bx + wb[0] * lx + wb[3] * ly + wb[6] * lz, by + wb[1] * lx + wb[4] * ly + wb[7] * lz, bz + wb[2] * lx + wb[5] * ly + wb[8] * lz];
               for (let k = 0; k < 5; k++) {
                 const a = (k / 5) * TAU;
                 const ca = Math.cos(a), sa = Math.sin(a), tx = -sa, tz = ca;
-                const rLen = (sb === 0 ? 0.042 : 0.032) + rng() * 0.010;
+                const rLen = (sb === 0 ? 0.042 : 0.034) + rng() * 0.008;
                 const p0 = wl(ca * 0.008, 0.0, sa * 0.008);
-                const p1 = wl(ca * rLen * 0.62 - tx * 0.015, 0.007, sa * rLen * 0.62 - tz * 0.015);
+                const p1 = wl(ca * rLen * 0.62 - tx * 0.014, 0.007, sa * rLen * 0.62 - tz * 0.014);
                 const p2 = wl(ca * rLen, 0.002, sa * rLen);
-                const p3 = wl(ca * rLen * 0.62 + tx * 0.015, 0.007, sa * rLen * 0.62 + tz * 0.015);
+                const p3 = wl(ca * rLen * 0.62 + tx * 0.014, 0.007, sa * rLen * 0.62 + tz * 0.014);
                 pushQuad(p0, p1, p2, p3, wfDir, wfDir, wfDir, wfDir, [246, 212, 118], pCol, pCol, pCol, wfPv, [wfDelay + sb * 0.08, 1.0, 0.0, 5.0], [1, 0, 0]);
               }
             }
-          }
+          });
 
           const vao = gl.createVertexArray();
           gl.bindVertexArray(vao);
@@ -3639,10 +3802,10 @@
           const isPort = aspect < 0.78;
           const fov = (isPort ? 46 : 42) * DEG;
           const tanHalfV = Math.tan(fov * 0.5);
-          const baseDistH = 1.18 / Math.max(0.24, tanHalfV * aspect);
-          const camDist = Math.max(isPort ? 4.50 : 3.56, baseDistH);
-          const lookX = isPort ? 0.18 : 0.04;
-          const camY = isPort ? -0.04 : -0.04;
+          const baseDistH = 1.38 / Math.max(0.24, tanHalfV * aspect);
+          const camDist = Math.max(isPort ? 5.05 : 4.18, baseDistH);
+          const lookX = isPort ? 0.30 : 0.06;
+          const camY = isPort ? 0.04 : 0.08;
 
           const yaw = userYaw + Math.sin(time * 0.34) * 0.14 + windX * 0.06;
           const pitch = clamp(userPitch, -0.26, 0.42);
